@@ -2,6 +2,35 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-05: Current-Face Loyalty Previews
+
+Scope:
+
+- Removed projected Loyalty faces from armed-choice previews.
+- Kept the actual-state Loyalty face visible during previews.
+- Retained the existing lower-right one- or two-arrow direction and magnitude marker.
+- Colored gain arrows with the existing positive green and loss arrows with the existing negative rust.
+
+Decisions:
+
+- A Loyalty preview communicates direction and broad magnitude without suggesting a projected qualitative face.
+- The current-state face remains stable; zero Loyalty deltas simply add no arrows.
+- Preview arrows reuse `#68ad78` and `#d06a4f` from the authored change-glyph palette.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/FactionIndicator.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+The first editor shutdown hit Godot Mono's intermittent hot-reload timer teardown error; an immediate rerun completed cleanly.
+
+Next recommended task: inspect simultaneous Strength and Loyalty previews at the narrow portrait reference.
+
 ## 2026-08-05: Tighter Faction Auras
 
 Scope:

@@ -10,179 +10,179 @@ namespace MedievalCardGame.Application;
 
 public partial class Main : Node
 {
-    [Export] public PackedScene? MainMenuScene { get; set; }
-    [Export] public PackedScene? GameScreenScene { get; set; }
+	[Export] public PackedScene? MainMenuScene { get; set; }
+	[Export] public PackedScene? GameScreenScene { get; set; }
 
-    public string? SavePathOverride { get; set; }
+	public string? SavePathOverride { get; set; }
 
-    private ContentCatalog? _catalog;
-    private SaveManager? _saveManager;
-    private CanvasItem? _currentScreen;
+	private ContentCatalog? _catalog;
+	private SaveManager? _saveManager;
+	private CanvasItem? _currentScreen;
 
-    public override void _Ready()
-    {
-        string[] arguments = OS.GetCmdlineUserArgs();
-        if (!CommandLineOptions.TryParse(arguments, out CommandLineOptions options, out string error))
-        {
-            GameLog.Configure(enabled: true, verbose: true);
-            GameLog.Error("CLI", error);
-            GD.Print(CommandLineOptions.HelpText);
-            GetTree().Quit(64);
-            return;
-        }
+	public override void _Ready()
+	{
+		string[] arguments = OS.GetCmdlineUserArgs();
+		if (!CommandLineOptions.TryParse(arguments, out CommandLineOptions options, out string error))
+		{
+			GameLog.Configure(enabled: true, verbose: true);
+			GameLog.Error("CLI", error);
+			GD.Print(CommandLineOptions.HelpText);
+			GetTree().Quit(64);
+			return;
+		}
 
-        if (options.ShowHelp)
-        {
-            GD.Print(CommandLineOptions.HelpText);
-            GetTree().Quit();
-            return;
-        }
+		if (options.ShowHelp)
+		{
+			GD.Print(CommandLineOptions.HelpText);
+			GetTree().Quit();
+			return;
+		}
 
-        if (options.ResetSettings)
-        {
-            GameLog.Configure(enabled: true, verbose: false);
-            bool reset = GameSettings.ResetToDefaults(out string resetError);
-            if (reset)
-            {
-                GameLog.Info("SETTINGS", "Reset settings to defaults");
-            }
-            else
-            {
-                GameLog.Error("SETTINGS", resetError);
-            }
+		if (options.ResetSettings)
+		{
+			GameLog.Configure(enabled: true, verbose: false);
+			bool reset = GameSettings.ResetToDefaults(out string resetError);
+			if (reset)
+			{
+				GameLog.Info("SETTINGS", "Reset settings to defaults");
+			}
+			else
+			{
+				GameLog.Error("SETTINGS", resetError);
+			}
 
-            GetTree().Quit(reset ? 0 : 2);
-            return;
-        }
+			GetTree().Quit(reset ? 0 : 2);
+			return;
+		}
 
-        if (options.AbandonRun)
-        {
-            GameLog.Configure(enabled: true, verbose: false);
-            bool abandoned = new SaveManager(SavePathOverride).DeleteSave(out _);
-            GetTree().Quit(abandoned ? 0 : 2);
-            return;
-        }
+		if (options.AbandonRun)
+		{
+			GameLog.Configure(enabled: true, verbose: false);
+			bool abandoned = new SaveManager(SavePathOverride).DeleteSave(out _);
+			GetTree().Quit(abandoned ? 0 : 2);
+			return;
+		}
 
-        if (options.AutoplayEvents.HasValue)
-        {
-            GameLog.Configure(enabled: true, verbose: true);
-            AutoplayResult result = AutoplayRunner.Run(options.AutoplayEvents.Value, options.Seed);
-            GetTree().Quit(result.ExitCode);
-            return;
-        }
+		if (options.AutoplayEvents.HasValue)
+		{
+			GameLog.Configure(enabled: true, verbose: true);
+			AutoplayResult result = AutoplayRunner.Run(options.AutoplayEvents.Value, options.Seed);
+			GetTree().Quit(result.ExitCode);
+			return;
+		}
 
-        GameLog.Configure(enabled: OS.IsDebugBuild(), verbose: OS.IsDebugBuild());
-        GameLog.Info("APP", "Starting interactive game");
+		GameLog.Configure(enabled: OS.IsDebugBuild(), verbose: OS.IsDebugBuild());
+		GameLog.Info("APP", "Starting interactive game");
 
-        if (MainMenuScene is null || GameScreenScene is null)
-        {
-            GameLog.Error("APP", "Interactive scenes are not configured");
-            GetTree().Quit(2);
-            return;
-        }
+		if (MainMenuScene is null || GameScreenScene is null)
+		{
+			GameLog.Error("APP", "Interactive scenes are not configured");
+			GetTree().Quit(2);
+			return;
+		}
 
-        GameSettings.Load();
-        _catalog = DemoContent.CreateCatalog();
-        _saveManager = new SaveManager(SavePathOverride);
-        ShowMainMenu();
-    }
+		GameSettings.Load();
+		_catalog = DemoContent.CreateCatalog();
+		_saveManager = new SaveManager(SavePathOverride);
+		ShowMainMenu();
+	}
 
-    private void ShowMainMenu(string status = "")
-    {
-        bool continueAvailable = _saveManager!.HasValidSave(_catalog!, out string saveError);
-        if (string.IsNullOrWhiteSpace(status)
-            && _saveManager.SaveExists
-            && !continueAvailable)
-        {
-            status = saveError;
-        }
+	private void ShowMainMenu(string status = "")
+	{
+		bool continueAvailable = _saveManager!.HasValidSave(_catalog!, out string saveError);
+		if (string.IsNullOrWhiteSpace(status)
+			&& _saveManager.SaveExists
+			&& !continueAvailable)
+		{
+			status = saveError;
+		}
 
-        MainMenu menu = MainMenuScene!.Instantiate<MainMenu>();
-        menu.ContinueAvailable = continueAvailable;
-        menu.StatusText = status;
-        menu.ContinueRequested += ContinueRun;
-        menu.NewRunRequested += StartNewRun;
-        menu.AbandonRunRequested += AbandonRun;
-        menu.ExitRequested += () => GetTree().Quit();
-        ReplaceScreen(menu);
-    }
+		MainMenu menu = MainMenuScene!.Instantiate<MainMenu>();
+		menu.ContinueAvailable = continueAvailable;
+		menu.StatusText = status;
+		menu.ContinueRequested += ContinueRun;
+		menu.NewRunRequested += StartNewRun;
+		menu.AbandonRunRequested += AbandonRun;
+		menu.ExitRequested += () => GetTree().Quit();
+		ReplaceScreen(menu);
+	}
 
-    private void ContinueRun()
-    {
-        if (_saveManager!.TryLoad(_catalog!, out GameSession? session, out string error)
-            && session is not null)
-        {
-            ShowGame(session);
-            return;
-        }
+	private void ContinueRun()
+	{
+		if (_saveManager!.TryLoad(_catalog!, out GameSession? session, out string error)
+			&& session is not null)
+		{
+			ShowGame(session);
+			return;
+		}
 
-        ShowMainMenu(error);
-    }
+		ShowMainMenu(error);
+	}
 
-    private void StartNewRun()
-    {
-        GameSession session = new(_catalog!.CreateInitialState());
-        if (!_saveManager!.SaveBetweenTurns(session, out string error))
-        {
-            ShowMainMenu($"A new run could not be saved. The previous run was kept. {error}");
-            return;
-        }
+	private void StartNewRun()
+	{
+		GameSession session = new(_catalog!.CreateInitialState());
+		if (!_saveManager!.SaveBetweenTurns(session, out string error))
+		{
+			ShowMainMenu($"A new run could not be saved. The previous run was kept. {error}");
+			return;
+		}
 
-        ShowGame(session);
-    }
+		ShowGame(session);
+	}
 
-    private void AbandonRun()
-    {
-        if (!_saveManager!.DeleteSave(out string error))
-        {
-            ShowMainMenu(error);
-            return;
-        }
+	private void AbandonRun()
+	{
+		if (!_saveManager!.DeleteSave(out string error))
+		{
+			ShowMainMenu(error);
+			return;
+		}
 
-        ShowMainMenu();
-    }
+		ShowMainMenu();
+	}
 
-    private void ShowGame(GameSession session)
-    {
-        GameScreen gameScreen = GameScreenScene!.Instantiate<GameScreen>();
-        gameScreen.Session = session;
-        gameScreen.BetweenTurnsReached += SaveRun;
-        gameScreen.RunEnded += () => DeleteRun(gameScreen);
-        gameScreen.NewRunRequested += StartNewRun;
-        gameScreen.MenuRequested += () => ShowMainMenu();
-        ReplaceScreen(gameScreen);
-    }
+	private void ShowGame(GameSession session)
+	{
+		GameScreen gameScreen = GameScreenScene!.Instantiate<GameScreen>();
+		gameScreen.Session = session;
+		gameScreen.BetweenTurnsReached += SaveRun;
+		gameScreen.RunEnded += () => DeleteRun(gameScreen);
+		gameScreen.NewRunRequested += StartNewRun;
+		gameScreen.MenuRequested += () => ShowMainMenu();
+		ReplaceScreen(gameScreen);
+	}
 
-    private void SaveRun(GameSession session)
-    {
-        if (!_saveManager!.SaveBetweenTurns(session, out string error))
-        {
-            Callable.From(
-                () => ShowMainMenu(
-                    $"Autosave failed, so the run was paused before the next event. {error}"))
-                .CallDeferred();
-        }
-    }
+	private void SaveRun(GameSession session)
+	{
+		if (!_saveManager!.SaveBetweenTurns(session, out string error))
+		{
+			Callable.From(
+				() => ShowMainMenu(
+					$"Autosave failed, so the run was paused before the next event. {error}"))
+				.CallDeferred();
+		}
+	}
 
-    private void DeleteRun(GameScreen gameScreen)
-    {
-        if (!_saveManager!.InvalidateTerminalSave(out string error))
-        {
-            GameLog.Error("SAVE", $"Terminal run could not invalidate Continue. {error}");
-            gameScreen.SetRunEndWarning(
-                "Warning: the old autosave could not be invalidated. Begin a new run before quitting.");
-        }
-    }
+	private void DeleteRun(GameScreen gameScreen)
+	{
+		if (!_saveManager!.InvalidateTerminalSave(out string error))
+		{
+			GameLog.Error("SAVE", $"Terminal run could not invalidate Continue. {error}");
+			gameScreen.SetRunEndWarning(
+				"Warning: the old autosave could not be invalidated. Begin a new run before quitting.");
+		}
+	}
 
-    private void ReplaceScreen(CanvasItem nextScreen)
-    {
-        if (_currentScreen is not null && IsInstanceValid(_currentScreen))
-        {
-            RemoveChild(_currentScreen);
-            _currentScreen.QueueFree();
-        }
+	private void ReplaceScreen(CanvasItem nextScreen)
+	{
+		if (_currentScreen is not null && IsInstanceValid(_currentScreen))
+		{
+			RemoveChild(_currentScreen);
+			_currentScreen.QueueFree();
+		}
 
-        _currentScreen = nextScreen;
-        AddChild(nextScreen);
-    }
+		_currentScreen = nextScreen;
+		AddChild(nextScreen);
+	}
 }

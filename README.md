@@ -22,7 +22,7 @@ The repository contains an early playable vertical slice:
 - Two-step desktop arrow-key swipes for up to four choices, numbered selection for five through nine, and context-sensitive Escape navigation.
 - BBCode event descriptions with bold text and inline SVG icon support.
 - Five reusable qualitative arrow glyphs for icon-based consequence prose.
-- Directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions that temporarily show projected direction and magnitude.
+- Directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
 - Five fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
 - Five-frame SVG realm sheets paired with four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.

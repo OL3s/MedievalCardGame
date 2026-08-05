@@ -246,22 +246,9 @@ public partial class FactionIndicator : Control
     private void DrawLoyaltyExpression(Vector2 indicatorCenter)
     {
         int loyaltyLevel = CalculateLoyaltyLevel(_loyalty);
-        int textureIndex = _loyaltyConsequenceDelta switch
-        {
-            <= -StrongValueChangeThreshold => 0,
-            < 0 => 1,
-            >= StrongValueChangeThreshold => 4,
-            > 0 => 3,
-            _ => loyaltyLevel,
-        };
-        Texture2D? texture = textureIndex < _loyaltyTextures.Count
-            ? _loyaltyTextures[textureIndex]
+        Texture2D? texture = loyaltyLevel < _loyaltyTextures.Count
+            ? _loyaltyTextures[loyaltyLevel]
             : null;
-        if (texture is null && loyaltyLevel < _loyaltyTextures.Count)
-        {
-            texture = _loyaltyTextures[loyaltyLevel];
-        }
-
         if (texture is null)
         {
             return;
@@ -289,8 +276,8 @@ public partial class FactionIndicator : Control
         bool increasing = delta > 0;
         int arrowCount = Mathf.Abs(delta) >= StrongValueChangeThreshold ? 2 : 1;
         Color color = increasing
-            ? new Color(0.91f, 0.88f, 0.78f, 1.0f)
-            : new Color(0.75f, 0.7f, 0.65f, 1.0f);
+            ? new Color("68ad78")
+            : new Color("d06a4f");
         float firstY = markerCenter.Y - (arrowCount == 2 ? 3.0f : 0.0f);
         for (int index = 0; index < arrowCount; index++)
         {

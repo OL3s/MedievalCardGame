@@ -69,7 +69,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Map unbounded faction Power to zero through four faction-colored Strength segments and Loyalty to five persistent expression states.
 - [x] Keep faction portraits full-size while using a tighter Strength aura and inset Loyalty badge.
 - [x] Pair five-frame resource art with matching four-segment value rings.
-- [x] Preview Power/resource changes with neutral light/dark overlays and endpoint continuation marks, and Loyalty changes with a temporary expression plus a distinct directional marker.
+- [x] Preview Power/resource changes with neutral light/dark overlays and endpoint continuation marks, and Loyalty changes with direction-and-magnitude arrows over the current face.
 - [x] Add a main menu with primary Continue, New Run, Options, and Exit Game actions.
 - [x] Add an in-game header button that returns to the main menu and Options.
 - [x] Persist fullscreen, faction-name visibility, reduced-card-motion, outcome-advance, and default-on tutorial options.
