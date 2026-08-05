@@ -318,26 +318,7 @@ public partial class GameScreen : Control
 
         foreach (DeckResource deck in _session.State.ActiveDecks)
         {
-            PanelContainer chip = new()
-            {
-                CustomMinimumSize = new Vector2(44.0f, 40.0f),
-                MouseFilter = MouseFilterEnum.Stop,
-                TooltipText = deck.DisplayName,
-            };
-            chip.AddThemeStyleboxOverride(
-                "panel",
-                PanelStyle(new Color(0.11f, 0.085f, 0.065f, 1.0f), new Color("80633d"), 10));
-
-            TextureRect icon = new()
-            {
-                Texture = deck.Icon,
-                CustomMinimumSize = new Vector2(34.0f, 34.0f),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            chip.AddChild(icon);
-            _deckBar.AddChild(chip);
+            _deckBar.AddChild(DeckIconBadge.Create(deck.Icon, deck.DisplayName));
         }
     }
 

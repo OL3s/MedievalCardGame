@@ -54,9 +54,16 @@ public partial class EventCard : PanelContainer
         _descriptionLabel = GetNode<RichTextLabel>("%EventDescriptionLabel");
         _previewLabel = GetNode<RichTextLabel>("%ChoicePreviewLabel");
         _dragHintLabel = GetNode<RichTextLabel>("%DragHintLabel");
+        InputMethodTracker.Initialize();
+        InputMethodTracker.Changed += OnInputMethodChanged;
         PivotOffset = Size / 2.0f;
         _restOffsets = new Vector2(OffsetLeft, OffsetTop);
         _restPosition = CalculateRestPosition();
+    }
+
+    public override void _ExitTree()
+    {
+        InputMethodTracker.Changed -= OnInputMethodChanged;
     }
 
     public override void _Notification(int what)
@@ -103,6 +110,7 @@ public partial class EventCard : PanelContainer
 
     public override void _GuiInput(InputEvent inputEvent)
     {
+        InputMethodTracker.Observe(inputEvent);
         if (IsResultTapEnabled
             && inputEvent is InputEventMouseButton
             {
@@ -149,6 +157,7 @@ public partial class EventCard : PanelContainer
 
     public override void _Input(InputEvent inputEvent)
     {
+        InputMethodTracker.Observe(inputEvent);
         switch (inputEvent)
         {
             case InputEventJoypadMotion joyMotion
@@ -191,6 +200,7 @@ public partial class EventCard : PanelContainer
 
     public override void _UnhandledKeyInput(InputEvent inputEvent)
     {
+        InputMethodTracker.Observe(inputEvent);
         if (inputEvent is not InputEventKey { Pressed: true, Echo: false } keyEvent)
         {
             return;
@@ -302,14 +312,7 @@ public partial class EventCard : PanelContainer
         MouseDefaultCursorShape = tapToAdvance ? CursorShape.PointingHand : CursorShape.Arrow;
         _ornamentLabel.Text = "DECREE SEALED";
         SetPlainDescription(resultText);
-        string resultHint = tapToAdvance
-            ? OS.HasFeature("pc")
-                ? $"{InputGlyphs.TouchDrag(22)} Tap   "
-                    + $"{InputGlyphs.FaceSouth(22)} Continue   "
-                    + $"{InputGlyphs.Enter(22)} Enter"
-                : $"{InputGlyphs.TouchDrag(22)} Tap to continue"
-            : "NEXT DECREE APPROACHES";
-        SetPrompt("THE DECREE IS CARRIED OUT", resultHint);
+        SetResultPrompt(tapToAdvance);
         SelfModulate = new Color(1.05f, 1.0f, 0.86f, 1.0f);
         QueueRedraw();
     }
@@ -668,10 +671,10 @@ public partial class EventCard : PanelContainer
             {
                 bool keyboardHeld = _keyboardHeldIndex >= 0;
                 string inputIcon = keyboardHeld
-                    ? InputGlyphs.Directions()
-                    : OS.HasFeature("pc")
-                        ? InputGlyphs.PointerDrag()
-                        : InputGlyphs.TouchDrag();
+                    ? InputGlyphs.ArrowKeys()
+                    : InputMethodTracker.Current == InputMethodKind.Touch
+                        ? InputGlyphs.TouchDrag()
+                        : InputGlyphs.PointerDrag();
                 SetPrompt(
                     keyboardHeld
                         ? $"{inputIcon} Press the same arrow to confirm"
@@ -710,35 +713,74 @@ public partial class EventCard : PanelContainer
     private void SetNeutralPrompt()
     {
         bool acknowledgement = _choices.Count == 1;
-        if (OS.HasFeature("pc"))
+        switch (InputMethodTracker.Current)
         {
-            if (_choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit)
-            {
+            case InputMethodKind.Gamepad:
                 SetPrompt(
-                    $"{InputGlyphs.PointerDrag()} Drag   "
-                        + $"{InputGlyphs.LeftStick()} Stick   "
-                        + $"{InputGlyphs.NumberKeys()} 1-{_choices.Count}",
-                    "PREVIEW A DECREE");
-                return;
-            }
+                    acknowledgement
+                        ? $"{InputGlyphs.LeftStick()} Tilt up to acknowledge"
+                        : $"{InputGlyphs.LeftStick()} Tilt toward a decree",
+                    $"{InputGlyphs.FaceSouth(22)} RELEASE   "
+                        + $"{InputGlyphs.FaceEast(22)} CANCEL");
+                break;
 
-            SetPrompt(
-                acknowledgement
-                    ? $"{InputGlyphs.PointerDrag()} Swipe up   "
-                        + $"{InputGlyphs.LeftStick()} Up   "
-                        + $"{InputGlyphs.Directions()} Up"
-                    : $"{InputGlyphs.PointerDrag()} Drag   "
-                        + $"{InputGlyphs.LeftStick()} Stick   "
-                        + $"{InputGlyphs.Directions()} Arrows",
-                acknowledgement ? "ACKNOWLEDGE" : "PREVIEW A DECREE");
+            case InputMethodKind.Keyboard:
+                bool numbered = _choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit;
+                SetPrompt(
+                    numbered
+                        ? $"{InputGlyphs.NumberKeys()} Press 1-{_choices.Count} to preview"
+                        : acknowledgement
+                            ? $"{InputGlyphs.ArrowKeys()} Press Up to acknowledge"
+                            : $"{InputGlyphs.ArrowKeys()} Press an arrow to preview",
+                    "PRESS AGAIN TO CONFIRM");
+                break;
+
+            case InputMethodKind.Touch:
+                SetPrompt(
+                    acknowledgement
+                        ? $"{InputGlyphs.TouchDrag()} Swipe up to acknowledge"
+                        : $"{InputGlyphs.TouchDrag()} Drag toward a decree",
+                    acknowledgement ? "SWIPE UP" : "DRAG TO PREVIEW");
+                break;
+
+            default:
+                SetPrompt(
+                    acknowledgement
+                        ? $"{InputGlyphs.PointerDrag()} Drag up to acknowledge"
+                        : $"{InputGlyphs.PointerDrag()} Drag toward a decree",
+                    acknowledgement ? "DRAG UP" : "DRAG TO PREVIEW");
+                break;
+        }
+    }
+
+    private void SetResultPrompt(bool tapToAdvance)
+    {
+        if (!tapToAdvance)
+        {
+            SetPrompt("THE DECREE IS CARRIED OUT", "NEXT DECREE APPROACHES");
             return;
         }
 
-        SetPrompt(
-            acknowledgement
-                ? $"{InputGlyphs.TouchDrag()} Swipe up to acknowledge"
-                : $"{InputGlyphs.TouchDrag()} Drag toward a decree",
-            acknowledgement ? "SWIPE UP" : "DRAG TO PREVIEW");
+        string hint = InputMethodTracker.Current switch
+        {
+            InputMethodKind.Gamepad => $"{InputGlyphs.FaceSouth(24)} Continue",
+            InputMethodKind.Keyboard => $"{InputGlyphs.Enter(24)} Enter / Space",
+            InputMethodKind.Touch => $"{InputGlyphs.TouchDrag(24)} Tap to continue",
+            _ => $"{InputGlyphs.PointerDrag(24)} Click to continue",
+        };
+        SetPrompt("THE DECREE IS CARRIED OUT", hint);
+    }
+
+    private void OnInputMethodChanged(InputMethodKind inputMethod)
+    {
+        if (IsResultTapEnabled)
+        {
+            SetResultPrompt(tapToAdvance: true);
+        }
+        else if (_previewIndex < 0 && _choices.Count > 0)
+        {
+            SetNeutralPrompt();
+        }
     }
 
     private void SetPrompt(string primary, string secondary)

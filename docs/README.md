@@ -13,6 +13,7 @@ The original concept in [`../gameidea.md`](../gameidea.md) remains the product s
 | [`persistence.md`](persistence.md) | Autosave boundary, schema, validation, and resume behavior |
 | [`cli-testing.md`](cli-testing.md) | Headless autoplay, deterministic seeds, logs, and exit codes |
 | [`ui-visual-language.md`](ui-visual-language.md) | Segmented indicators, resource sheets, preview glyphs, and asset conventions |
+| [`developer-tools.md`](developer-tools.md) | Debug developer hub, asset-gallery contracts, and future tool boundaries |
 | [`agent-workflow.md`](agent-workflow.md) | Safe workflow and validation checklist for future agents |
 | [`development-log.md`](development-log.md) | Chronological implementation record and handoff notes |
 

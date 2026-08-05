@@ -2,6 +2,164 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-05: Debug Developer Hub and Asset Gallery
+
+Scope:
+
+- Added a debug-only `DEV TOOLS` action to the main menu.
+- Added a separate developer hub with an Asset Gallery choice and a reserved Event Editor slot.
+- Kept developer navigation under `Main` screen ownership and outside run/save state.
+- Added recursive SVG, PNG, JPEG, and WebP discovery with presented-versus-discovered coverage reporting.
+- Presented all forty current SVGs through production controls or exact BBCode dimensions.
+- Added native resource-atlas strips, five clipped ResourceIndicator tiers, faction and Loyalty indicators, shared deck badges, standalone resource prose icons, qualitative changes, and every input glyph.
+- Added dark/parchment grounds, a grid overlay, category jumping, visible Back actions, and Escape/controller cancel navigation.
+- Extracted the production deck badge into `DeckIconBadge` so gameplay and tooling cannot drift.
+
+Decisions:
+
+- The main menu entry is visible only when `OS.IsDebugBuild()` is true.
+- The developer hub is a screen router, not a growing panel inside `MainMenu`.
+- Known image categories require semantic presenters; newly discovered files remain visible as unclassified until their production contract is defined.
+- Developer tools do not create, mutate, persist, or delete gameplay state.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/MainMenu.cs src/UI/GameScreen.cs src/UI/DeckIconBadge.cs src/Dev/DevUi.cs src/Dev/DevMenu.cs src/Dev/DevPreviewPanel.cs src/Dev/AssetGallery.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Direct headless startup checks passed for both developer scenes. Desktop captures confirmed the centered tool chooser and the gallery's fixed controls, complete `40 / 40` coverage, native resource strips, production indicators, and inspection grid. A routed navigation smoke exercised Main Menu to Developer Tools to Asset Gallery and back without touching the autosave; temporary smoke files were removed.
+
+Editor shutdown was intermittently unstable after successful loads: one run hit the known hot-reload timer teardown error, and a later run reported leaked editor-plugin references before a native shutdown segfault. Immediate reruns completed cleanly in both cases.
+
+## 2026-08-05: Directed Resource Progression Redesign
+
+Scope:
+
+- Replaced the previous generalized resource-art pass with explicitly selected progressions for each kingdom value.
+- Changed Food from multiplying apples to dry wheat, sparse stalks, a tied sheaf, a full sheaf, and an abundant sheaf with a small apple accent.
+- Changed Treasury's depleted state to a split broken coin, retained coin growth through the middle tiers, and preserved the established final coin bag.
+- Changed Stability's depleted state to a split broken castle while retaining the successful repaired, strong, and fortified later castles.
+- Changed Prestige to five distinct silhouettes: broken, riveted iron, simple gold, jeweled open, and closed royal crowns.
+- Changed standalone resource identities to the neutral middle tier rather than the maximum state.
+- Rejected the first generated render after inspection because Food resembled a candelabra, Treasury used a modern-looking letter mark, Stability used a decorative red crack, and the upper Prestige tiers were too similar.
+- Rebuilt wheat heads from visible kernels, replaced coin marks with a small crown stamp, braced the damaged keep with timber, and gave the final royal crown a purple cap, gold arches, orb, and cross.
+
+Decisions:
+
+- The broken coin, castle, and crown share a broken-heart visual grammar: two substantial halves, a bold zigzag inner edge, a visible center gap, and slight outward rotation.
+- Food remains organic rather than split; depletion is communicated by dry bent stalks and sparse growth.
+- Resource tiers preserve the same core identity without requiring every level to reuse identical geometry.
+- The final Treasury bag and later Stability castles were retained because their silhouettes already worked.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/InputMethodTracker.cs src/UI/InputGlyphs.cs src/UI/MainMenu.cs src/UI/EventCard.cs src/UI/GameScreen.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+ImageMagick rendered native and `76x76` contact sheets for all twenty frames plus `32x32` standalone middle-tier icons. A temporary real `ResourceIndicator` gallery was then captured with the actual dark HUD background, accent rings, atlas cropping, and imported Godot textures. That review caught stale imports, repeated after reimport, and confirmed the final wheat, crown-stamped coins, broken/braced castles, and five crown silhouettes remain readable. Temporary review files were removed.
+
+## 2026-08-05: Cohesive Resource Illustration Family
+
+Scope:
+
+- Reviewed all resource identities and progression frames beside the faction portraits at matching rendered sizes.
+- Rebuilt each five-frame progression around one persistent object instead of changing construction between levels.
+- Enlarged the depleted Food states, carried one apple profile through abundance, and simplified basket detail.
+- Carried one marked coin through Treasury, reduced mechanical stack repetition, and matched the final bag to the standalone identity.
+- Preserved one central Stability gatehouse from cracked ruin through fortified castle and unified every stage under the same blue-gray palette.
+- Replaced Prestige's disconnected depleted marks with substantial broken crown pieces and contained the later crown ornament inside the frame.
+- Made every standalone resource identity geometrically match its representative atlas art.
+
+Decisions:
+
+- Resource art now follows the faction portraits' hierarchy: one connected silhouette, a `5`-unit rounded dark contour, one material midtone/light pair, and restrained accessory detail.
+- Progression comes from repair, count, scale, or ornament while preserving a recognizable apple, coin, gatehouse, or crown anchor.
+- Frame count, atlas dimensions, resource thresholds, ring presentation, and gameplay remain unchanged.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/InputMethodTracker.cs src/UI/InputGlyphs.cs src/UI/MainMenu.cs src/UI/EventCard.cs src/UI/GameScreen.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Native-size and `76x76` ImageMagick contact sheets rendered all twenty frames and four standalone icons without SVG errors. The final comparison confirmed coherent silhouettes, persistent progression anchors, clear depleted states, and matching standalone/final-frame geometry.
+
+## 2026-08-05: PC Arrow Keys and Refined Realm Art
+
+Scope:
+
+- Split keyboard and gamepad directional hints so each input category has an appropriate silhouette.
+- Added an inverted-T keyboard keycap glyph with Up above Left, Down, and Right.
+- Retained the existing generic directional pad for gamepad navigation.
+- Redrew all four standalone resource identities and all twenty resource progression frames with stronger faction-style outlines, layered flat colors, highlights, and material details.
+
+Decisions:
+
+- Resource frame count, thresholds, atlas dimensions, indicator geometry, and gameplay state remain unchanged.
+- Resource details reinforce the existing apple, coin, fortress, and crown identities without relying on detail that disappears at HUD scale.
+- Keyboard and gamepad directions no longer share one ambiguous glyph.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/InputGlyphs.cs src/UI/MainMenu.cs src/UI/EventCard.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+ImageMagick rendered the new keyboard glyph, four standalone identities, and complete four-row resource atlas without SVG errors. The contact sheets confirmed distinct five-step progressions and readable silhouettes at native size.
+
+## 2026-08-05: Auto-Switching Input Hints
+
+Scope:
+
+- Added presentation-only detection for the last meaningful pointer, touch, keyboard, or gamepad input.
+- Defaulted desktop to Gamepad when a controller is already connected and Keyboard otherwise; mobile remains Touch-first.
+- Added controller hot-plug selection and active-device-aware disconnect fallback.
+- Changed menu and neutral event-card hints from simultaneous control lists to one active input category.
+- Switched tap-to-continue result hints with the active input category.
+- Added an Escape key SVG for the keyboard menu legend.
+
+Decisions:
+
+- Passive cursor motion does not replace keyboard or gamepad hints; pointer mode requires a click or held-button drag.
+- Touch mode suppresses its emulated mouse event for `400` milliseconds so one tap cannot immediately switch the hint back to Pointer.
+- Armed card hints follow the gesture in progress, while neutral and result hints follow the shared last-input category.
+- Input category is presentation-only static process state and is neither gameplay state nor persisted data.
+- A newly connected controller becomes active; disconnecting an unrelated controller does not change hints, and an active disconnect keeps Gamepad when another controller remains.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/InputMethodTracker.cs src/UI/InputGlyphs.cs src/UI/MainMenu.cs src/UI/EventCard.cs src/UI/GameScreen.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary real-scene smoke switched Keyboard to Gamepad to Pointer to Touch, asserted exclusive menu/card glyph paths after each input, verified controller preview/cancel behavior, and confirmed emulated mouse suppression after touch. The first pre-import run identified the new Escape SVG as unavailable; Godot imported it, and the complete smoke then passed without loader errors. Temporary smoke files were removed.
+
+A second temporary smoke exercised controller connection, latest-device tracking, unrelated disconnect, and active-device fallback. It passed and its temporary files were removed.
+
+Next recommended task: verify noisy-axis thresholds and touch-to-mouse ordering on representative physical controllers and mobile devices.
+
 ## 2026-08-05: Cross-Platform Input Glyphs
 
 Scope:

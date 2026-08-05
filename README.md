@@ -22,15 +22,16 @@ The repository contains an early playable vertical slice:
 - Two-step desktop arrow-key swipes for up to four choices, numbered selection for five through nine, analog-stick card dragging, and context-sensitive cancel navigation.
 - BBCode event descriptions with bold text and inline SVG icon support.
 - Five reusable qualitative arrow glyphs for icon-based consequence prose.
-- Cross-platform SVG input glyphs for pointer, touch, keyboard, and gamepad control hints.
+- Auto-switching SVG control hints for the last meaningful pointer, touch, keyboard, or gamepad input.
 - Directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
 - Five fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
-- Five-frame SVG realm sheets paired with four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
+- Five-frame, dark-outlined SVG realm sheets paired with four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
 - Seven SVG deck icons shown in the active-deck row without text labels.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
 - Derived faction Influence (`Power × Loyalty`) for consequences where sentiment matters in proportion to faction size.
 - A main menu with conditional Continue, New Run, Options, and Exit Game actions, including persisted preferences, settings reset, and confirmed run abandonment.
+- A debug-only developer hub with a complete semantic gallery for every discovered image asset.
 - Versioned between-turn autosaves with stable content IDs and exact RNG continuation.
 - Structured terminal logs for selection, choices, effects, and state changes.
 - A deterministic headless autoplay command for simulation and smoke testing.
@@ -110,7 +111,7 @@ On desktop, events with up to four choices use arrows. Press once to swipe and h
 
 With a gamepad, tilt the left stick to drag the card and inspect the aligned decree. While holding the stick beyond the threshold, press the south face button (`A`/Cross) to release and commit, or the east face button (`B`/Circle) to cancel and return the card. Returning the stick to center also clears the preview. The south face button advances outcomes in tap-to-continue mode. When the card is neutral, the east face button returns to the menu.
 
-Control hints pair short text with generic physical-position SVG glyphs instead of assuming one controller brand. Main-menu buttons, Options, and confirmations receive visible focus and support arrow-key or D-pad navigation plus the normal accept button. Escape/cancel closes the abandon confirmation or Options first, then exits the game from the top-level lobby.
+Control hints show only the last meaningful input type and switch immediately after a click/drag, touch gesture, key press, or deliberate gamepad stick/button input. Mobile starts with Touch hints; desktop starts with Gamepad hints when a controller is already connected, otherwise Keyboard. Connecting a controller selects Gamepad, while disconnecting the active controller falls back only when no replacement remains. Hints pair short text with generic physical-position SVG glyphs instead of assuming one controller brand. Main-menu buttons, Options, and confirmations receive visible focus and support arrow-key or D-pad navigation plus the normal accept button. Escape/cancel closes the abandon confirmation or Options first, then exits the game from the top-level lobby.
 
 ## Project Map
 
@@ -135,6 +136,7 @@ Control hints pair short text with generic physical-position SVG glyphs instead 
 | `src/Diagnostics/` | Structured terminal logging |
 | `src/Persistence/` | Versioned autosave DTO validation and stable-ID restoration |
 | `src/UI/` | Card interaction and game-screen presentation |
+| `src/Dev/` | Debug-only preview and future authoring tools |
 | `docs/` | Architecture, authoring, status, and contributor context |
 | `ROADMAP.md` | Prioritized implementation plan |
 | `AGENTS.md` | Short operating guide for future coding agents |

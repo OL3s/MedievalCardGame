@@ -2,6 +2,7 @@ using Godot;
 using MedievalCardGame.Cli;
 using MedievalCardGame.Content;
 using MedievalCardGame.Diagnostics;
+using MedievalCardGame.Dev;
 using MedievalCardGame.Persistence;
 using MedievalCardGame.Systems;
 using MedievalCardGame.UI;
@@ -12,6 +13,8 @@ public partial class Main : Node
 {
 	[Export] public PackedScene? MainMenuScene { get; set; }
 	[Export] public PackedScene? GameScreenScene { get; set; }
+	[Export] public PackedScene? DevMenuScene { get; set; }
+	[Export] public PackedScene? AssetGalleryScene { get; set; }
 
 	public string? SavePathOverride { get; set; }
 
@@ -87,7 +90,7 @@ public partial class Main : Node
 		ShowMainMenu();
 	}
 
-	private void ShowMainMenu(string status = "")
+	private void ShowMainMenu(string status = "", bool focusDevTools = false)
 	{
 		bool continueAvailable = _saveManager!.HasValidSave(_catalog!, out string saveError);
 		if (string.IsNullOrWhiteSpace(status)
@@ -99,12 +102,44 @@ public partial class Main : Node
 
 		MainMenu menu = MainMenuScene!.Instantiate<MainMenu>();
 		menu.ContinueAvailable = continueAvailable;
+		menu.FocusDevToolsOnReady = focusDevTools;
 		menu.StatusText = status;
 		menu.ContinueRequested += ContinueRun;
 		menu.NewRunRequested += StartNewRun;
 		menu.AbandonRunRequested += AbandonRun;
+		if (OS.IsDebugBuild() && DevMenuScene is not null && AssetGalleryScene is not null)
+		{
+			menu.DevToolsRequested += ShowDevMenu;
+		}
 		menu.ExitRequested += () => GetTree().Quit();
 		ReplaceScreen(menu);
+	}
+
+	private void ShowDevMenu()
+	{
+		if (!OS.IsDebugBuild() || DevMenuScene is null)
+		{
+			ShowMainMenu();
+			return;
+		}
+
+		DevMenu menu = DevMenuScene.Instantiate<DevMenu>();
+		menu.AssetGalleryRequested += ShowAssetGallery;
+		menu.BackRequested += () => ShowMainMenu(focusDevTools: true);
+		ReplaceScreen(menu);
+	}
+
+	private void ShowAssetGallery()
+	{
+		if (!OS.IsDebugBuild() || AssetGalleryScene is null)
+		{
+			ShowDevMenu();
+			return;
+		}
+
+		AssetGallery gallery = AssetGalleryScene.Instantiate<AssetGallery>();
+		gallery.BackRequested += ShowDevMenu;
+		ReplaceScreen(gallery);
 	}
 
 	private void ContinueRun()

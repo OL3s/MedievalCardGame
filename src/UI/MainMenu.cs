@@ -9,9 +9,11 @@ public partial class MainMenu : Control
     public event Action? ContinueRequested;
     public event Action? NewRunRequested;
     public event Action? AbandonRunRequested;
+    public event Action? DevToolsRequested;
     public event Action? ExitRequested;
 
     public bool ContinueAvailable { get; set; }
+    public bool FocusDevToolsOnReady { get; set; }
     public string StatusText { get; set; } = string.Empty;
 
     private VBoxContainer _mainChoices = null!;
@@ -19,6 +21,7 @@ public partial class MainMenu : Control
     private Button _continueButton = null!;
     private Button _newRunButton = null!;
     private Button _optionsButton = null!;
+    private Button _devToolsButton = null!;
     private Button _exitButton = null!;
     private Button _backButton = null!;
     private Button _resetSettingsButton = null!;
@@ -42,6 +45,7 @@ public partial class MainMenu : Control
         _continueButton = GetNode<Button>("%ContinueButton");
         _newRunButton = GetNode<Button>("%NewRunButton");
         _optionsButton = GetNode<Button>("%OptionsButton");
+        _devToolsButton = GetNode<Button>("%DevToolsButton");
         _exitButton = GetNode<Button>("%ExitButton");
         _backButton = GetNode<Button>("%OptionsBackButton");
         _resetSettingsButton = GetNode<Button>("%ResetSettingsButton");
@@ -74,15 +78,16 @@ public partial class MainMenu : Control
         _newRunButton.CustomMinimumSize = new Vector2(0.0f, ContinueAvailable ? 54.0f : 78.0f);
         _statusLabel.Text = StatusText;
         _statusLabel.GetParent<Control>().Visible = !string.IsNullOrWhiteSpace(StatusText);
-        _navigationHint.Text = InputGlyphs.Center(
-            $"{InputGlyphs.Directions()} Navigate   "
-            + $"{InputGlyphs.FaceSouth()} Select   "
-            + $"{InputGlyphs.FaceEast()} Back");
+        _devToolsButton.Visible = OS.IsDebugBuild();
+        InputMethodTracker.Initialize();
+        InputMethodTracker.Changed += OnInputMethodChanged;
+        UpdateNavigationHint();
         SyncSettingsControls();
 
         _continueButton.Pressed += () => ContinueRequested?.Invoke();
         _newRunButton.Pressed += () => NewRunRequested?.Invoke();
         _optionsButton.Pressed += ShowOptions;
+        _devToolsButton.Pressed += () => DevToolsRequested?.Invoke();
         _exitButton.Pressed += () => ExitRequested?.Invoke();
         _backButton.Pressed += HideOptions;
         _resetSettingsButton.Pressed += ResetSettings;
@@ -96,7 +101,20 @@ public partial class MainMenu : Control
         _tapToAdvanceToggle.Toggled += GameSettings.SetTapToAdvanceResults;
 
         ConfigureFocusStyle();
-        GrabFocusDeferred(ContinueAvailable ? _continueButton : _newRunButton);
+        Control initialFocus = FocusDevToolsOnReady && _devToolsButton.Visible
+            ? _devToolsButton
+            : ContinueAvailable ? _continueButton : _newRunButton;
+        GrabFocusDeferred(initialFocus);
+    }
+
+    public override void _ExitTree()
+    {
+        InputMethodTracker.Changed -= OnInputMethodChanged;
+    }
+
+    public override void _Input(InputEvent inputEvent)
+    {
+        InputMethodTracker.Observe(inputEvent);
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -205,6 +223,7 @@ public partial class MainMenu : Control
             _continueButton,
             _newRunButton,
             _optionsButton,
+            _devToolsButton,
             _exitButton,
             .. _optionsControls,
             _keepRunButton,
@@ -219,5 +238,26 @@ public partial class MainMenu : Control
     private static void GrabFocusDeferred(Control control)
     {
         Callable.From(control.GrabFocus).CallDeferred();
+    }
+
+    private void OnInputMethodChanged(InputMethodKind inputMethod)
+    {
+        UpdateNavigationHint();
+    }
+
+    private void UpdateNavigationHint()
+    {
+        string hint = InputMethodTracker.Current switch
+        {
+            InputMethodKind.Pointer => $"{InputGlyphs.PointerDrag()} Click to select",
+            InputMethodKind.Touch => $"{InputGlyphs.TouchDrag()} Tap to select",
+            InputMethodKind.Gamepad => $"{InputGlyphs.GamepadDirections()} Navigate   "
+                + $"{InputGlyphs.FaceSouth()} Select   "
+                + $"{InputGlyphs.FaceEast()} Back",
+            _ => $"{InputGlyphs.ArrowKeys()} Navigate   "
+                + $"{InputGlyphs.Enter()} Select   "
+                + $"{InputGlyphs.Escape()} Back",
+        };
+        _navigationHint.Text = InputGlyphs.Center(hint);
     }
 }

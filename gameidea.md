@@ -886,7 +886,7 @@ GUI STRUCTURE
 
 The portrait reference canvas is 675 x 1200. Desktop opens in a 1280 x 720 window while expanded canvas stretching preserves that portrait contract on phone-shaped displays. The event card, decree panels, faction spacing, and resource spacing compress at narrow widths and interpolate back toward the roomier desktop geometry. Side decree panels may extend into the horizontal safe margin and sit no more than a small edge beneath the centered card; their readable content must remain exposed.
 
-Control prompts pair concise text with reusable SVG input glyphs for touch, pointer, keyboard, and physical gamepad positions. Icons supplement text rather than replacing action names, and gamepad glyphs avoid assuming one controller brand.
+Control prompts pair concise text with reusable SVG input glyphs and show only the last meaningfully used touch, pointer, keyboard, or gamepad category. Mobile defaults to touch; desktop defaults to gamepad when a controller is connected and keyboard otherwise. They switch immediately when another category is used or a controller is connected, and fall back when the active controller disconnects. Keyboard directions use the familiar Up-over-Left/Down/Right PC key cluster, while gamepad directions use a separate generic pad. Icons supplement text rather than replacing action names, and gamepad glyphs avoid assuming one controller brand.
 
 MAIN MENU
 
@@ -1024,10 +1024,10 @@ The frame index is calculated from the resource's percentage of its display maxi
 
 Examples:
 
-- Food progresses from an eaten apple core to a full basket
-- Treasury progresses from a single coin to a large coin bag
-- Stability progresses from a ruined tower to a fortified castle
-- Prestige progresses from a broken circlet to a radiant crown
+- Food progresses from dry bent wheat to a full golden sheaf with a small apple accent
+- Treasury progresses from a broken coin to a large coin bag
+- Stability progresses from a split broken castle to a fortified castle
+- Prestige progresses through distinct crowns, from a split broken crown to a closed royal crown
 
 Do not show exact resource numbers or continuous progress bars in the player GUI.
 

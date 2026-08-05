@@ -42,6 +42,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [ ] Decide whether deck weights need data-authored modifiers in the MVP.
 - [ ] Add final deck icons and event illustrations with explicit import settings.
 - [ ] Create a repeatable authoring and review workflow for narrative content.
+- [x] Add a debug-only developer hub and complete semantic asset gallery as the foundation for future authoring tools.
 
 ## Phase 3: Persistence and Dynasty
 
@@ -82,7 +83,8 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add two-step animated arrow-key swipes and context-sensitive Escape behavior.
 - [x] Validate card-aware radial hints for one through nine choices and add numbered keyboard selection above four.
 - [x] Add focused menu navigation and analog-stick card dragging with explicit controller release/cancel actions.
-- [x] Pair desktop, touch, keyboard, and gamepad control hints with reusable SVG glyphs and text labels.
+- [x] Pair controls with reusable text-plus-SVG hints that detect connected controllers and auto-switch to the last meaningful pointer, touch, keyboard, or gamepad input.
+- [x] Refine resource progression art to match the faction portraits' bold outlined visual style.
 - [ ] Add text-scale, contrast, and additional color-independent state options.
 - [ ] Add pause, settings, credits, and run-summary screens.
 

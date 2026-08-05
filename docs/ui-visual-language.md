@@ -76,16 +76,18 @@ Each realm value has one horizontal `640x128` SVG texture sheet containing five 
 
 | Resource | Frame progression |
 | --- | --- |
-| Food | Apple core, half apple, whole apple, two apples, full basket |
-| Treasury | Single coin, short stack, tall stack, multiple stacks, coin bag |
-| Stability | Ruin, damaged keep, sound keep, strong castle, fortified castle |
-| Prestige | Broken circlet, plain circlet, crown, jeweled crown, radiant crown |
+| Food | Dry bent wheat, sparse stalks, tied sheaf, full sheaf, abundant sheaf with apple accent |
+| Treasury | Broken coin, worn crown-stamped coin, small stack, multiple stores, crown-stamped coin bag |
+| Stability | Split broken castle, timber-braced keep, repaired keep, strong castle, fortified castle |
+| Prestige | Split broken crown, riveted iron crown, simple gold crown, jeweled open crown, closed royal crown |
 
 `ResourceIndicator.CalculateFrameIndex` normalizes against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; underflow and overflow use the outer frames. The current thresholds are `0`, `20`, `40`, `60`, and `80`, with `100` remaining on frame `4`. A matching four-segment ring emphasizes exactly `frame index` blocks in the resource's accent color, including zero emphasized segments for the first frame. This deliberately repeats the same broad value through both the changing image and the segmented line.
 
 Tooltips identify the resource and use Depleted, Scarce, Steady, Abundant, or Overflowing. Do not expose the underlying integer in the regular HUD.
 
-Each resource also has a standalone `128x128` identity icon under `assets/icons/resources/`. These use the representative whole apple, coin stack, fortified castle, and radiant crown. Future menus, effect previews, editor tooling, and accessibility views should use the standalone icon instead of cropping a state frame from the sheet.
+Each resource also has a standalone `128x128` identity icon under `assets/icons/resources/`. These use the representative middle-tier tied sheaf, small coin stack, repaired keep, and simple gold crown. Future menus, effect previews, editor tooling, and accessibility views should use the standalone icon instead of cropping a state frame from the sheet.
+
+Resource sheets and standalone identities follow the faction portraits' illustrative treatment: broad dark contours establish one connected silhouette, flat midtones establish material, and sparse bright inset strokes preserve depth at HUD scale. Each progression keeps a persistent visual anchor across all five frames: wheat stalks, crown-stamped coin, central gatehouse, or crown band. The broken coin, castle, and crown use two substantial outward-tilted halves with a bold zigzag center gap; thin crack lines are not sufficient for the depleted state. Coin rims, timber braces, masonry courses, crown gems, and wheat kernels may add identity, but each frame must remain recognizable before those details are visible. The standalone identity shares its geometry and palette with frame two rather than becoming a separate interpretation.
 
 ## Asset Rules
 
@@ -137,9 +139,9 @@ These icons must not create or persist a second gameplay value. They communicate
 
 ## Input Glyphs
 
-Control prompts pair short text with SVG glyphs from `assets/icons/input/`. The set covers pointer drag, touch drag, left stick, directional controls, number keys, Enter, and the physical south/east gamepad face-button positions. The face-button glyphs highlight position rather than printing `A`, `B`, Cross, or Circle, so one visual contract works across common controller layouts.
+Control prompts pair short text with SVG glyphs from `assets/icons/input/`. The set covers pointer drag, touch drag, left stick, keyboard arrow keys, gamepad directional controls, number keys, Enter, Escape, and the physical south/east gamepad face-button positions. Keyboard arrows use an inverted-T keycap cluster with Up above Left, Down, and Right; the gamepad keeps a separate generic directional-pad glyph. The face-button glyphs highlight position rather than printing `A`, `B`, Cross, or Circle, so one visual contract works across common controller layouts.
 
-Input glyphs use the existing dark timber, aged-gold, positive green, and negative rust palette. They are supporting recognition cues rather than replacements for text: armed controller prompts still say `Release this decree` and `Cancel`, and the menu legend still says `Navigate`, `Select`, and `Back`. Menu action names remain plain text.
+Input glyphs use the existing dark timber, aged-gold, positive green, and negative rust palette. They are supporting recognition cues rather than replacements for text: armed controller prompts still say `Release this decree` and `Cancel`, and the menu legend still says `Navigate`, `Select`, and `Back`. Menu action names remain plain text. Hints show only the last meaningfully used Pointer, Touch, Keyboard, or Gamepad category and switch in place when another category is used. Mobile defaults to Touch; desktop defaults to Gamepad when one is connected and Keyboard otherwise. Controller hot-plugging updates the category, while passive cursor movement does not.
 
 ## Event Card States
 
@@ -153,7 +155,7 @@ The event card has three presentation states while keeping one title:
 
 Every pointer press begins neutral. The card enters the armed state only after pointer displacement reaches `EventCard.CommitDistance`. Moving back inside that radius restores neutral presentation, and releasing there cancels. A release while armed commits the decree; the returning card becomes the resolved card instead of opening a separate per-turn result panel. By default, a circular aged-gold line fills clockwise over the outcome delay and reaches a complete ring when the next event is due. Tap-to-continue mode hides this timer, changes the footer prompt, and holds the result until the player taps the card or presses Enter/Space.
 
-Desktop card prompts expose keyboard and controller input through text-plus-glyph rows. One through four choices use arrows: the first press holds the card toward the selected panel's exact radial direction, the same arrow commits, and the opposite arrow returns to neutral. Five through nine choices replace approximate direction headings with numbers ordered clockwise from Up. A number-row or numpad key holds that choice, the same number commits, another number switches the preview, and Backspace returns to neutral. The left stick directly drags toward any radial choice; `A`/Cross releases an armed card and `B`/Circle cancels it. Reduced motion removes keyboard tweens. Enter, Space, or the south face button advance only a waiting tap-to-continue result. Escape or controller cancel leaves gameplay for the main menu when no drag is active.
+Card prompts expose the active input category through text-plus-glyph rows. Keyboard uses arrows for one through four choices: the first press holds the card toward the selected panel's exact radial direction, the same arrow commits, and the opposite arrow returns to neutral. Five through nine choices replace approximate direction headings with numbers ordered clockwise from Up. A number-row or numpad key holds that choice, the same number commits, another number switches the preview, and Backspace returns to neutral. Gamepad uses the left stick for any radial choice; `A`/Cross releases an armed card and `B`/Circle cancels it. Pointer and touch each show their own drag vocabulary. Reduced motion removes keyboard tweens. Enter, Space, or the south face button advance only a waiting tap-to-continue result. Escape or controller cancel leaves gameplay for the main menu when no drag is active.
 
 The small drag/swipe instruction sits directly beneath the main card prompt with a compact gap and a larger bottom inset, keeping it away from the card border on portrait layouts.
 
@@ -167,6 +169,6 @@ The drag must also align with the assigned direction. For one-choice acknowledge
 
 The `Feudal Simulator` menu uses the same near-black, dark timber, and aged-gold palette as the game HUD. Continue is the largest and brightest action when a valid save exists. Without a save it is absent, allowing New Run to become the primary action rather than displaying a disabled dead end. Exit Game remains the final muted action and closes the application without changing the autosave.
 
-The initial primary action receives a visible gold focus outline. A text-plus-glyph legend identifies directional navigation, select, and back beneath the action panel. Arrow keys or D-pad move through the main actions and Options; opening Options or the abandonment overlay transfers focus into that layer, and closing it restores focus to its opener. Escape/controller cancel closes the abandonment overlay first, then Options, and exits only from the top-level menu. Gameplay cancel returns to this menu through the same path as the header Menu button when no card drag is active.
+The initial primary action receives a visible gold focus outline. An auto-switching text-plus-glyph legend identifies the current pointer/touch selection action or keyboard/gamepad navigation, select, and back controls beneath the action panel. Arrow keys or D-pad move through the main actions and Options; opening Options or the abandonment overlay transfers focus into that layer, and closing it restores focus to its opener. Escape/controller cancel closes the abandonment overlay first, then Options, and exits only from the top-level menu. Gameplay cancel returns to this menu through the same path as the header Menu button when no card drag is active.
 
 Options replaces the action stack in the same framed panel. Tutorial enablement, fullscreen, faction-name visibility, reduced card motion, and tap-to-continue outcomes persist in `user://settings.cfg`; tutorial enablement is visible and defaults on but has no behavior yet. Reset Settings to Defaults updates every toggle immediately and writes one default configuration. Abandon Run appears only when Continue is available and opens a dark, blocking confirmation overlay before deletion. Faction names default to visible. Reduced motion removes card return and keyboard-choice tweens. Timed outcomes remain the default; enabling tap-to-continue removes the automatic result delay and requires a deliberate card tap, Enter, or Space.
