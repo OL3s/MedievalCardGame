@@ -103,6 +103,8 @@ The numeric factions are Military, Nobility, Church, and Peasantry. Family compo
 
 `FactionCondition` and `FactionWeightModifier` select `Power`, `Loyalty`, or `Influence` through `FactionMetric`. `FactionEffect` continues to mutate only the real vector components through `FactionProperty`; derived Influence cannot be directly set.
 
+Power requirements do not consume Power. Content lowers Power only for real losses of soldiers, estates, religious institutions, or workers, while funding and organization may raise it. Loyalty determines whether that capacity aids or threatens the ruler; it does not replace Power as a prerequisite.
+
 ## State Visualization
 
 `FactionIndicator` receives the existing `Vector2I` values without storing another copy. `X`, named Power in the domain and presented as Strength in the HUD, maps to five levels at `20`, `40`, `60`, and `80`. Zero through four segments are emphasized on a four-part ring with a `45`-pixel radius while the portrait remains a fixed `50x50` size. The ring uses the faction accent shared by its label, and segments above the current Strength level retain a dim version of that accent. `Y` is bounded to `-100..100` and maps independently to Hostile below `-60`, Opposed below `-20`, Uncertain below `20`, Supportive below `60`, and Devoted otherwise. An angry, sad, neutral, happy, or delighted expression at the ring's inset upper-right edge presents those five bands. By default, a small faction name sits beneath the upward-offset ring in a `136`-pixel row. Disabling the display preference hides the name, restores the original `116`-pixel row, and recenters the unchanged ring. Segment emphasis, accent color, expression, and label are presentation only and never duplicate faction state.

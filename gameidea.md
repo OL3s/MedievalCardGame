@@ -86,6 +86,22 @@ Loyalty represents:
 - Obedience
 - Hostility risk
 
+FACTION POWER AND LOYALTY
+
+Power = What the faction can do.
+Loyalty = Who the faction will do it for.
+
+Power is a faction-specific resource representing practical capacity. It may unlock an action without being consumed. Only reduce Power when real capacity is lost, such as soldiers in a battle, noble estates through confiscation, monasteries through closure, or workers through famine and harsh labor.
+
+| Faction | Power represents | Typical use | Loyalty effect |
+| --- | --- | --- | --- |
+| Military | Soldiers, officers, weapons, and readiness | Wars, defense, and enforcing royal orders | Loyal forces protect the ruler; disloyal forces may refuse orders, mutiny, or stage a coup. |
+| Nobility | Land, vassals, titles, and private forces | Taxation, levies, regional government, and succession | Loyal nobles support laws and succession; disloyal nobles resist, back pretenders, or rebel. |
+| Church | Clergy, monasteries, land, and religious authority | Legitimacy, education, charity, and influence over the population | Loyal clergy legitimizes the ruler; disloyal clergy condemns, undermines, or excommunicates. |
+| Peasantry | Population, workers, farmers, and production | Farming, construction, taxation, and recruitment | Loyal workers produce and cooperate; disloyal workers avoid taxes, riot, or revolt. |
+
+High Power with high Loyalty is a powerful ally. High Power with low Loyalty is a serious threat. Low Power limits either support or hostility, which is why rules use derived Influence when a faction's sentiment must be weighted by its capacity.
+
 
 MINIMAL KINGDOM STATE
 

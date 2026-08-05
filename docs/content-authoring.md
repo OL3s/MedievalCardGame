@@ -76,6 +76,8 @@ Faction Influence is calculated as `Power × Loyalty` in 64-bit arithmetic. Use 
 
 Power is constrained to `0..100` and Loyalty to `-100..100`. Authors should account for those endpoints when writing effects and conditions; runtime previews use the same bounded projected values as resolution.
 
+Power is capacity, not a generic action cost. A `FactionCondition` can require enough Power without lowering it, such as Border Fort's Military Power requirement. Lower Power only when the narrative removes real capacity: battle casualties reduce Military Power, confiscation reduces Nobility Power, a closed monastery reduces Church Power, and famine or forced labor reduces Peasantry Power. Funding, privileges, recruitment, and institutional growth may increase Power. Loyalty instead determines whether that capacity supports or threatens the ruler; use Influence when a rule should weigh hostility or support by capacity.
+
 ## Effects
 
 Available effect resources are:

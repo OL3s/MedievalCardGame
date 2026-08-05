@@ -32,6 +32,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Keep marriage and heir state in decks rather than a duplicate Family faction meter.
 - [x] Reduce kingdom state to Food/Treasury and Military/Nobility/Church/Peasantry, with bounded Power and Loyalty.
 - [x] Hide unavailable choices and seed a conditional three-choice Border Invasion with an unconditional fallback.
+- [x] Expand prototype content with faction-specific Power requirements, capacity losses, gains, and Loyalty consequences.
 - [ ] Add automated tests for deterministic selection and resolution rules.
 
 ## Phase 2: Content Pipeline

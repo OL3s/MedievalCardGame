@@ -115,6 +115,172 @@ public static class DemoContent
         marketTownFounded.OnDrawEffects.Add(Resource(KingdomResourceId.Treasury, 4));
         defaultDeck.Events.Add(marketTownFounded);
 
+        defaultDeck.Events.Add(Event(
+            "noble-estates",
+            "Disputed Noble Estates",
+            "[img=32x32]res://assets/icons/factions/nobility.svg[/img]\n"
+            + "[b]Two houses claim the same river estates.</b> Each demands the crown settle the feud.",
+            5.0f,
+            Choice(
+                "Confirm the royal seizure",
+                "Royal agents take the estates. The treasury grows, but the nobles remember the insult.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, 10),
+                    Faction(FactionId.Nobility, FactionProperty.Power, -10),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, -12),
+                }),
+            Choice(
+                "Divide the lands",
+                "The rival houses accept a narrow settlement and retain their local strength.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, 8),
+                }),
+            Choice(
+                "Buy their peace",
+                "Silver settles the claim, and both houses renew their obligations to the crown.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -15),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, 12),
+                    Faction(FactionId.Nobility, FactionProperty.Power, 4),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new ResourceCondition
+                    {
+                        ResourceId = KingdomResourceId.Treasury,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 15,
+                    },
+                }),
+            cooldown: 3));
+
+        defaultDeck.Events.Add(Event(
+            "monastery-scandal",
+            "A Scandal at the Abbey",
+            "[img=32x32]res://assets/icons/factions/church.svg[/img]\n"
+            + "[b]Witnesses accuse an abbey of selling sacred offices.</b> The bishops await your judgment.",
+            5.0f,
+            Choice(
+                "Investigate the abbey",
+                "The inquiry exposes the guilty clergy and restores confidence in the altar.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -6),
+                    Faction(FactionId.Church, FactionProperty.Loyalty, 10),
+                }),
+            Choice(
+                "Close the monastery",
+                "The crown takes its lands. Religious authority weakens, and the bishops denounce the decree.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, 12),
+                    Faction(FactionId.Church, FactionProperty.Power, -10),
+                    Faction(FactionId.Church, FactionProperty.Loyalty, -15),
+                }),
+            Choice(
+                "Fund a public penance",
+                "The abbey feeds the poor and rebuilds its reputation under royal supervision.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -12),
+                    Faction(FactionId.Church, FactionProperty.Loyalty, 14),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, 5),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new ResourceCondition
+                    {
+                        ResourceId = KingdomResourceId.Treasury,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 12,
+                    },
+                }),
+            cooldown: 3));
+
+        defaultDeck.Events.Add(Event(
+            "royal-road",
+            "The Royal Road",
+            "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]\n"
+            + "[b]Engineers propose a stone road through three farming districts.</b> It would bind the realm, but demand labor.",
+            4.0f,
+            Choice(
+                "Order compulsory labor",
+                "The road rises quickly. Fields go untended and exhausted workers return home angry.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Peasantry, FactionProperty.Power, -8),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, -12),
+                }),
+            Choice(
+                "Pay the workers",
+                "Paid crews complete the road while villages keep faith with the crown.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -14),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, 10),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new ResourceCondition
+                    {
+                        ResourceId = KingdomResourceId.Treasury,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 14,
+                    },
+                }),
+            Choice(
+                "Postpone the road",
+                "The villages keep their hands for harvest, but the realm remains divided by mud and distance.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, 4),
+                }),
+            cooldown: 3));
+
+        defaultDeck.Events.Add(Event(
+            "royal-muster",
+            "The Royal Muster",
+            "[img=32x32]res://assets/icons/factions/military.svg[/img]\n"
+            + "[b]The marshal asks to drill the realm's scattered garrisons.</b> Readiness can be restored before a crisis arrives.",
+            4.0f,
+            Choice(
+                "Fund new equipment",
+                "Fresh weapons and trained officers strengthen the garrisons.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -16),
+                    Faction(FactionId.Military, FactionProperty.Power, 10),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 6),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new ResourceCondition
+                    {
+                        ResourceId = KingdomResourceId.Treasury,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 16,
+                    },
+                }),
+            Choice(
+                "Call unpaid drills",
+                "The men learn their formations, but resent the lost time and empty purses.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Military, FactionProperty.Power, 4),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, -7),
+                }),
+            Choice(
+                "Keep the garrisons home",
+                "The musters are cancelled. Readiness fades, though the treasury remains closed.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Military, FactionProperty.Power, -5),
+                }),
+            cooldown: 3));
+
         SingleEvent starvationBegins = Event(
             "starvation-begins",
             "The Last Sacks of Grain",
@@ -213,6 +379,54 @@ public static class DemoContent
             cooldown: 3);
         peaceDeck.Events.Add(borderInvasion);
 
+        peaceDeck.Events.Add(Event(
+            "border-fort",
+            "The Border Fort",
+            "[img=32x32]res://assets/icons/factions/military.svg[/img]\n"
+            + "[b]A ruined fort commands the only pass through the northern hills.</b> The marshal asks for men and stone.",
+            4.0f,
+            Choice(
+                "Garrison the fort",
+                "A disciplined garrison retakes the walls. The pass is guarded without drawing the realm into war.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -10),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 6),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new FactionCondition
+                    {
+                        FactionId = FactionId.Military,
+                        Metric = FactionMetric.Power,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 40,
+                    },
+                    new ResourceCondition
+                    {
+                        ResourceId = KingdomResourceId.Treasury,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 10,
+                    },
+                }),
+            Choice(
+                "Lease it to a noble house",
+                "A border lord takes the keys and expands his private retinue in the crown's name.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Nobility, FactionProperty.Power, 6),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, 7),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, -4),
+                }),
+            Choice(
+                "Leave the pass open",
+                "The ruin stands empty. Traders pass freely, but raiders now test the frontier.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Military, FactionProperty.Loyalty, -6),
+                }),
+            cooldown: 3));
+
         warDeck.Events.Add(Event(
             "campaign-supplies",
             "The Cost of Campaign",
@@ -236,6 +450,49 @@ public static class DemoContent
                     Faction(FactionId.Peasantry, FactionProperty.Loyalty, -12),
                     Faction(FactionId.Military, FactionProperty.Loyalty, 4),
                 })));
+
+        warDeck.Events.Add(Event(
+            "bloody-battle",
+            "A Bloody Battle",
+            "[img=32x32]res://assets/icons/decks/war.svg[/img]\n"
+            + "[b]The enemy has formed a shield wall across the river crossing.</b> The marshal asks how much blood the crown will spend.",
+            6.0f,
+            Choice(
+                "Order the assault",
+                "The crossing is taken after brutal fighting. The army's victory costs seasoned soldiers.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Military, FactionProperty.Power, -15),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 8),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, -5),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new FactionCondition
+                    {
+                        FactionId = FactionId.Military,
+                        Metric = FactionMetric.Power,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 40,
+                    },
+                }),
+            Choice(
+                "Outflank the crossing",
+                "The army marches for days through marshland and finds a weaker ford. The campaign continues.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Food, -10),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 3),
+                }),
+            Choice(
+                "Withdraw to the hills",
+                "The army saves its strength, but the enemy claims the crossing and the court hears of retreat.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Military, FactionProperty.Loyalty, -8),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, -5),
+                }),
+            cooldown: 3));
 
         warDeck.Events.Add(Event(
             "peace-envoy",
@@ -399,6 +656,59 @@ public static class DemoContent
                     Resource(KingdomResourceId.Food, 6),
                     Faction(FactionId.Peasantry, FactionProperty.Loyalty, -7),
                 })));
+
+        starvationDeck.Events.Add(Event(
+            "famine-labor",
+            "Fields Without Hands",
+            "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]\n"
+            + "[b]Famine has emptied whole hamlets.</b> The remaining workers cannot tend every field before winter.",
+            6.0f,
+            Choice(
+                "Release grain for seed",
+                "Families sow what they can. The next harvest has a chance, though the royal stores run low.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Food, -8),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, 8),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new ResourceCondition
+                    {
+                        ResourceId = KingdomResourceId.Food,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 8,
+                    },
+                }),
+            Choice(
+                "Draft the able-bodied",
+                "Royal work gangs gather the harvest, but weakened villages lose more of their hands.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Peasantry, FactionProperty.Power, -12),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, -12),
+                    Resource(KingdomResourceId.Food, 6),
+                }),
+            Choice(
+                "Ask the monasteries for relief",
+                "Church granaries open to the hungry, and the clergy gain standing among the villages.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Church, FactionProperty.Power, 5),
+                    Faction(FactionId.Church, FactionProperty.Loyalty, 7),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, 5),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new FactionCondition
+                    {
+                        FactionId = FactionId.Church,
+                        Metric = FactionMetric.Power,
+                        Comparison = ComparisonOperator.GreaterThanOrEqual,
+                        Value = 25,
+                    },
+                }),
+            cooldown: 3));
 
         SingleEvent breadRiot = Event(
             "bread-riot-death",

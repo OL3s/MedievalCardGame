@@ -2,6 +2,37 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-06: Faction Capacity Event Expansion
+
+Scope:
+
+- Added seven faction-centered prototype events across the Default, Peace, War, and Starvation decks.
+- Added multi-choice conflicts for noble estates, a monastery scandal, a royal road, military musters, a border fort, a bloody battle, and famine labor.
+- Added Power requirements for garrisoning the border fort, assaulting the river crossing, and requesting monastery relief without automatically consuming the required capacity.
+- Added capacity losses only where the narrative loses concrete soldiers, estates, monasteries, or workers; funding, drills, relief, and noble privileges can increase relevant Power.
+- Kept unconditional fallback choices on every new conditional event and used faction/deck BBCode identities in each description.
+
+Decisions:
+
+- Power represents what a faction can do; Loyalty represents who that capacity serves. Derived Influence remains the rule channel for capacity-weighted sentiment.
+- A Power condition unlocks a choice but does not itself spend Power. Choice effects carry casualties or institutional losses only when the narrative warrants them.
+- New events remain code-authored prototype content under the existing `DemoContent` boundary and add no state flags or decks.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 100 --seed 42
+godot --headless --path . -- --autoplay 100 --seed 7
+godot --headless --path . -- --autoplay 100 --seed 99
+```
+
+The build completed with zero warnings/errors. Editor import and interactive headless startup completed successfully. The seeded simulations reached both the requested limit and valid dynasty endings while exercising full, partial, and fallback-only choice sets across the new events.
+
+Next recommended task: add deterministic coverage for every conditional choice combination and simulate longer runs to tune faction-capacity pressure.
+
 ## 2026-08-06: Reduced Kingdom State and Conditional Border Choices
 
 Scope:
