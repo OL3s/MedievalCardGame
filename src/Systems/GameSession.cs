@@ -1,0 +1,266 @@
+using Godot;
+using MedievalCardGame.Data;
+using MedievalCardGame.Data.Effects;
+using MedievalCardGame.Diagnostics;
+using MedievalCardGame.Domain;
+
+namespace MedievalCardGame.Systems;
+
+public sealed class GameSession
+{
+    private readonly EventResolver _resolver = new();
+    private readonly EventSelector _selector;
+    private readonly Dictionary<string, int> _lastAppearanceTurns = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> _appearanceCounts = new(StringComparer.Ordinal);
+
+    public KingdomState State { get; }
+    public EventAbstract? CurrentEvent { get; private set; }
+    public IReadOnlyList<EventChoice> ActiveChoices { get; private set; } = Array.Empty<EventChoice>();
+    public int Generation { get; private set; } = 1;
+    public ulong RandomSeed { get; }
+    public bool IsGameOver { get; private set; }
+    public string GameOverReason { get; private set; } = string.Empty;
+
+    public GameSession(KingdomState state, ulong? randomSeed = null)
+    {
+        State = state;
+
+        RandomNumberGenerator random = new();
+        if (randomSeed.HasValue)
+        {
+            random.Seed = randomSeed.Value;
+        }
+        else
+        {
+            random.Randomize();
+        }
+
+        RandomSeed = random.Seed;
+        _selector = new EventSelector(random, _resolver);
+        GameLog.Info("SESSION", $"Started seed={RandomSeed}");
+        LogStateSnapshot();
+    }
+
+    public bool DrawNextEvent()
+    {
+        if (IsGameOver)
+        {
+            GameLog.Detail("DRAW", "Skipped because the session is over");
+            return false;
+        }
+
+        GameLog.Info("DRAW", $"Beginning turn={State.CurrentTurn} reign={Generation}");
+        while (State.TryDequeueFollowUp(out EventAbstract? followUp))
+        {
+            if (followUp is not null && CanAppear(followUp, ignoreCooldown: true))
+            {
+                GameLog.Info("DRAW", $"Using follow-up event={followUp.Id}");
+                if (Present(followUp))
+                {
+                    return true;
+                }
+
+                GameLog.Warning("DRAW", $"Skipped unpresentable follow-up event={followUp.Id}");
+            }
+            else if (followUp is not null)
+            {
+                GameLog.Warning("DRAW", $"Skipped invalid follow-up event={followUp.Id}");
+            }
+        }
+
+        EventAbstract? selectedEvent = _selector.SelectEvent(
+            State,
+            eventResource => CanAppear(eventResource, ignoreCooldown: false));
+
+        if (selectedEvent is null)
+        {
+            GameLog.Error("DRAW", $"No valid event exists at turn={State.CurrentTurn}");
+            return false;
+        }
+
+        return Present(selectedEvent);
+    }
+
+    public ChoiceResolution? ResolveChoice(int activeChoiceIndex)
+    {
+        if (CurrentEvent is null
+            || activeChoiceIndex < 0
+            || activeChoiceIndex >= ActiveChoices.Count
+            || IsGameOver)
+        {
+            GameLog.Warning(
+                "CHOICE",
+                $"Rejected index={activeChoiceIndex} currentEvent={CurrentEvent?.Id ?? "<none>"} "
+                + $"validChoiceCount={ActiveChoices.Count} gameOver={IsGameOver}");
+            return null;
+        }
+
+        EventAbstract resolvedEvent = CurrentEvent;
+        EventChoice choice = ActiveChoices[activeChoiceIndex];
+        GameLog.Info(
+            "CHOICE",
+            $"event={resolvedEvent.Id} index={activeChoiceIndex} "
+            + $"preview=\"{GameLog.OneLine(choice.PreviewText)}\"");
+        ChoiceResolution resolution = _resolver.ResolveChoice(this, choice);
+
+        CurrentEvent = null;
+        ActiveChoices = Array.Empty<EventChoice>();
+        State.AdvanceTurn();
+        GameLog.Info(
+            "RESULT",
+            $"event={resolvedEvent.Id} text=\"{GameLog.OneLine(resolution.ResultText)}\"");
+        LogStateSnapshot();
+
+        return resolution;
+    }
+
+    public void ApplySuccession(
+        IEnumerable<string> rulerSpecificDeckIds,
+        DeckResource? newRelationshipDeck,
+        EventAbstract? introductionEvent)
+    {
+        GameLog.Info("SUCCESSION", $"Beginning succession from reign={Generation}");
+        State.RemoveDeck("heir");
+
+        foreach (string deckId in rulerSpecificDeckIds)
+        {
+            State.RemoveDeck(deckId);
+        }
+
+        if (newRelationshipDeck is not null)
+        {
+            State.RemoveDeck("single");
+            State.RemoveDeck("married");
+            State.AddDeck(newRelationshipDeck);
+        }
+
+        Generation++;
+        GameLog.Info("SUCCESSION", $"New reign={Generation}");
+
+        if (introductionEvent is not null)
+        {
+            State.QueueFollowUp(introductionEvent);
+        }
+    }
+
+    public void EndGame(string reason)
+    {
+        IsGameOver = true;
+        GameOverReason = reason;
+        GameLog.Info(
+            "GAME_OVER",
+            $"turn={State.CurrentTurn} reign={Generation} reason=\"{GameLog.OneLine(reason)}\"");
+    }
+
+    private bool Present(EventAbstract eventResource)
+    {
+        foreach (EffectAbstract effect in eventResource.OnDrawEffects)
+        {
+            if (effect is null)
+            {
+                GameLog.Warning("EFFECT", $"event={eventResource.Id} contains a null on-draw effect");
+                continue;
+            }
+
+            GameLog.Detail(
+                "EFFECT",
+                $"event={eventResource.Id} applyingOnDraw={effect.GetType().Name}");
+            effect.Apply(this);
+        }
+
+        IReadOnlyList<EventChoice> activeChoices = _resolver.GetActiveChoices(eventResource, State);
+        if (IsGameOver || activeChoices.Count == 0)
+        {
+            GameLog.Warning(
+                "PRESENT",
+                $"Rejected event={eventResource.Id} gameOver={IsGameOver} "
+                + $"activeChoices={activeChoices.Count}");
+            return false;
+        }
+
+        CurrentEvent = eventResource;
+        ActiveChoices = activeChoices;
+
+        string eventKey = GetEventKey(eventResource);
+        _lastAppearanceTurns[eventKey] = State.CurrentTurn;
+        _appearanceCounts[eventKey] = _appearanceCounts.GetValueOrDefault(eventKey) + 1;
+        GameLog.Info(
+            "PRESENT",
+            $"turn={State.CurrentTurn} event={eventResource.Id} title=\"{GameLog.OneLine(eventResource.Title)}\" "
+            + $"description=\"{GameLog.OneLine(eventResource.Description)}\" "
+            + $"appearance={_appearanceCounts[eventKey]} choices={activeChoices.Count}");
+        for (int index = 0; index < activeChoices.Count; index++)
+        {
+            GameLog.Detail(
+                "CHOICE",
+                $"event={eventResource.Id} index={index} "
+                + $"preview=\"{GameLog.OneLine(activeChoices[index].PreviewText)}\"");
+        }
+
+        return true;
+    }
+
+    private bool CanAppear(EventAbstract eventResource, bool ignoreCooldown)
+    {
+        if (!ConditionEvaluator.AllMet(eventResource.Conditions, State))
+        {
+            GameLog.Detail("FILTER", $"event={eventResource.Id} reason=event-condition");
+            return false;
+        }
+
+        string eventKey = GetEventKey(eventResource);
+        int appearanceCount = _appearanceCounts.GetValueOrDefault(eventKey);
+
+        if (eventResource.MaximumAppearances >= 0
+            && appearanceCount >= eventResource.MaximumAppearances)
+        {
+            GameLog.Detail(
+                "FILTER",
+                $"event={eventResource.Id} reason=maximum-appearances "
+                + $"count={appearanceCount} maximum={eventResource.MaximumAppearances}");
+            return false;
+        }
+
+        if (!ignoreCooldown
+            && eventResource.Cooldown > 0
+            && _lastAppearanceTurns.TryGetValue(eventKey, out int lastTurn)
+            && State.CurrentTurn - lastTurn <= eventResource.Cooldown)
+        {
+            GameLog.Detail(
+                "FILTER",
+                $"event={eventResource.Id} reason=cooldown lastTurn={lastTurn} "
+                + $"currentTurn={State.CurrentTurn} cooldown={eventResource.Cooldown}");
+            return false;
+        }
+
+        return true;
+    }
+
+    private static string GetEventKey(EventAbstract eventResource)
+    {
+        return string.IsNullOrWhiteSpace(eventResource.Id)
+            ? eventResource.GetInstanceId().ToString()
+            : eventResource.Id;
+    }
+
+    private void LogStateSnapshot()
+    {
+        string resources = string.Join(
+            ",",
+            Enum.GetValues<KingdomResourceId>()
+                .Select(resourceId => $"{resourceId}={State.GetResource(resourceId)}"));
+        string factions = string.Join(
+            ",",
+            Enum.GetValues<FactionId>().Select(factionId =>
+            {
+                Vector2I value = State.GetFaction(factionId);
+                return $"{factionId}=P{value.X}/L{value.Y}";
+            }));
+        string decks = string.Join(",", State.ActiveDecks.Select(deck => deck.Id));
+
+        GameLog.Info(
+            "STATE",
+            $"turn={State.CurrentTurn} reign={Generation} resources=[{resources}] "
+            + $"factions=[{factions}] decks=[{decks}]");
+    }
+}

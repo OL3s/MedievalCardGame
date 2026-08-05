@@ -1,0 +1,70 @@
+# CLI Testing
+
+## Commands
+
+Run a simulation that resolves up to 100 event cards:
+
+```bash
+godot --headless --path . -- --autoplay 100
+```
+
+Run the same deterministic simulation again:
+
+```bash
+godot --headless --path . -- --autoplay 100 --seed 42
+```
+
+Print built-in help:
+
+```bash
+godot --headless --path . -- --help
+```
+
+The standalone `--` is required when launching through Godot. It separates engine arguments from values returned by `OS.GetCmdlineUserArgs()`.
+
+Both `--autoplay 100` and `--autoplay=100` are accepted. Counts must be between `1` and `100000`. Seeds are unsigned whole numbers and are only valid with autoplay.
+
+## Semantics
+
+The count means resolved events, including queued follow-up events. Autoplay draws through `GameSession`, then randomly selects from `ActiveChoices`; conditions and all normal effects still apply. It never selects a filtered or unavailable choice.
+
+The simulation stops when it reaches the requested count, reaches a legitimate game over, or cannot draw a valid event. Game over is a successful simulation outcome because dynasty loss is intended gameplay. No valid event is a test failure because it indicates broken content or an unreachable runtime state.
+
+When no seed is supplied, the generated session seed appears in the `SESSION` and `AUTOPLAY_SUMMARY` lines. Pass that seed to reproduce the run. Reproduction assumes unchanged content ordering and random-call behavior.
+
+## Exit Codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Event limit reached, valid game over reached, or help printed |
+| `2` | No valid event could be drawn or resolved |
+| `64` | Invalid command-line arguments |
+
+These codes make autoplay suitable for a CI smoke-test step.
+
+## Log Categories
+
+| Category | Content |
+| --- | --- |
+| `SESSION` | Run start and event RNG seed |
+| `DRAW` | Turn draw and follow-up priority |
+| `DECKS` | Active, suppressed, and selectable deck sets |
+| `CONDITION`, `FILTER` | Evaluated conditions and rejection reasons |
+| `CANDIDATE`, `WEIGHT`, `SELECT` | Candidate weights and random roll outcomes |
+| `PRESENT`, `CHOICES`, `CHOICE` | Presented event and currently valid choices |
+| `EFFECT` | Effect type before application |
+| `RESOURCE`, `FACTION`, `DECK`, `QUEUE` | Exact state mutation deltas |
+| `TURN`, `RESULT`, `STATE` | Turn progression, narrative result, and complete snapshot |
+| `SUCCESSION`, `GAME_OVER` | Dynasty lifecycle changes |
+| `AUTOPLAY`, `AUTOPLAY_SUMMARY` | Random choice steps and final machine-readable-style result |
+
+Example terminal trace:
+
+```text
+[GAME][SELECT] pool=event selected=guild-charter weight=7 roll=9.885/15
+[GAME][AUTOPLAY] step=1/5 event=guild-charter randomChoice=0 preview="Grant the charter"
+[GAME][RESOURCE] Treasury: 50 -> 62 (+12)
+[GAME][FACTION] Merchants.Loyalty: 0 -> 10 (+10)
+[GAME][TURN] Advanced to 2
+[GAME][AUTOPLAY_SUMMARY] outcome=LimitReached requested=5 resolved=5 turn=6 reign=1 seed=42 reason="<empty>"
+```

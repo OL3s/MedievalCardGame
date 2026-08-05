@@ -1,0 +1,318 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/UI/GameScreen.cs" id="1_screen"]
+[ext_resource type="Script" path="res://src/UI/EventCard.cs" id="2_card"]
+
+[sub_resource type="StyleBoxFlat" id="Style_header"]
+bg_color = Color(0.075, 0.057, 0.048, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.37, 0.265, 0.15, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_card"]
+bg_color = Color(0.145, 0.105, 0.071, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.62, 0.435, 0.22, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="Style_result"]
+bg_color = Color(0.105, 0.077, 0.056, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.53, 0.28, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="GameScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.027, 0.024, 1)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 18.0
+offset_right = -22.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="PanelContainer" parent="SafeArea/MainVBox"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_header")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/MainVBox/Header"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="Row" type="HBoxContainer" parent="SafeArea/MainVBox/Header/Margin"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="SafeArea/MainVBox/Header/Margin/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.79, 0.53, 1)
+theme_override_font_sizes/font_size = 25
+text = "CROWN & CONSEQUENCE"
+
+[node name="Spacer" type="Control" parent="SafeArea/MainVBox/Header/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RunLabel" type="Label" parent="SafeArea/MainVBox/Header/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.66, 0.55, 1)
+theme_override_font_sizes/font_size = 15
+text = "TURN 1  /  REIGN 1"
+vertical_alignment = 1
+
+[node name="FactionHeading" type="Label" parent="SafeArea/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.45, 0.35, 1)
+theme_override_font_sizes/font_size = 12
+text = "THE SIX ESTATES  /  POWER AND LOYALTY"
+
+[node name="FactionHBox" type="HBoxContainer" parent="SafeArea/MainVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="DeckRow" type="HBoxContainer" parent="SafeArea/MainVBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DeckHeading" type="Label" parent="SafeArea/MainVBox/DeckRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.45, 0.35, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACTIVE DECKS"
+vertical_alignment = 1
+
+[node name="ActiveDeckHBox" type="HBoxContainer" parent="SafeArea/MainVBox/DeckRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="EventArea" type="Control" parent="SafeArea/MainVBox"]
+custom_minimum_size = Vector2(0, 600)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ChoiceHintLayer" type="Control" parent="SafeArea/MainVBox/EventArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EventCard" type="PanelContainer" parent="SafeArea/MainVBox/EventArea"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 500)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -250.0
+offset_right = 230.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("Style_card")
+script = ExtResource("2_card")
+
+[node name="CardMargin" type="MarginContainer" parent="SafeArea/MainVBox/EventArea/EventCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 24
+
+[node name="CardVBox" type="VBoxContainer" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Ornament" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.61, 0.44, 0.24, 1)
+theme_override_font_sizes/font_size = 13
+text = "ROYAL DECREE"
+horizontal_alignment = 1
+
+[node name="EventTitleLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.87, 0.67, 1)
+theme_override_font_sizes/font_size = 30
+text = "The Court Awaits"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Rule" type="HSeparator" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EventDescriptionLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.81, 0.7, 1)
+theme_override_font_sizes/font_size = 20
+text = "The realm waits for its sovereign."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="PreviewRule" type="HSeparator" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ChoicePreviewLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.72, 0.38, 1)
+theme_override_font_sizes/font_size = 18
+text = "Move the card toward a decree"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="DragHintLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.51, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 12
+text = "DRAG TO CHOOSE"
+horizontal_alignment = 1
+
+[node name="ResultPanel" type="PanelContainer" parent="SafeArea/MainVBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_result")
+
+[node name="ResultMargin" type="MarginContainer" parent="SafeArea/MainVBox/ResultPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="ResultRow" type="HBoxContainer" parent="SafeArea/MainVBox/ResultPanel/ResultMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ResultLabel" type="Label" parent="SafeArea/MainVBox/ResultPanel/ResultMargin/ResultRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.93, 0.84, 0.65, 1)
+theme_override_font_sizes/font_size = 16
+text = "The decree is carried out."
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="RestartButton" type="Button" parent="SafeArea/MainVBox/ResultPanel/ResultMargin/ResultRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "BEGIN A NEW DYNASTY"
+
+[node name="ResourcePanel" type="PanelContainer" parent="SafeArea/MainVBox"]
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_header")
+
+[node name="ResourceMargin" type="MarginContainer" parent="SafeArea/MainVBox/ResourcePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="ResourceVBox" type="VBoxContainer" parent="SafeArea/MainVBox/ResourcePanel/ResourceMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="SafeArea/MainVBox/ResourcePanel/ResourceMargin/ResourceVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.45, 0.35, 1)
+theme_override_font_sizes/font_size = 12
+text = "THE REALM"
+
+[node name="ResourceHBox" type="HBoxContainer" parent="SafeArea/MainVBox/ResourcePanel/ResourceMargin/ResourceVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Instructions" type="Label" parent="SafeArea/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.39, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 12
+text = "Drag beyond the threshold and release. Every decree reshapes the realm."
+horizontal_alignment = 1

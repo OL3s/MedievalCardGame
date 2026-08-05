@@ -1,0 +1,25 @@
+# Godot-generated imports and editor state.
+.godot/
+.import/
+
+# C# and IDE build artifacts.
+.mono/
+bin/
+obj/
+*.user
+*.userprefs
+*.suo
+.idea/
+.vscode/
+.vs/
+
+# Local builds, exports, logs, and crash reports.
+build/
+exports/
+data_*/
+mono_crash.*.json
+*.log
+
+# OS metadata.
+.DS_Store
+Thumbs.db

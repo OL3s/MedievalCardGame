@@ -1,0 +1,498 @@
+using MedievalCardGame.Data;
+using MedievalCardGame.Data.Conditions;
+using MedievalCardGame.Data.Effects;
+using MedievalCardGame.Data.Weights;
+using MedievalCardGame.Domain;
+
+namespace MedievalCardGame.Content;
+
+public static class DemoContent
+{
+    public static KingdomState CreateInitialState()
+    {
+        DeckResource defaultDeck = Deck("default", "Royal Court", 5.0f);
+        DeckResource peaceDeck = Deck("peace", "Peace", 3.0f);
+        DeckResource warDeck = Deck("war", "War", 5.0f, "peace");
+        DeckResource singleDeck = Deck("single", "Unwed", 2.0f);
+        DeckResource marriedDeck = Deck("married", "Royal Household", 2.0f, "single");
+        DeckResource heirDeck = Deck("heir", "Heir", 2.0f);
+        DeckResource starvationDeck = Deck("starvation", "Starvation", 8.0f);
+
+        SingleEvent successionIntroduction = Event(
+            "succession-introduction",
+            "A New Crown",
+            "The bells toll for the dead ruler. Before dawn, the heir kneels beneath the old crown.",
+            1.0f,
+            Choice(
+                "Rise and face the realm",
+                "The dynasty survives. The court now measures a new sovereign.",
+                Array.Empty<EffectAbstract>()));
+
+        SingleEvent weddingFeast = Event(
+            "wedding-feast",
+            "The Wedding Feast",
+            "Candles blaze across the great hall while rival houses watch the new royal union.",
+            1.0f,
+            Choice(
+                "Toast the realm",
+                "The celebration binds the court, though the cellars and coffers are lighter.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Prestige, 6),
+                    Resource(KingdomResourceId.Food, -5),
+                }));
+
+        defaultDeck.Events.Add(Event(
+            "lean-harvest",
+            "A Lean Harvest",
+            "Rain flattened the southern fields. Villagers gather beneath the keep, waiting to learn who will eat.",
+            8.0f,
+            Choice(
+                "Open the royal granaries",
+                "Grain carts roll into the villages. The people cheer as the treasury pays the cost.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Food, 12),
+                    Resource(KingdomResourceId.Treasury, -8),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, 8),
+                }),
+            Choice(
+                "Protect the crown's reserve",
+                "The gates remain shut. The court approves; hungry families do not.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Food, -6),
+                    Resource(KingdomResourceId.Stability, -5),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, 5),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, -8),
+                }),
+            cooldown: 2));
+
+        defaultDeck.Events.Add(Event(
+            "guild-charter",
+            "The Guild's Petition",
+            "The merchants offer an immediate levy in exchange for a charter freeing their caravans from noble tolls.",
+            7.0f,
+            Choice(
+                "Grant the charter",
+                "Coin fills the treasury and guild banners rise above the market. The old houses take offense.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, 12),
+                    Faction(FactionId.Merchants, FactionProperty.Loyalty, 10),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, -6),
+                }),
+            Choice(
+                "Uphold the noble tolls",
+                "The lords praise tradition. Several caravans quietly choose roads beyond your border.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Stability, 5),
+                    Resource(KingdomResourceId.Treasury, -5),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, 7),
+                    Faction(FactionId.Merchants, FactionProperty.Loyalty, -10),
+                }),
+            cooldown: 2));
+
+        SingleEvent starvationBegins = Event(
+            "starvation-begins",
+            "The Last Sacks of Grain",
+            "Storehouse ledgers reveal a truth the court can no longer hide: the kingdom is starving.",
+            2.0f,
+            Choice(
+                "Order strict rationing",
+                "Ration seals appear on every market stall. Starvation now shapes every decision.",
+                new EffectAbstract[]
+                {
+                    new DeckEffect { Operation = DeckOperation.Add, Deck = starvationDeck },
+                    Resource(KingdomResourceId.Stability, -5),
+                }));
+        starvationBegins.Conditions.Add(new ResourceCondition
+        {
+            ResourceId = KingdomResourceId.Food,
+            Comparison = ComparisonOperator.LessThanOrEqual,
+            Value = 20,
+        });
+        starvationBegins.Conditions.Add(new DeckCondition { DeckId = "starvation", MustBeActive = false });
+        starvationBegins.WeightModifiers.Add(new ResourceWeightModifier
+        {
+            ResourceId = KingdomResourceId.Food,
+            Comparison = ComparisonOperator.LessThanOrEqual,
+            Value = 10,
+            WeightChange = 100.0f,
+        });
+        defaultDeck.Events.Add(starvationBegins);
+
+        peaceDeck.Events.Add(Event(
+            "border-dispute",
+            "Banners at the Border",
+            "A neighboring duke claims three villages and has sent armed riders to collect their taxes.",
+            6.0f,
+            Choice(
+                "Pay for a settlement",
+                "The villages remain yours, but the price is counted in silver and wounded pride.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -12),
+                    Resource(KingdomResourceId.Prestige, -6),
+                    Resource(KingdomResourceId.Stability, 5),
+                }),
+            Choice(
+                "Call the banners",
+                "Messengers ride through the night. Peace gives way to war.",
+                new EffectAbstract[]
+                {
+                    new DeckEffect
+                    {
+                        Operation = DeckOperation.Replace,
+                        ReplacedOrRemovedDeckId = "peace",
+                        Deck = warDeck,
+                    },
+                    Resource(KingdomResourceId.Food, -5),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 8),
+                }),
+            cooldown: 3));
+
+        warDeck.Events.Add(Event(
+            "campaign-supplies",
+            "The Cost of Campaign",
+            "The marshal warns that the army has three days of supplies. Someone must bear the burden.",
+            8.0f,
+            Choice(
+                "Buy supplies at any price",
+                "The army marches with full wagons while moneylenders crowd the treasury steps.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, -15),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 7),
+                }),
+            Choice(
+                "Requisition village stores",
+                "The soldiers eat. The villages remember who emptied their barns.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Food, -12),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, -12),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 4),
+                })));
+
+        warDeck.Events.Add(Event(
+            "peace-envoy",
+            "An Envoy Under White Cloth",
+            "The enemy offers to restore the old border if both crowns withdraw before winter.",
+            5.0f,
+            Choice(
+                "Sign the peace",
+                "The armies turn home. Some call it prudence; others whisper of surrender.",
+                new EffectAbstract[]
+                {
+                    new DeckEffect
+                    {
+                        Operation = DeckOperation.Replace,
+                        ReplacedOrRemovedDeckId = "war",
+                        Deck = peaceDeck,
+                    },
+                    Resource(KingdomResourceId.Stability, 8),
+                    Resource(KingdomResourceId.Prestige, -4),
+                }),
+            Choice(
+                "Send the envoy away",
+                "The war continues beneath approving cheers from the marshal's table.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Prestige, 5),
+                    Resource(KingdomResourceId.Food, -7),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 6),
+                }),
+            cooldown: 2));
+
+        singleDeck.Events.Add(Event(
+            "marriage-proposal",
+            "A Marriage Proposal",
+            "House Valmere offers ships, influence, and the hand of its eldest child. Their rivals await your answer.",
+            5.0f,
+            Choice(
+                "Accept the union",
+                "The betrothal is proclaimed from the cathedral steps.",
+                new EffectAbstract[]
+                {
+                    new DeckEffect
+                    {
+                        Operation = DeckOperation.Replace,
+                        ReplacedOrRemovedDeckId = "single",
+                        Deck = marriedDeck,
+                    },
+                    Resource(KingdomResourceId.Treasury, -10),
+                    Faction(FactionId.Family, FactionProperty.Loyalty, 8),
+                },
+                nextEvent: weddingFeast),
+            Choice(
+                "Decline with courtesy",
+                "The proposal leaves unopened. Your independence impresses some and insults others.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Prestige, 3),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, -5),
+                }),
+            cooldown: 4));
+
+        SingleEvent childBorn = Event(
+            "child-born",
+            "A Child Is Born",
+            "A royal child draws breath as bells ring across the capital. The line may continue beyond you.",
+            6.0f,
+            Choice(
+                "Present the heir at court",
+                "The nobles swear before the cradle. A successor now stands behind the throne.",
+                new EffectAbstract[]
+                {
+                    new DeckEffect { Operation = DeckOperation.Add, Deck = heirDeck },
+                    Resource(KingdomResourceId.Prestige, 8),
+                    Faction(FactionId.Family, FactionProperty.Loyalty, 10),
+                }),
+            Choice(
+                "Keep the child from court",
+                "The heir is protected, but rumors grow in the halls beyond the nursery.",
+                new EffectAbstract[]
+                {
+                    new DeckEffect { Operation = DeckOperation.Add, Deck = heirDeck },
+                    Resource(KingdomResourceId.Stability, -4),
+                    Faction(FactionId.Family, FactionProperty.Loyalty, 5),
+                }),
+            cooldown: 3);
+        childBorn.Conditions.Add(new DeckCondition { DeckId = "heir", MustBeActive = false });
+        marriedDeck.Events.Add(childBorn);
+
+        marriedDeck.Events.Add(Event(
+            "household-accounts",
+            "The Royal Household",
+            "Your consort asks whether the royal household should favor splendor or careful accounts this season.",
+            4.0f,
+            Choice(
+                "Host a splendid court",
+                "Poets praise the season while clerks calculate its cost.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Prestige, 8),
+                    Resource(KingdomResourceId.Treasury, -10),
+                }),
+            Choice(
+                "Keep a modest household",
+                "The ledgers improve, though visiting nobles find little to celebrate.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Treasury, 7),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, -4),
+                }),
+            cooldown: 2));
+
+        heirDeck.Events.Add(Event(
+            "heir-lessons",
+            "Lessons for the Heir",
+            "The tutors disagree over which voice should shape the future ruler.",
+            5.0f,
+            Choice(
+                "Send the heir to the chapel",
+                "The bishops gain a diligent pupil and a reason to invest in the dynasty.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Church, FactionProperty.Loyalty, 8),
+                    Faction(FactionId.Military, FactionProperty.Loyalty, -3),
+                }),
+            Choice(
+                "Send the heir to the war room",
+                "Maps and campaign journals replace sermons at the heir's desk.",
+                new EffectAbstract[]
+                {
+                    Faction(FactionId.Military, FactionProperty.Loyalty, 8),
+                    Faction(FactionId.Church, FactionProperty.Loyalty, -3),
+                }),
+            cooldown: 3));
+
+        starvationDeck.Events.Add(Event(
+            "empty-markets",
+            "Empty Market Stalls",
+            "The capital wakes to bare tables. Grain can still be found abroad, but only at a punishing price.",
+            8.0f,
+            Choice(
+                "Purchase foreign grain",
+                "Ships unload beneath armed guard. For now, the markets fill and starvation recedes.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Food, 22),
+                    Resource(KingdomResourceId.Treasury, -20),
+                    new DeckEffect
+                    {
+                        Operation = DeckOperation.Remove,
+                        ReplacedOrRemovedDeckId = "starvation",
+                    },
+                }),
+            Choice(
+                "Stretch the remaining flour",
+                "Thin loaves postpone disaster, but hunger remains in every street.",
+                new EffectAbstract[]
+                {
+                    Resource(KingdomResourceId.Food, 6),
+                    Resource(KingdomResourceId.Stability, -6),
+                    Faction(FactionId.Peasantry, FactionProperty.Loyalty, -7),
+                })));
+
+        SingleEvent breadRiot = Event(
+            "bread-riot-death",
+            "The Castle Gates Break",
+            "Starving crowds overwhelm the guard. The crown falls in the smoke of the great hall.",
+            1.0f,
+            Choice(
+                "Continue as the heir",
+                "The ruler is dead, but the bloodline escapes through the eastern gate.",
+                new EffectAbstract[]
+                {
+                    new SuccessionEffect
+                    {
+                        RulerSpecificDeckIds = new[] { "married" },
+                        NewRelationshipDeck = singleDeck,
+                        IntroductionEvent = successionIntroduction,
+                    },
+                    Resource(KingdomResourceId.Stability, 10),
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new DeckCondition { DeckId = "heir", MustBeActive = true },
+                }),
+            Choice(
+                "The dynasty ends",
+                "No recognized heir survives to claim the crown.",
+                new EffectAbstract[]
+                {
+                    new GameOverEffect { Reason = "The ruler died without an heir. The dynasty has ended." },
+                },
+                conditions: new ConditionAbstract[]
+                {
+                    new DeckCondition { DeckId = "heir", MustBeActive = false },
+                }),
+            cooldown: 3);
+        breadRiot.Conditions.Add(new ResourceCondition
+        {
+            ResourceId = KingdomResourceId.Food,
+            Comparison = ComparisonOperator.LessThanOrEqual,
+            Value = 0,
+        });
+        breadRiot.Conditions.Add(new FactionCondition
+        {
+            FactionId = FactionId.Peasantry,
+            Property = FactionProperty.Loyalty,
+            Comparison = ComparisonOperator.LessThan,
+            Value = -20,
+        });
+        breadRiot.WeightModifiers.Add(new ResourceWeightModifier
+        {
+            ResourceId = KingdomResourceId.Food,
+            Comparison = ComparisonOperator.LessThanOrEqual,
+            Value = 0,
+            WeightChange = 500.0f,
+        });
+        starvationDeck.Events.Add(breadRiot);
+
+        KingdomState state = new();
+        state.AddDeck(defaultDeck);
+        state.AddDeck(peaceDeck);
+        state.AddDeck(singleDeck);
+        return state;
+    }
+
+    private static DeckResource Deck(
+        string id,
+        string displayName,
+        float weight,
+        params string[] suppressedDeckIds)
+    {
+        return new DeckResource
+        {
+            Id = id,
+            DisplayName = displayName,
+            BaseWeight = weight,
+            SuppressedDeckIds = suppressedDeckIds,
+        };
+    }
+
+    private static SingleEvent Event(
+        string id,
+        string title,
+        string description,
+        float weight,
+        EventChoice firstChoice,
+        EventChoice? secondChoice = null,
+        int cooldown = 0)
+    {
+        SingleEvent eventResource = new()
+        {
+            Id = id,
+            Title = title,
+            Description = description,
+            BaseWeight = weight,
+            Cooldown = cooldown,
+        };
+
+        eventResource.Choices.Add(firstChoice);
+        if (secondChoice is not null)
+        {
+            eventResource.Choices.Add(secondChoice);
+        }
+
+        return eventResource;
+    }
+
+    private static EventChoice Choice(
+        string previewText,
+        string resultText,
+        IEnumerable<EffectAbstract> effects,
+        IEnumerable<ConditionAbstract>? conditions = null,
+        EventAbstract? nextEvent = null)
+    {
+        EventChoice choice = new()
+        {
+            PreviewText = previewText,
+            ResultText = resultText,
+            NextEvent = nextEvent,
+        };
+
+        foreach (EffectAbstract effect in effects)
+        {
+            choice.Effects.Add(effect);
+        }
+
+        if (conditions is not null)
+        {
+            foreach (ConditionAbstract condition in conditions)
+            {
+                choice.Conditions.Add(condition);
+            }
+        }
+
+        return choice;
+    }
+
+    private static ResourceEffect Resource(KingdomResourceId resourceId, int amount)
+    {
+        return new ResourceEffect
+        {
+            ResourceId = resourceId,
+            Operation = ValueOperation.Add,
+            Value = amount,
+        };
+    }
+
+    private static FactionEffect Faction(
+        FactionId factionId,
+        FactionProperty property,
+        int amount)
+    {
+        return new FactionEffect
+        {
+            FactionId = factionId,
+            Property = property,
+            Operation = ValueOperation.Add,
+            Value = amount,
+        };
+    }
+}
