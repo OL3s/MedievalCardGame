@@ -66,6 +66,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Transform a committed event card into its result state before drawing the next event.
 - [x] Map unbounded faction Power and Loyalty through sigmoid HUD curves.
 - [x] Add a main menu with primary Continue, New Run, and Options actions.
+- [x] Add an in-game header button that returns to the main menu and Options.
 - [x] Persist fullscreen and reduced-card-motion options.
 - [ ] Add card art, transitions, screen shake, sound, and haptics.
 - [ ] Improve layouts for narrow phones, tablets, landscape windows, and safe areas.

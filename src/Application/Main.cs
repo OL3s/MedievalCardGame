@@ -111,6 +111,7 @@ public partial class Main : Node
         gameScreen.BetweenTurnsReached += SaveRun;
         gameScreen.RunEnded += () => DeleteRun(gameScreen);
         gameScreen.NewRunRequested += StartNewRun;
+        gameScreen.MenuRequested += () => ShowMainMenu();
         ReplaceScreen(gameScreen);
     }
 

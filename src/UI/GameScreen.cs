@@ -11,6 +11,7 @@ public partial class GameScreen : Control
     public event Action<GameSession>? BetweenTurnsReached;
     public event Action? RunEnded;
     public event Action? NewRunRequested;
+    public event Action? MenuRequested;
 
     public GameSession? Session { get; set; }
 
@@ -28,6 +29,7 @@ public partial class GameScreen : Control
     private Control _choiceHintLayer = null!;
     private EventCard _eventCard = null!;
     private Label _runLabel = null!;
+    private Button _menuButton = null!;
     private PanelContainer _resultPanel = null!;
     private Label _resultLabel = null!;
     private Button _restartButton = null!;
@@ -44,6 +46,7 @@ public partial class GameScreen : Control
         _choiceHintLayer = GetNode<Control>("%ChoiceHintLayer");
         _eventCard = GetNode<EventCard>("%EventCard");
         _runLabel = GetNode<Label>("%RunLabel");
+        _menuButton = GetNode<Button>("%MenuButton");
         _resultPanel = GetNode<PanelContainer>("%ResultPanel");
         _resultLabel = GetNode<Label>("%ResultLabel");
         _restartButton = GetNode<Button>("%RestartButton");
@@ -55,6 +58,7 @@ public partial class GameScreen : Control
         _eventCard.ChoiceCommitted += OnChoiceCommitted;
         _eventCard.ChoicePreviewChanged += OnChoicePreviewChanged;
         _choiceHintLayer.Resized += LayoutChoiceHints;
+        _menuButton.Pressed += () => MenuRequested?.Invoke();
         _restartButton.Pressed += () => NewRunRequested?.Invoke();
 
         StartSession();

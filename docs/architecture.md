@@ -36,7 +36,7 @@ Dependencies point inward: UI and effects coordinate through `GameSession`; data
 
 `DeckResource`, `EventAbstract`, `EventChoice`, conditions, weight modifiers, and effects are Godot resources. The concrete MVP event type is `SingleEvent`.
 
-`scenes/main.tscn` is the application entry point. `Main` parses only user arguments after Godot's `--` separator. It either runs `AutoplayRunner` without constructing UI or persistence, or creates one `ContentCatalog` and displays `main_menu.tscn`. New Run creates and immediately saves a fresh between-turn session. Continue validates and restores the autosave before constructing `game_screen.tscn`.
+`scenes/main.tscn` is the application entry point. `Main` parses only user arguments after Godot's `--` separator. It either runs `AutoplayRunner` without constructing UI or persistence, or creates one `ContentCatalog` and displays `main_menu.tscn`. New Run creates and immediately saves a fresh between-turn session. Continue validates and restores the autosave before constructing `game_screen.tscn`. The game header can return through `Main` to that same menu and its Options view; it does not serialize the currently displayed card.
 
 ## Event Draw Flow
 

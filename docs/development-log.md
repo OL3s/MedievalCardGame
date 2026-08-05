@@ -2,6 +2,28 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-05: Added In-Game Menu Access
+
+Scope:
+
+- Added a compact `MENU` button to the top-right game header beside the turn and reign display.
+- Routed the button through `GameScreen.MenuRequested` and `Main` to the existing main menu and Options view.
+- Kept navigation aligned with the between-turn autosave boundary rather than persisting displayed-card UI state.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary navigation smoke scene started a saved run, pressed the in-game `MENU` button, and confirmed that the existing main menu returned with Continue available. The temporary scene was removed after passing.
+
+Next recommended task: add direct keyboard/controller access to the in-game menu and its Options controls.
+
 ## 2026-08-05: Fixed Pointer Drag Snapping and Flicker
 
 Scope:
