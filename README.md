@@ -16,12 +16,13 @@ The repository contains an early playable vertical slice:
 - Separate weighted selection of a deck and then an event.
 - Follow-up event priority, cooldowns, appearance limits, and deck suppression.
 - Runtime-generated radial directions for one through nine valid choices.
-- A narrow `675x1200` portrait reference layout with responsive card, decree-panel, faction, and resource spacing.
+- A narrow `675x1200` portrait reference layout that opens in a standard `1280x720` desktop window and expands responsively across either aspect.
 - One-choice events for things that simply happen, acknowledged with an upward swipe.
 - Mouse and touch card dragging with reversible, threshold-gated directional previews.
-- Two-step desktop arrow-key swipes for up to four choices, numbered selection for five through nine, and context-sensitive Escape navigation.
+- Two-step desktop arrow-key swipes for up to four choices, numbered selection for five through nine, analog-stick card dragging, and context-sensitive cancel navigation.
 - BBCode event descriptions with bold text and inline SVG icon support.
 - Five reusable qualitative arrow glyphs for icon-based consequence prose.
+- Cross-platform SVG input glyphs for pointer, touch, keyboard, and gamepad control hints.
 - Directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
 - Five fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
@@ -44,7 +45,7 @@ Editor-authored content files, final art, audio, complete accessibility settings
 
 The project currently builds against `Godot.NET.Sdk/4.6.2`.
 
-The logical portrait reference is `675x1200` (`9:16`). The desktop preview opens at `540x960`; wider windows progressively restore the roomier card and decree-panel geometry.
+The logical portrait reference remains `675x1200` (`9:16`) for phone-shaped displays. Desktop opens at `1280x720` (`16:9`); `canvas_items` stretch with `expand` preserves the reference height and exposes additional horizontal room instead of changing the mobile layout contract.
 
 ## Run
 
@@ -105,7 +106,11 @@ For two choices, the first is placed left and the second right. Other choice cou
 
 An event with one valid choice represents something that has already happened. Swipe up to acknowledge it. Off-axis drags do not arm that choice.
 
-On desktop, events with up to four choices use arrows. Press once to swipe and hold toward the aligned decree, including its exact diagonal direction in a three-choice layout; press the same arrow again to commit, or press the opposite arrow to return to neutral. Events with five through nine choices show numbers clockwise from Up. Press a number-row or numpad key once to preview, the same number again to commit, another number to switch the preview, or Backspace to return to neutral. Reduced-motion mode changes held states without tweening. When tap-to-continue outcomes is enabled, click/tap the result or press Enter/Space to proceed. Escape returns from gameplay to the main menu. In the main menu, Escape closes the abandon confirmation or Options first, then exits the game from the top-level lobby.
+On desktop, events with up to four choices use arrows. Press once to swipe and hold toward the aligned decree, including its exact diagonal direction in a three-choice layout; press the same arrow again to commit, or press the opposite arrow to return to neutral. Events with five through nine choices show numbers clockwise from Up. Press a number-row or numpad key once to preview, the same number again to commit, another number to switch the preview, or Backspace to return to neutral. Reduced-motion mode changes held states without tweening.
+
+With a gamepad, tilt the left stick to drag the card and inspect the aligned decree. While holding the stick beyond the threshold, press the south face button (`A`/Cross) to release and commit, or the east face button (`B`/Circle) to cancel and return the card. Returning the stick to center also clears the preview. The south face button advances outcomes in tap-to-continue mode. When the card is neutral, the east face button returns to the menu.
+
+Control hints pair short text with generic physical-position SVG glyphs instead of assuming one controller brand. Main-menu buttons, Options, and confirmations receive visible focus and support arrow-key or D-pad navigation plus the normal accept button. Escape/cancel closes the abandon confirmation or Options first, then exits the game from the top-level lobby.
 
 ## Project Map
 
@@ -118,6 +123,7 @@ On desktop, events with up to four choices use arrows. Press once to swipe and h
 | `assets/icons/decks/` | Source SVG symbols for active deck states |
 | `assets/icons/resources/` | Standalone SVG identities for realm resources |
 | `assets/icons/changes/` | Qualitative direction and magnitude glyphs |
+| `assets/icons/input/` | Pointer, touch, keyboard, and gamepad control glyphs |
 | `assets/icons/loyalty/` | Qualitative Loyalty expression glyphs |
 | `assets/sprites/resources/` | Five-frame SVG sheets for realm values |
 | `src/Domain/` | Runtime kingdom state and shared enums |

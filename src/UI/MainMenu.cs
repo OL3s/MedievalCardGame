@@ -32,6 +32,8 @@ public partial class MainMenu : Control
     private CheckButton _tapToAdvanceToggle = null!;
     private Control _abandonRunConfirmation = null!;
     private Label _statusLabel = null!;
+    private RichTextLabel _navigationHint = null!;
+    private BaseButton[] _optionsControls = Array.Empty<BaseButton>();
 
     public override void _Ready()
     {
@@ -53,6 +55,18 @@ public partial class MainMenu : Control
         _tapToAdvanceToggle = GetNode<CheckButton>("%TapToAdvanceToggle");
         _abandonRunConfirmation = GetNode<Control>("%AbandonRunConfirmation");
         _statusLabel = GetNode<Label>("%MenuStatusLabel");
+        _navigationHint = GetNode<RichTextLabel>("%NavigationHint");
+        _optionsControls =
+        [
+            _tutorialToggle,
+            _fullscreenToggle,
+            _showFactionNamesToggle,
+            _reduceMotionToggle,
+            _tapToAdvanceToggle,
+            _resetSettingsButton,
+            _abandonRunButton,
+            _backButton,
+        ];
 
         _continueButton.Visible = ContinueAvailable;
         _abandonRunButton.Visible = ContinueAvailable;
@@ -60,6 +74,10 @@ public partial class MainMenu : Control
         _newRunButton.CustomMinimumSize = new Vector2(0.0f, ContinueAvailable ? 54.0f : 78.0f);
         _statusLabel.Text = StatusText;
         _statusLabel.GetParent<Control>().Visible = !string.IsNullOrWhiteSpace(StatusText);
+        _navigationHint.Text = InputGlyphs.Center(
+            $"{InputGlyphs.Directions()} Navigate   "
+            + $"{InputGlyphs.FaceSouth()} Select   "
+            + $"{InputGlyphs.FaceEast()} Back");
         SyncSettingsControls();
 
         _continueButton.Pressed += () => ContinueRequested?.Invoke();
@@ -68,14 +86,17 @@ public partial class MainMenu : Control
         _exitButton.Pressed += () => ExitRequested?.Invoke();
         _backButton.Pressed += HideOptions;
         _resetSettingsButton.Pressed += ResetSettings;
-        _abandonRunButton.Pressed += () => _abandonRunConfirmation.Visible = true;
-        _keepRunButton.Pressed += () => _abandonRunConfirmation.Visible = false;
+        _abandonRunButton.Pressed += ShowAbandonRunConfirmation;
+        _keepRunButton.Pressed += HideAbandonRunConfirmation;
         _confirmAbandonButton.Pressed += ConfirmAbandonRun;
         _tutorialToggle.Toggled += GameSettings.SetEnableTutorial;
         _fullscreenToggle.Toggled += GameSettings.SetFullscreen;
         _showFactionNamesToggle.Toggled += GameSettings.SetShowFactionNames;
         _reduceMotionToggle.Toggled += GameSettings.SetReduceMotion;
         _tapToAdvanceToggle.Toggled += GameSettings.SetTapToAdvanceResults;
+
+        ConfigureFocusStyle();
+        GrabFocusDeferred(ContinueAvailable ? _continueButton : _newRunButton);
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -88,7 +109,7 @@ public partial class MainMenu : Control
         GetViewport().SetInputAsHandled();
         if (_abandonRunConfirmation.Visible)
         {
-            _abandonRunConfirmation.Visible = false;
+            HideAbandonRunConfirmation();
         }
         else if (_optionsPanel.Visible)
         {
@@ -122,6 +143,7 @@ public partial class MainMenu : Control
     private void ConfirmAbandonRun()
     {
         _abandonRunConfirmation.Visible = false;
+        SetOptionsFocusEnabled(true);
         AbandonRunRequested?.Invoke();
     }
 
@@ -129,11 +151,73 @@ public partial class MainMenu : Control
     {
         _mainChoices.Visible = false;
         _optionsPanel.Visible = true;
+        GrabFocusDeferred(_tutorialToggle);
     }
 
     private void HideOptions()
     {
         _optionsPanel.Visible = false;
         _mainChoices.Visible = true;
+        GrabFocusDeferred(_optionsButton);
+    }
+
+    private void ShowAbandonRunConfirmation()
+    {
+        SetOptionsFocusEnabled(false);
+        _abandonRunConfirmation.Visible = true;
+        GrabFocusDeferred(_keepRunButton);
+    }
+
+    private void HideAbandonRunConfirmation()
+    {
+        _abandonRunConfirmation.Visible = false;
+        SetOptionsFocusEnabled(true);
+        GrabFocusDeferred(_abandonRunButton);
+    }
+
+    private void SetOptionsFocusEnabled(bool enabled)
+    {
+        FocusModeEnum focusMode = enabled ? FocusModeEnum.All : FocusModeEnum.None;
+        foreach (BaseButton control in _optionsControls)
+        {
+            control.FocusMode = focusMode;
+        }
+    }
+
+    private void ConfigureFocusStyle()
+    {
+        StyleBoxFlat focusStyle = new()
+        {
+            BgColor = Colors.Transparent,
+            BorderColor = new Color("f0c46d"),
+            BorderWidthLeft = 3,
+            BorderWidthTop = 3,
+            BorderWidthRight = 3,
+            BorderWidthBottom = 3,
+            CornerRadiusTopLeft = 10,
+            CornerRadiusTopRight = 10,
+            CornerRadiusBottomRight = 10,
+            CornerRadiusBottomLeft = 10,
+        };
+
+        BaseButton[] focusableControls =
+        [
+            _continueButton,
+            _newRunButton,
+            _optionsButton,
+            _exitButton,
+            .. _optionsControls,
+            _keepRunButton,
+            _confirmAbandonButton,
+        ];
+        foreach (BaseButton control in focusableControls)
+        {
+            control.AddThemeStyleboxOverride("focus", focusStyle);
+        }
+    }
+
+    private static void GrabFocusDeferred(Control control)
+    {
+        Callable.From(control.GrabFocus).CallDeferred();
     }
 }

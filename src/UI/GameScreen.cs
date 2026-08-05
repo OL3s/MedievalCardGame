@@ -231,6 +231,7 @@ public partial class GameScreen : Control
             $"The line endured for {_session.State.CurrentTurn - 1} decrees.");
         _resultPanel.Visible = true;
         _restartButton.Visible = true;
+        Callable.From(_restartButton.GrabFocus).CallDeferred();
         ClearChoiceHints();
     }
 
@@ -247,6 +248,7 @@ public partial class GameScreen : Control
             "No event can be drawn from the current state.");
         _resultPanel.Visible = true;
         _restartButton.Visible = true;
+        Callable.From(_restartButton.GrabFocus).CallDeferred();
         ClearChoiceHints();
     }
 

@@ -2,6 +2,65 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-05: Cross-Platform Input Glyphs
+
+Scope:
+
+- Added eight reusable SVG glyphs for pointer drag, touch drag, left stick, directional controls, number keys, Enter, and south/east gamepad face-button positions.
+- Converted both event-card prompt rows to BBCode-enabled rich text and paired controls with concise labels.
+- Added a text-plus-glyph navigation legend to the main menu.
+- Kept menu action names and prompt meanings readable without relying on icons alone.
+
+Decisions:
+
+- Face-button glyphs communicate physical position instead of Xbox, PlayStation, or Nintendo lettering.
+- Positive green identifies release/select and negative rust identifies cancel/back, matching the existing consequence palette.
+- `InputGlyphs` owns reusable BBCode paths; input state and gameplay rules remain unchanged.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/InputGlyphs.cs src/UI/MainMenu.cs src/UI/EventCard.cs src/UI/GameScreen.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Godot imported all eight SVGs without warnings. Desktop captures confirmed the menu legend, focus outline, neutral card hints, and armed controller release/cancel hints render without clipping. Temporary visual-smoke files were removed after passing.
+
+Next recommended task: add optional platform-specific face-button artwork only if controller detection can do so reliably without removing the generic physical-position fallback.
+
+## 2026-08-05: Desktop and Gamepad Accessibility
+
+Scope:
+
+- Changed the default desktop window from a portrait preview to `1280x720` while retaining the `675x1200` logical portrait reference and expanded canvas stretch.
+- Added visible initial focus, arrow/D-pad navigation, layer-specific focus transfer, and modal focus isolation to the main menu.
+- Added analog left-stick card dragging through the existing threshold/alignment preview path.
+- Added south-button release/commit, east-button drag cancellation, and south-button tap-result advancement.
+- Focused the new-dynasty action when a run ends or stalls.
+
+Decisions:
+
+- The controller stick represents continuous pointer-like card displacement; it does not select or store a choice direction.
+- `A`/Cross releases only an active controller drag, while `B`/Circle cancels that drag before falling back to normal menu navigation when neutral.
+- The desktop aspect changes only the initial window override. Mobile retains the portrait logical reference and handheld orientation.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore --include src/UI/MainMenu.cs src/UI/EventCard.cs src/UI/GameScreen.cs
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary real-scene smoke verified initial menu focus, arrow navigation, Options and confirmation focus transfer, analog choice preview, controller cancellation, and south-button release/commit. The temporary files were removed after passing.
+
+Next recommended task: test focus labels and stick deadzone behavior with Xbox, PlayStation, and Nintendo-layout controllers on Windows and Linux.
+
 ## 2026-08-05: Current-Face Loyalty Previews
 
 Scope:

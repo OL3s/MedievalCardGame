@@ -8,6 +8,7 @@ namespace MedievalCardGame.UI;
 public partial class EventCard : PanelContainer
 {
     private const float KeyboardDragDuration = 0.11f;
+    private const float ControllerDragDeadzone = 0.22f;
 
     [Export(PropertyHint.Range, "20,300,1")]
     public float CommitDistance { get; set; } = 105.0f;
@@ -28,8 +29,8 @@ public partial class EventCard : PanelContainer
     private Label _ornamentLabel = null!;
     private Label _titleLabel = null!;
     private RichTextLabel _descriptionLabel = null!;
-    private Label _previewLabel = null!;
-    private Label _dragHintLabel = null!;
+    private RichTextLabel _previewLabel = null!;
+    private RichTextLabel _dragHintLabel = null!;
     private IReadOnlyList<EventChoice> _choices = Array.Empty<EventChoice>();
     private IReadOnlyList<Vector2> _directions = Array.Empty<Vector2>();
     private string _eventDescription = string.Empty;
@@ -41,6 +42,8 @@ public partial class EventCard : PanelContainer
     private bool _interactionEnabled;
     private int _keyboardHeldIndex = -1;
     private Vector2 _keyboardHeldDirection;
+    private Vector2 _controllerInput;
+    private bool _controllerDragging;
     private int _previewIndex = -1;
     private Tween? _returnTween;
 
@@ -49,8 +52,8 @@ public partial class EventCard : PanelContainer
         _ornamentLabel = GetNode<Label>("%CardOrnamentLabel");
         _titleLabel = GetNode<Label>("%EventTitleLabel");
         _descriptionLabel = GetNode<RichTextLabel>("%EventDescriptionLabel");
-        _previewLabel = GetNode<Label>("%ChoicePreviewLabel");
-        _dragHintLabel = GetNode<Label>("%DragHintLabel");
+        _previewLabel = GetNode<RichTextLabel>("%ChoicePreviewLabel");
+        _dragHintLabel = GetNode<RichTextLabel>("%DragHintLabel");
         PivotOffset = Size / 2.0f;
         _restOffsets = new Vector2(OffsetLeft, OffsetTop);
         _restPosition = CalculateRestPosition();
@@ -144,6 +147,48 @@ public partial class EventCard : PanelContainer
         }
     }
 
+    public override void _Input(InputEvent inputEvent)
+    {
+        switch (inputEvent)
+        {
+            case InputEventJoypadMotion joyMotion
+                when joyMotion.Axis is JoyAxis.LeftX or JoyAxis.LeftY:
+                if (HandleControllerMotion(joyMotion))
+                {
+                    GetViewport().SetInputAsHandled();
+                }
+
+                break;
+
+            case InputEventJoypadButton
+            {
+                Pressed: true,
+                ButtonIndex: JoyButton.A,
+            }:
+                if (IsResultTapEnabled)
+                {
+                    GetViewport().SetInputAsHandled();
+                    RequestResultAdvance();
+                }
+                else if (_controllerDragging)
+                {
+                    GetViewport().SetInputAsHandled();
+                    FinishControllerDrag();
+                }
+
+                break;
+
+            case InputEventJoypadButton
+            {
+                Pressed: true,
+                ButtonIndex: JoyButton.B,
+            } when _controllerDragging:
+                GetViewport().SetInputAsHandled();
+                CancelDrag(immediate: false);
+                break;
+        }
+    }
+
     public override void _UnhandledKeyInput(InputEvent inputEvent)
     {
         if (inputEvent is not InputEventKey { Pressed: true, Echo: false } keyEvent)
@@ -161,7 +206,7 @@ public partial class EventCard : PanelContainer
             return;
         }
 
-        if (!_interactionEnabled || _dragging || _keyboardAnimating)
+        if (!_interactionEnabled || _dragging || _controllerDragging || _keyboardAnimating)
         {
             return;
         }
@@ -257,12 +302,14 @@ public partial class EventCard : PanelContainer
         MouseDefaultCursorShape = tapToAdvance ? CursorShape.PointingHand : CursorShape.Arrow;
         _ornamentLabel.Text = "DECREE SEALED";
         SetPlainDescription(resultText);
-        _previewLabel.Text = "THE DECREE IS CARRIED OUT";
-        _dragHintLabel.Text = tapToAdvance
+        string resultHint = tapToAdvance
             ? OS.HasFeature("pc")
-                ? "TAP / ENTER / SPACE TO CONTINUE"
-                : "TAP TO CONTINUE"
+                ? $"{InputGlyphs.TouchDrag(22)} Tap   "
+                    + $"{InputGlyphs.FaceSouth(22)} Continue   "
+                    + $"{InputGlyphs.Enter(22)} Enter"
+                : $"{InputGlyphs.TouchDrag(22)} Tap to continue"
             : "NEXT DECREE APPROACHES";
+        SetPrompt("THE DECREE IS CARRIED OUT", resultHint);
         SelfModulate = new Color(1.05f, 1.0f, 0.86f, 1.0f);
         QueueRedraw();
     }
@@ -289,8 +336,7 @@ public partial class EventCard : PanelContainer
         _ornamentLabel.Text = "ROYAL CHRONICLE";
         _titleLabel.Text = title;
         SetPlainDescription(description);
-        _previewLabel.Text = string.Empty;
-        _dragHintLabel.Text = string.Empty;
+        SetPrompt(string.Empty, string.Empty);
         _interactionEnabled = false;
         MouseDefaultCursorShape = CursorShape.Arrow;
         SelfModulate = Colors.White;
@@ -342,7 +388,7 @@ public partial class EventCard : PanelContainer
             return;
         }
 
-        if (_keyboardHeldIndex >= 0)
+        if (_keyboardHeldIndex >= 0 || _controllerDragging)
         {
             CancelDrag(immediate: true);
         }
@@ -358,12 +404,90 @@ public partial class EventCard : PanelContainer
     private void UpdateDrag(Vector2 pointerPosition)
     {
         Vector2 offset = (pointerPosition - _pointerStart).LimitLength(MaximumDragDistance);
+        ApplyDragOffset(offset);
+    }
+
+    private void ApplyDragOffset(Vector2 offset)
+    {
         Position = _restPosition + offset;
         Rotation = offset.X * 0.0008f;
         float lift = Mathf.Clamp(offset.Length() / MaximumDragDistance, 0.0f, 1.0f);
         Scale = Vector2.One * Mathf.Lerp(1.0f, 1.025f, lift);
 
         SetPreview(FindArmedChoice(offset));
+    }
+
+    private bool HandleControllerMotion(InputEventJoypadMotion joyMotion)
+    {
+        if (!_interactionEnabled
+            || _dragging
+            || _keyboardAnimating
+            || _keyboardHeldIndex >= 0)
+        {
+            return false;
+        }
+
+        if (joyMotion.Axis == JoyAxis.LeftX)
+        {
+            _controllerInput.X = joyMotion.AxisValue;
+        }
+        else
+        {
+            _controllerInput.Y = joyMotion.AxisValue;
+        }
+
+        float rawStrength = _controllerInput.Length();
+        if (rawStrength <= ControllerDragDeadzone)
+        {
+            if (_controllerDragging)
+            {
+                CancelDrag(immediate: false);
+            }
+
+            return true;
+        }
+
+        if (!_controllerDragging)
+        {
+            _returnTween?.Kill();
+            _returnTween = null;
+            _restPosition = CalculateRestPosition();
+            _controllerDragging = true;
+            MoveToFront();
+        }
+
+        float dragStrength = Mathf.InverseLerp(
+            ControllerDragDeadzone,
+            1.0f,
+            Mathf.Min(rawStrength, 1.0f));
+        Vector2 offset = _controllerInput.Normalized()
+            * MaximumDragDistance
+            * dragStrength;
+        ApplyDragOffset(offset);
+        return true;
+    }
+
+    private void FinishControllerDrag()
+    {
+        if (!_controllerDragging)
+        {
+            return;
+        }
+
+        Vector2 offset = Position - _restPosition;
+        int selectedIndex = FindArmedChoice(offset);
+        _controllerDragging = false;
+        _controllerInput = Vector2.Zero;
+        ReturnToRest();
+
+        if (selectedIndex >= 0)
+        {
+            CommitChoice(selectedIndex);
+        }
+        else
+        {
+            SetPreview(-1);
+        }
     }
 
     private void FinishDrag()
@@ -527,20 +651,34 @@ public partial class EventCard : PanelContainer
         if (index >= 0 && index < _choices.Count)
         {
             SetPlainDescription(_choices[index].PreviewText);
-            if (_keyboardHeldIndex >= 0
+            if (_controllerDragging)
+            {
+                SetPrompt(
+                    $"{InputGlyphs.FaceSouth()} Release this decree",
+                    $"{InputGlyphs.FaceEast(24)} CANCEL");
+            }
+            else if (_keyboardHeldIndex >= 0
                 && _choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit)
             {
-                _previewLabel.Text = $"Press {_keyboardHeldIndex + 1} again to confirm";
-                _dragHintLabel.Text = "ANOTHER NUMBER TO PREVIEW / BACKSPACE TO CANCEL";
+                SetPrompt(
+                    $"{InputGlyphs.NumberKeys()} Press {_keyboardHeldIndex + 1} again to confirm",
+                    "ANOTHER NUMBER TO PREVIEW / BACKSPACE TO CANCEL");
             }
             else
             {
-                _previewLabel.Text = _keyboardHeldIndex >= 0
-                    ? "Press the same arrow to confirm"
-                    : "Release to confirm this decree";
-                _dragHintLabel.Text = _keyboardHeldIndex >= 0
-                    ? "OPPOSITE ARROW TO CANCEL"
-                    : "RETURN TO CENTER TO CANCEL";
+                bool keyboardHeld = _keyboardHeldIndex >= 0;
+                string inputIcon = keyboardHeld
+                    ? InputGlyphs.Directions()
+                    : OS.HasFeature("pc")
+                        ? InputGlyphs.PointerDrag()
+                        : InputGlyphs.TouchDrag();
+                SetPrompt(
+                    keyboardHeld
+                        ? $"{inputIcon} Press the same arrow to confirm"
+                        : $"{inputIcon} Release to confirm this decree",
+                    keyboardHeld
+                        ? "OPPOSITE ARROW TO CANCEL"
+                        : "RETURN TO CENTER TO CANCEL");
             }
         }
         else
@@ -576,24 +714,37 @@ public partial class EventCard : PanelContainer
         {
             if (_choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit)
             {
-                _previewLabel.Text = $"Drag or press 1-{_choices.Count} to preview";
-                _dragHintLabel.Text = "DRAG / NUMBER KEYS";
+                SetPrompt(
+                    $"{InputGlyphs.PointerDrag()} Drag   "
+                        + $"{InputGlyphs.LeftStick()} Stick   "
+                        + $"{InputGlyphs.NumberKeys()} 1-{_choices.Count}",
+                    "PREVIEW A DECREE");
                 return;
             }
 
-            _previewLabel.Text = acknowledgement
-                ? "Swipe up or press Up to acknowledge"
-                : "Drag or press an arrow key to choose";
-            _dragHintLabel.Text = acknowledgement
-                ? "SWIPE UP / UP ARROW"
-                : "DRAG / ARROW TO CHOOSE";
+            SetPrompt(
+                acknowledgement
+                    ? $"{InputGlyphs.PointerDrag()} Swipe up   "
+                        + $"{InputGlyphs.LeftStick()} Up   "
+                        + $"{InputGlyphs.Directions()} Up"
+                    : $"{InputGlyphs.PointerDrag()} Drag   "
+                        + $"{InputGlyphs.LeftStick()} Stick   "
+                        + $"{InputGlyphs.Directions()} Arrows",
+                acknowledgement ? "ACKNOWLEDGE" : "PREVIEW A DECREE");
             return;
         }
 
-        _previewLabel.Text = acknowledgement
-            ? "Swipe up to acknowledge what happened"
-            : "Drag beyond a decree to preview it";
-        _dragHintLabel.Text = acknowledgement ? "SWIPE UP" : "DRAG TO CHOOSE";
+        SetPrompt(
+            acknowledgement
+                ? $"{InputGlyphs.TouchDrag()} Swipe up to acknowledge"
+                : $"{InputGlyphs.TouchDrag()} Drag toward a decree",
+            acknowledgement ? "SWIPE UP" : "DRAG TO PREVIEW");
+    }
+
+    private void SetPrompt(string primary, string secondary)
+    {
+        _previewLabel.Text = InputGlyphs.Center(primary);
+        _dragHintLabel.Text = InputGlyphs.Center(secondary);
     }
 
     private void ResetResultPresentation()
@@ -606,6 +757,8 @@ public partial class EventCard : PanelContainer
     private void CancelDrag(bool immediate)
     {
         _dragging = false;
+        _controllerDragging = false;
+        _controllerInput = Vector2.Zero;
         ClearKeyboardHold();
         _keyboardAnimating = false;
         SetPreview(-1);

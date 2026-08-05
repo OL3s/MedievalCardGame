@@ -77,10 +77,12 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [ ] Implement tutorial presentation using the existing default-on preference.
 - [ ] Add card art, transitions, screen shake, sound, and haptics.
 - [x] Add a narrow 9:16 portrait reference with responsive card/decree geometry and continuously expanding faction/resource rows.
-- [ ] Improve layouts for tablets, landscape windows, unusually narrow devices, and platform safe areas.
+- [x] Open desktop builds in a standard 16:9 window while preserving the portrait mobile reference through expanded canvas stretching.
+- [ ] Improve layouts for tablets, mobile landscape, unusually narrow devices, and platform safe areas.
 - [x] Add two-step animated arrow-key swipes and context-sensitive Escape behavior.
 - [x] Validate card-aware radial hints for one through nine choices and add numbered keyboard selection above four.
-- [ ] Add controller choice navigation.
+- [x] Add focused menu navigation and analog-stick card dragging with explicit controller release/cancel actions.
+- [x] Pair desktop, touch, keyboard, and gamepad control hints with reusable SVG glyphs and text labels.
 - [ ] Add text-scale, contrast, and additional color-independent state options.
 - [ ] Add pause, settings, credits, and run-summary screens.
 

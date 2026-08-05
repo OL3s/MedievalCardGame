@@ -793,7 +793,7 @@ The MVP uses one automatic layout. Choice panels are placed along their calculat
 
 One active choice always receives the Up direction. This is used for acknowledgement events: the player swipes up to accept that the event happened. Off-axis drags remain neutral.
 
-On desktop, one through four active choices use arrow keys. The first arrow acts as a virtual cardinal drag, finds the closest aligned runtime choice, and holds the card toward that choice's exact radial direction so its preview remains visible. Repeating that arrow resolves the held decree; pressing the opposite arrow returns the card to neutral and clears its preview. Five through nine choices instead show clockwise numbers starting from Up. A number-row or numpad key holds that exact choice, the same number resolves it, another number switches the preview, and Backspace returns to neutral. Reduced-motion mode skips these movements. Pointer dragging remains available for every radial layout. Keyboard mappings are runtime presentation and are never stored in EventChoice.
+On desktop, one through four active choices use arrow keys. The first arrow acts as a virtual cardinal drag, finds the closest aligned runtime choice, and holds the card toward that choice's exact radial direction so its preview remains visible. Repeating that arrow resolves the held decree; pressing the opposite arrow returns the card to neutral and clears its preview. Five through nine choices instead show clockwise numbers starting from Up. A number-row or numpad key holds that exact choice, the same number resolves it, another number switches the preview, and Backspace returns to neutral. Reduced-motion mode skips these movements. Pointer dragging remains available for every radial layout. The left gamepad stick directly represents card drag, the south face button releases the held card, and the east face button cancels an active drag. Input mappings are runtime presentation and are never stored in EventChoice.
 
 
 ZERO ACTIVE CHOICES
@@ -879,12 +879,14 @@ CHOICE RESOLUTION ORDER
 12. By default, fill a circular timer line during the feedback delay and draw the next event when it completes.
 13. If Tap to Continue Outcomes is enabled, hide the timer and wait for a deliberate tap, Enter, or Space before drawing the next event.
 
-Desktop arrow input for one through four choices uses the same alignment and commit path as a pointer drag. The first non-repeating key press holds the closest aligned decree during a short outward card animation and shows its projected effects. Repeating the same arrow resolves exactly once; the opposite arrow returns to neutral without mutation. Five through nine choices use their displayed numbers with the same hold-then-confirm contract; another number changes the held preview and Backspace cancels it. Key releases and operating-system repeats do not resolve choices. Enter and Space are reserved for advancing outcomes when tap-to-continue mode is enabled; timed outcomes ignore them and wait normally.
+Desktop arrow input for one through four choices uses the same alignment and commit path as a pointer drag. The first non-repeating key press holds the closest aligned decree during a short outward card animation and shows its projected effects. Repeating the same arrow resolves exactly once; the opposite arrow returns to neutral without mutation. Five through nine choices use their displayed numbers with the same hold-then-confirm contract; another number changes the held preview and Backspace cancels it. Key releases and operating-system repeats do not resolve choices. Analog stick movement uses the pointer path's card offset, threshold, and alignment rules; the south face button acts as release, while the east face button or returning the stick to center cancels. Enter, Space, and the south face button are reserved for advancing outcomes when tap-to-continue mode is enabled; timed outcomes ignore them and wait normally.
 
 
 GUI STRUCTURE
 
-The portrait reference canvas is 675 x 1200. The event card, decree panels, faction spacing, and resource spacing compress at narrow widths and interpolate back toward the roomier desktop geometry. Side decree panels may extend into the horizontal safe margin and sit no more than a small edge beneath the centered card; their readable content must remain exposed.
+The portrait reference canvas is 675 x 1200. Desktop opens in a 1280 x 720 window while expanded canvas stretching preserves that portrait contract on phone-shaped displays. The event card, decree panels, faction spacing, and resource spacing compress at narrow widths and interpolate back toward the roomier desktop geometry. Side decree panels may extend into the horizontal safe margin and sit no more than a small edge beneath the centered card; their readable content must remain exposed.
+
+Control prompts pair concise text with reusable SVG input glyphs for touch, pointer, keyboard, and physical gamepad positions. Icons supplement text rather than replacing action names, and gamepad glyphs avoid assuming one controller brand.
 
 MAIN MENU
 
@@ -904,6 +906,7 @@ Before an interactive run:
 - Escape returns from gameplay to the main menu; at the top-level main menu it exits the game
 - Escape closes the abandon confirmation or Options before exiting from the main menu
 - Timed outcome advancement is the default
+- Main menu, Options, and confirmations expose visible keyboard/gamepad focus and directional navigation
 
 TOP FACTION BAR
 
