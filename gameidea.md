@@ -52,7 +52,8 @@ Factions:
 - Church
 - Peasantry
 - Merchants
-- Family
+
+Family composition is not a faction. Single, Married, and Heir decks represent the ruler's broad household and succession state.
 
 Each faction uses:
 
@@ -248,9 +249,9 @@ Player-facing consequence descriptions use five reusable SVG change icons:
 - Positive: up arrow
 - Really positive: double up arrow
 
-Pair the affected identity icon with a change icon instead of showing exact deltas.
+Pair an affected identity with a change icon in authored consequence prose instead of showing exact deltas.
 
-While previewing a choice, affected faction and resource indicators show these icon pairs. Returning the held card to the neutral zone clears them without changing kingdom state.
+Live choice previews use the HUD channels directly. Affected resource and faction Power rings cover one segment with a neutral light or dark overlay. Each faction always shows an angry, sad, neutral, happy, or delighted expression for its current Loyalty band. An affected faction Loyalty temporarily replaces that state face with a sad/angry or happy/delighted consequence expression and adds a single/double directional marker, so a projected face matching the current face still reads as a change; a zero Loyalty change leaves the current face unchanged. Returning the held card to the neutral zone clears every estimate without changing kingdom state.
 
 Example:
 
@@ -552,7 +553,7 @@ Nobility.Loyalty -15
 
 Military.Power +10
 
-Family.Loyalty +5
+Merchants.Loyalty +5
 
 
 DECK EFFECT
@@ -701,7 +702,7 @@ Choice:
 
 Effects:
 - Add Heir deck
-- Family.Loyalty +10
+- Nobility.Loyalty +10
 - Prestige +5
 
 NextEvent:
@@ -726,6 +727,8 @@ An event that simply happens uses OnDrawEffects and one unconditional acknowledg
 CHOICE SYSTEM
 
 Every event uses one dynamic Choices[] list.
+
+The supported authored range is one through nine choices. Content validation rejects larger lists before a run starts.
 
 Do not create separate event types for:
 
@@ -786,9 +789,11 @@ Angle = StartAngle + AngleStep × i
 
 Direction = Vector2(cos(Angle), sin(Angle))
 
-The MVP uses one automatic layout.
+The MVP uses one automatic layout. Choice panels are placed along their calculated directions far enough to clear the centered card, then kept within the event area.
 
 One active choice always receives the Up direction. This is used for acknowledgement events: the player swipes up to accept that the event happened. Off-axis drags remain neutral.
+
+On desktop, one through four active choices use arrow keys. The first arrow acts as a virtual cardinal drag, finds the closest aligned runtime choice, and holds the card toward that choice's exact radial direction so its preview remains visible. Repeating that arrow resolves the held decree; pressing the opposite arrow returns the card to neutral and clears its preview. Five through nine choices instead show clockwise numbers starting from Up. A number-row or numpad key holds that exact choice, the same number resolves it, another number switches the preview, and Backspace returns to neutral. Reduced-motion mode skips these movements. Pointer dragging remains available for every radial layout. Keyboard mappings are runtime presentation and are never stored in EventChoice.
 
 
 ZERO ACTIVE CHOICES
@@ -871,10 +876,15 @@ CHOICE RESOLUTION ORDER
 9. Increase CurrentTurn.
 10. Transform the same card into its result state and show ResultText in the body while retaining the title.
 11. Save the game.
-12. Draw the next event after the feedback delay.
+12. By default, fill a circular timer line during the feedback delay and draw the next event when it completes.
+13. If Tap to Continue Outcomes is enabled, hide the timer and wait for a deliberate tap, Enter, or Space before drawing the next event.
+
+Desktop arrow input for one through four choices uses the same alignment and commit path as a pointer drag. The first non-repeating key press holds the closest aligned decree during a short outward card animation and shows its projected effects. Repeating the same arrow resolves exactly once; the opposite arrow returns to neutral without mutation. Five through nine choices use their displayed numbers with the same hold-then-confirm contract; another number changes the held preview and Backspace cancels it. Key releases and operating-system repeats do not resolve choices. Enter and Space are reserved for advancing outcomes when tap-to-continue mode is enabled; timed outcomes ignore them and wait normally.
 
 
 GUI STRUCTURE
+
+The portrait reference canvas is 675 x 1200. The event card, decree panels, faction spacing, and resource spacing compress at narrow widths and interpolate back toward the roomier desktop geometry. Side decree panels may extend into the horizontal safe margin and sit no more than a small edge beneath the centered card; their readable content must remain exposed.
 
 MAIN MENU
 
@@ -883,8 +893,17 @@ Before an interactive run:
 - Show a large Continue button only when a valid autosave exists
 - Show New Run
 - Show Options
+- Show Exit Game
 - New Run replaces the old autosave
-- Options include fullscreen and reduced card motion
+- Exit Game closes the application without changing the autosave
+- Options include tutorial enablement, fullscreen, faction-name visibility, reduced card motion, and tap-to-continue outcomes
+- Tutorial enablement defaults on, but does not alter gameplay until the tutorial is implemented
+- Options can reset every preference to its default value
+- Options can abandon a valid saved run after confirmation
+- CLI actions can reset settings or abandon the autosave without opening the GUI
+- Escape returns from gameplay to the main menu; at the top-level main menu it exits the game
+- Escape closes the abandon confirmation or Options before exiting from the main menu
+- Timed outcome advancement is the default
 
 TOP FACTION BAR
 
@@ -895,41 +914,39 @@ A centered HBoxContainer displays:
 - Church
 - Peasantry
 - Merchants
-- Family
 
 Each faction indicator shows:
 
 - A unique SVG portrait of a person representing the faction
 - Faction color
-- Strength represented by portrait size
-- Loyalty represented by a color-and-completion aura
+- A fixed 50x50 portrait inside a tighter 45-pixel-radius Strength aura
+- Strength represented by zero through four emphasized segments on a faction-colored four-part ring
+- Loyalty represented by a persistent expression badge at the ring's upper-right edge
+- An optional small faction name beneath the upward-offset ring
 - Qualitative tooltip text only
 
 FactionState.X remains the backend Power value and is presented as Strength.
 
 Power and Loyalty have no gameplay minimum or maximum.
 
-Portrait size uses a sigmoid mapping centered on 50 Power. It approaches 50% scale for very low Power and 200% scale for very high Power without treating either visual boundary as a gameplay limit.
+Power maps to Frail, Weak, Established, Strong, or Dominant at backend thresholds `20`, `40`, `60`, and `80`. Those levels emphasize zero through four ring segments. Values outside the displayed range remain unchanged in backend state.
 
-Loyalty uses a five-block aura. Backend Loyalty remains unbounded, but the HUD maps it to Hostile, Opposed, Uncertain, Supportive, or Devoted and fills one through five blocks. Values within one band look identical, preventing the player from reading exact progress. Aura color changes discretely from hostile crimson through uncertain gold to devoted green, so loyalty does not rely on color alone.
+Backend Loyalty remains unbounded, but the HUD maps it to Hostile, Opposed, Uncertain, Supportive, or Devoted. Those bands show angry, sad, neutral, happy, or delighted expression badges. The ring instead uses the faction accent that also colors its name, and segments above the current Strength level retain a dim version of that accent. Values within one band look identical, preventing the player from reading exact progress.
 
 While previewing effects:
 
-- A faction Power change shows an arrow over the portrait.
-- A faction Loyalty change shows a qualitative arrow beside the aura.
-- A gain crossing a Loyalty band adds projected whole blocks translucently.
-- A loss crossing a Loyalty band marks whole blocks expected to disappear in translucent crimson.
-- A resource change shows an arrow over the one-dimensional resource indicator.
+- A faction Power gain covers the next Strength segment with a thicker neutral-light overlay.
+- A faction Power loss covers the current emphasized Strength segment with a thicker neutral-dark overlay.
+- A faction Loyalty change temporarily replaces its current state face with a sad/angry or happy/delighted consequence expression and adds a single/double directional marker; no change leaves the current face in place.
+- A resource change uses the same directional segment overlay as faction Power.
+- At maximum, a gain reuses the final segment and extends a light mark after the ring; at zero, a loss reuses the first dim segment and extends a dark outlined mark before the ring.
+- Segment opacity and Loyalty expression use the same weak/strong magnitude split as consequence arrows.
 
 Do not show exact Power or Loyalty numbers in the player GUI.
 
-Higher Power:
-- Larger SVG portrait inside the fixed faction indicator
+Higher Power emphasizes more ring segments; lower Power emphasizes fewer. The portrait, indicator bounds, background, and 45-pixel ring radius remain fixed.
 
-Lower Power:
-- Smaller SVG portrait inside the fixed faction indicator
-
-The indicator bounds, background and loyalty-ring radius do not scale with Power.
+Faction names are visible by default. Hiding them in Options restores the original compact row and recenters the same ring geometry.
 
 
 ACTIVE DECK BAR
@@ -978,6 +995,8 @@ After release:
 
 - Apply effects
 - Transform the same card body to ResultText during the feedback delay
+- Fill a circular line from empty to complete over the default delay
+- When enabled in Options, wait for a tap instead of running the timer
 - Continue to NextEvent or normal selection
 
 
@@ -993,11 +1012,12 @@ A bottom HBoxContainer displays:
 Each resource displays:
 
 - One frame from a five-frame SVG texture sheet
+- A four-segment ring matching the image's qualitative value level, including zero emphasized segments
 - A qualitative tooltip when useful
 
 Each resource also has a dedicated standalone SVG icon for menus, effects, editor tooling and other future UI contexts.
 
-The frame index is calculated from the resource's percentage of its display maximum.
+The frame index is calculated from the resource's percentage of its display maximum. The same index emphasizes zero through four ring segments, so both the image and the segmented line communicate the current broad value. Choice previews use the same neutral-light gain and neutral-dark loss overlays as faction Power.
 
 Examples:
 
@@ -1006,7 +1026,7 @@ Examples:
 - Stability progresses from a ruined tower to a fortified castle
 - Prestige progresses from a broken circlet to a radiant crown
 
-Do not show exact resource numbers or progress bars in the player GUI.
+Do not show exact resource numbers or continuous progress bars in the player GUI.
 
 
 GODOT SCENE STRUCTURE
@@ -1084,7 +1104,6 @@ Factions:
 - Church Vector2I
 - Peasantry Vector2I
 - Merchants Vector2I
-- Family Vector2I
 
 Decks:
 

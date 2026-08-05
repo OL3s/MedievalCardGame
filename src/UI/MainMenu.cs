@@ -1,5 +1,6 @@
 using Godot;
 using MedievalCardGame.Application;
+using MedievalCardGame.Diagnostics;
 
 namespace MedievalCardGame.UI;
 
@@ -7,6 +8,8 @@ public partial class MainMenu : Control
 {
     public event Action? ContinueRequested;
     public event Action? NewRunRequested;
+    public event Action? AbandonRunRequested;
+    public event Action? ExitRequested;
 
     public bool ContinueAvailable { get; set; }
     public string StatusText { get; set; } = string.Empty;
@@ -16,9 +19,18 @@ public partial class MainMenu : Control
     private Button _continueButton = null!;
     private Button _newRunButton = null!;
     private Button _optionsButton = null!;
+    private Button _exitButton = null!;
     private Button _backButton = null!;
+    private Button _resetSettingsButton = null!;
+    private Button _abandonRunButton = null!;
+    private Button _keepRunButton = null!;
+    private Button _confirmAbandonButton = null!;
+    private CheckButton _tutorialToggle = null!;
     private CheckButton _fullscreenToggle = null!;
+    private CheckButton _showFactionNamesToggle = null!;
     private CheckButton _reduceMotionToggle = null!;
+    private CheckButton _tapToAdvanceToggle = null!;
+    private Control _abandonRunConfirmation = null!;
     private Label _statusLabel = null!;
 
     public override void _Ready()
@@ -28,25 +40,89 @@ public partial class MainMenu : Control
         _continueButton = GetNode<Button>("%ContinueButton");
         _newRunButton = GetNode<Button>("%NewRunButton");
         _optionsButton = GetNode<Button>("%OptionsButton");
+        _exitButton = GetNode<Button>("%ExitButton");
         _backButton = GetNode<Button>("%OptionsBackButton");
+        _resetSettingsButton = GetNode<Button>("%ResetSettingsButton");
+        _abandonRunButton = GetNode<Button>("%AbandonRunButton");
+        _keepRunButton = GetNode<Button>("%KeepRunButton");
+        _confirmAbandonButton = GetNode<Button>("%ConfirmAbandonButton");
+        _tutorialToggle = GetNode<CheckButton>("%TutorialToggle");
         _fullscreenToggle = GetNode<CheckButton>("%FullscreenToggle");
+        _showFactionNamesToggle = GetNode<CheckButton>("%ShowFactionNamesToggle");
         _reduceMotionToggle = GetNode<CheckButton>("%ReduceMotionToggle");
+        _tapToAdvanceToggle = GetNode<CheckButton>("%TapToAdvanceToggle");
+        _abandonRunConfirmation = GetNode<Control>("%AbandonRunConfirmation");
         _statusLabel = GetNode<Label>("%MenuStatusLabel");
 
         _continueButton.Visible = ContinueAvailable;
+        _abandonRunButton.Visible = ContinueAvailable;
         _continueButton.CustomMinimumSize = new Vector2(0.0f, 78.0f);
         _newRunButton.CustomMinimumSize = new Vector2(0.0f, ContinueAvailable ? 54.0f : 78.0f);
         _statusLabel.Text = StatusText;
         _statusLabel.GetParent<Control>().Visible = !string.IsNullOrWhiteSpace(StatusText);
-        _fullscreenToggle.ButtonPressed = GameSettings.Fullscreen;
-        _reduceMotionToggle.ButtonPressed = GameSettings.ReduceMotion;
+        SyncSettingsControls();
 
         _continueButton.Pressed += () => ContinueRequested?.Invoke();
         _newRunButton.Pressed += () => NewRunRequested?.Invoke();
         _optionsButton.Pressed += ShowOptions;
+        _exitButton.Pressed += () => ExitRequested?.Invoke();
         _backButton.Pressed += HideOptions;
+        _resetSettingsButton.Pressed += ResetSettings;
+        _abandonRunButton.Pressed += () => _abandonRunConfirmation.Visible = true;
+        _keepRunButton.Pressed += () => _abandonRunConfirmation.Visible = false;
+        _confirmAbandonButton.Pressed += ConfirmAbandonRun;
+        _tutorialToggle.Toggled += GameSettings.SetEnableTutorial;
         _fullscreenToggle.Toggled += GameSettings.SetFullscreen;
+        _showFactionNamesToggle.Toggled += GameSettings.SetShowFactionNames;
         _reduceMotionToggle.Toggled += GameSettings.SetReduceMotion;
+        _tapToAdvanceToggle.Toggled += GameSettings.SetTapToAdvanceResults;
+    }
+
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (!inputEvent.IsActionPressed("ui_cancel"))
+        {
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
+        if (_abandonRunConfirmation.Visible)
+        {
+            _abandonRunConfirmation.Visible = false;
+        }
+        else if (_optionsPanel.Visible)
+        {
+            HideOptions();
+        }
+        else
+        {
+            ExitRequested?.Invoke();
+        }
+    }
+
+    private void SyncSettingsControls()
+    {
+        _tutorialToggle.SetPressedNoSignal(GameSettings.EnableTutorial);
+        _fullscreenToggle.SetPressedNoSignal(GameSettings.Fullscreen);
+        _showFactionNamesToggle.SetPressedNoSignal(GameSettings.ShowFactionNames);
+        _reduceMotionToggle.SetPressedNoSignal(GameSettings.ReduceMotion);
+        _tapToAdvanceToggle.SetPressedNoSignal(GameSettings.TapToAdvanceResults);
+    }
+
+    private void ResetSettings()
+    {
+        if (!GameSettings.ResetToDefaults(out string error))
+        {
+            GameLog.Warning("SETTINGS", error);
+        }
+
+        SyncSettingsControls();
+    }
+
+    private void ConfirmAbandonRun()
+    {
+        _abandonRunConfirmation.Visible = false;
+        AbandonRunRequested?.Invoke();
     }
 
     private void ShowOptions()

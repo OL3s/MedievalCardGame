@@ -4,6 +4,8 @@ namespace MedievalCardGame.Systems;
 
 public static class ChoiceLayoutResolver
 {
+    public const int ArrowKeyChoiceLimit = 4;
+
     public static IReadOnlyList<Vector2> CalculateDirections(int choiceCount)
     {
         if (choiceCount <= 0)

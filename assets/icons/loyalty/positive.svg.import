@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://caja27i5nbtva"
-path="res://.godot/imported/family.svg-2e6ff945d239250720711e9b93e2dab1.ctex"
+uid="uid://g0xa3lqt25sd"
+path="res://.godot/imported/positive.svg-83f9e44b1710eacab3e5f2289df6229c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/factions/family.svg"
-dest_files=["res://.godot/imported/family.svg-2e6ff945d239250720711e9b93e2dab1.ctex"]
+source_file="res://assets/icons/loyalty/positive.svg"
+dest_files=["res://.godot/imported/positive.svg-83f9e44b1710eacab3e5f2289df6229c.ctex"]
 
 [params]
 

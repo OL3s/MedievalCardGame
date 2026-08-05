@@ -7,6 +7,8 @@ namespace MedievalCardGame.UI;
 
 public partial class EventCard : PanelContainer
 {
+    private const float KeyboardDragDuration = 0.11f;
+
     [Export(PropertyHint.Range, "20,300,1")]
     public float CommitDistance { get; set; } = 105.0f;
 
@@ -18,6 +20,10 @@ public partial class EventCard : PanelContainer
 
     public event Action<int>? ChoiceCommitted;
     public event Action<int>? ChoicePreviewChanged;
+    public event Action? ResultAdvanceRequested;
+
+    public float ResultProgress { get; private set; } = -1.0f;
+    public bool IsResultTapEnabled { get; private set; }
 
     private Label _ornamentLabel = null!;
     private Label _titleLabel = null!;
@@ -31,7 +37,10 @@ public partial class EventCard : PanelContainer
     private Vector2 _restPosition;
     private Vector2 _restOffsets;
     private bool _dragging;
+    private bool _keyboardAnimating;
     private bool _interactionEnabled;
+    private int _keyboardHeldIndex = -1;
+    private Vector2 _keyboardHeldDirection;
     private int _previewIndex = -1;
     private Tween? _returnTween;
 
@@ -55,8 +64,54 @@ public partial class EventCard : PanelContainer
         }
     }
 
+    public override void _Draw()
+    {
+        if (IsResultTapEnabled || ResultProgress < 0.0f)
+        {
+            return;
+        }
+
+        Vector2 center = new(Size.X - 42.0f, Size.Y - 42.0f);
+        const float radius = 17.0f;
+        const float startAngle = -Mathf.Pi / 2.0f;
+        DrawArc(
+            center,
+            radius,
+            startAngle,
+            startAngle + Mathf.Tau,
+            32,
+            new Color(0.28f, 0.24f, 0.21f, 0.82f),
+            4.0f,
+            true);
+
+        if (ResultProgress > 0.0f)
+        {
+            DrawArc(
+                center,
+                radius,
+                startAngle,
+                startAngle + Mathf.Tau * ResultProgress,
+                32,
+                new Color(0.91f, 0.72f, 0.38f, 1.0f),
+                5.0f,
+                true);
+        }
+    }
+
     public override void _GuiInput(InputEvent inputEvent)
     {
+        if (IsResultTapEnabled
+            && inputEvent is InputEventMouseButton
+            {
+                ButtonIndex: MouseButton.Left,
+                Pressed: true,
+            })
+        {
+            AcceptEvent();
+            RequestResultAdvance();
+            return;
+        }
+
         if (!_interactionEnabled)
         {
             return;
@@ -89,8 +144,96 @@ public partial class EventCard : PanelContainer
         }
     }
 
+    public override void _UnhandledKeyInput(InputEvent inputEvent)
+    {
+        if (inputEvent is not InputEventKey { Pressed: true, Echo: false } keyEvent)
+        {
+            return;
+        }
+
+        Key keycode = keyEvent.Keycode != Key.None
+            ? keyEvent.Keycode
+            : keyEvent.PhysicalKeycode;
+        if (IsResultTapEnabled && keycode is Key.Enter or Key.KpEnter or Key.Space)
+        {
+            GetViewport().SetInputAsHandled();
+            RequestResultAdvance();
+            return;
+        }
+
+        if (!_interactionEnabled || _dragging || _keyboardAnimating)
+        {
+            return;
+        }
+
+        if (_choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit)
+        {
+            HandleNumberChoiceInput(keycode);
+            return;
+        }
+
+        Vector2 direction = keycode switch
+        {
+            Key.Up => Vector2.Up,
+            Key.Down => Vector2.Down,
+            Key.Left => Vector2.Left,
+            Key.Right => Vector2.Right,
+            _ => Vector2.Zero,
+        };
+
+        if (!direction.IsZeroApprox())
+        {
+            GetViewport().SetInputAsHandled();
+            int selectedIndex = FindArmedChoice(direction * MaximumDragDistance);
+            if (_keyboardHeldIndex < 0)
+            {
+                if (selectedIndex >= 0)
+                {
+                    AnimateKeyboardHold(
+                        selectedIndex,
+                        _directions[selectedIndex],
+                        direction);
+                }
+            }
+            else if (direction == _keyboardHeldDirection && selectedIndex == _keyboardHeldIndex)
+            {
+                CommitKeyboardHeldChoice(selectedIndex);
+            }
+            else if (direction == -_keyboardHeldDirection)
+            {
+                ReturnKeyboardHoldToNeutral();
+            }
+        }
+    }
+
+    private void HandleNumberChoiceInput(Key keycode)
+    {
+        if (keycode == Key.Backspace && _keyboardHeldIndex >= 0)
+        {
+            GetViewport().SetInputAsHandled();
+            ReturnKeyboardHoldToNeutral();
+            return;
+        }
+
+        int selectedIndex = GetNumberChoiceIndex(keycode);
+        if (selectedIndex < 0 || selectedIndex >= _choices.Count)
+        {
+            return;
+        }
+
+        GetViewport().SetInputAsHandled();
+        if (selectedIndex == _keyboardHeldIndex)
+        {
+            CommitKeyboardHeldChoice(selectedIndex);
+            return;
+        }
+
+        AnimateKeyboardHold(selectedIndex, _directions[selectedIndex], Vector2.Zero);
+    }
+
     public void PresentEvent(EventAbstract eventResource, IReadOnlyList<EventChoice> choices)
     {
+        ResetResultPresentation();
         CancelDrag(immediate: true);
         _choices = choices;
         _directions = ChoiceLayoutResolver.CalculateDirections(choices.Count);
@@ -104,21 +247,41 @@ public partial class EventCard : PanelContainer
         SelfModulate = Colors.White;
     }
 
-    public void ShowResult(string resultText)
+    public void ShowResult(string resultText, bool tapToAdvance)
     {
         _choices = Array.Empty<EventChoice>();
         _directions = Array.Empty<Vector2>();
         _interactionEnabled = false;
-        MouseDefaultCursorShape = CursorShape.Arrow;
+        IsResultTapEnabled = tapToAdvance;
+        ResultProgress = tapToAdvance ? -1.0f : 0.0f;
+        MouseDefaultCursorShape = tapToAdvance ? CursorShape.PointingHand : CursorShape.Arrow;
         _ornamentLabel.Text = "DECREE SEALED";
         SetPlainDescription(resultText);
         _previewLabel.Text = "THE DECREE IS CARRIED OUT";
-        _dragHintLabel.Text = "OUTCOME";
+        _dragHintLabel.Text = tapToAdvance
+            ? OS.HasFeature("pc")
+                ? "TAP / ENTER / SPACE TO CONTINUE"
+                : "TAP TO CONTINUE"
+            : "NEXT DECREE APPROACHES";
         SelfModulate = new Color(1.05f, 1.0f, 0.86f, 1.0f);
+        QueueRedraw();
+    }
+
+    public void SetResultProgress(float progress)
+    {
+        float nextProgress = Mathf.Clamp(progress, 0.0f, 1.0f);
+        if (Mathf.IsEqualApprox(ResultProgress, nextProgress))
+        {
+            return;
+        }
+
+        ResultProgress = nextProgress;
+        QueueRedraw();
     }
 
     public void ShowMessage(string title, string description)
     {
+        ResetResultPresentation();
         CancelDrag(immediate: true);
         _choices = Array.Empty<EventChoice>();
         _directions = Array.Empty<Vector2>();
@@ -141,6 +304,27 @@ public partial class EventCard : PanelContainer
             : CursorShape.Arrow;
     }
 
+    public void SetResponsiveSize(Vector2 size)
+    {
+        if (Size.IsEqualApprox(size))
+        {
+            return;
+        }
+
+        CancelDrag(immediate: true);
+        CustomMinimumSize = size;
+        OffsetLeft = -size.X / 2.0f;
+        OffsetTop = -size.Y / 2.0f;
+        OffsetRight = size.X / 2.0f;
+        OffsetBottom = size.Y / 2.0f;
+        _restOffsets = new Vector2(OffsetLeft, OffsetTop);
+        _restPosition = CalculateRestPosition();
+        _descriptionLabel.CustomMinimumSize = new Vector2(
+            Mathf.Max(0.0f, size.X - 74.0f),
+            0.0f);
+        PivotOffset = size / 2.0f;
+    }
+
     private void SetDescription(string bbcode)
     {
         _descriptionLabel.Text = $"[center]{bbcode}[/center]";
@@ -156,6 +340,11 @@ public partial class EventCard : PanelContainer
         if (_dragging || _choices.Count == 0)
         {
             return;
+        }
+
+        if (_keyboardHeldIndex >= 0)
+        {
+            CancelDrag(immediate: true);
         }
 
         _returnTween?.Kill();
@@ -188,14 +377,143 @@ public partial class EventCard : PanelContainer
         int selectedIndex = FindArmedChoice(offset);
 
         _dragging = false;
-        SetPreview(-1);
         ReturnToRest();
 
         if (selectedIndex >= 0)
         {
-            _interactionEnabled = false;
-            ChoiceCommitted?.Invoke(selectedIndex);
+            CommitChoice(selectedIndex);
         }
+        else
+        {
+            SetPreview(-1);
+        }
+    }
+
+    private void AnimateKeyboardHold(int index, Vector2 cardDirection, Vector2 cancelDirection)
+    {
+        if (!_interactionEnabled || index < 0 || index >= _choices.Count)
+        {
+            return;
+        }
+
+        _keyboardAnimating = true;
+        _keyboardHeldIndex = index;
+        _keyboardHeldDirection = cancelDirection;
+        SetPreview(index);
+        _interactionEnabled = false;
+        _returnTween?.Kill();
+        _restPosition = CalculateRestPosition();
+        Vector2 offset = cardDirection
+            * Mathf.Min(MaximumDragDistance, CommitDistance * 1.3f);
+        float lift = Mathf.Clamp(offset.Length() / MaximumDragDistance, 0.0f, 1.0f);
+        MoveToFront();
+
+        if (GameSettings.ReduceMotion)
+        {
+            Position = _restPosition + offset;
+            Rotation = offset.X * 0.0008f;
+            Scale = Vector2.One * Mathf.Lerp(1.0f, 1.025f, lift);
+            _keyboardAnimating = false;
+            _interactionEnabled = true;
+            return;
+        }
+
+        _returnTween = CreateTween().SetParallel();
+        _returnTween.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        _returnTween.TweenProperty(this, "position", _restPosition + offset, KeyboardDragDuration);
+        _returnTween.TweenProperty(this, "rotation", offset.X * 0.0008f, KeyboardDragDuration);
+        _returnTween.TweenProperty(
+            this,
+            "scale",
+            Vector2.One * Mathf.Lerp(1.0f, 1.025f, lift),
+            KeyboardDragDuration);
+        _returnTween.Chain().TweenCallback(Callable.From(() =>
+        {
+            _returnTween = null;
+            _keyboardAnimating = false;
+            _interactionEnabled = true;
+        }));
+    }
+
+    private void ReturnKeyboardHoldToNeutral()
+    {
+        if (_keyboardHeldIndex < 0)
+        {
+            return;
+        }
+
+        _keyboardAnimating = true;
+        ClearKeyboardHold();
+        SetPreview(-1);
+        _interactionEnabled = false;
+        _returnTween?.Kill();
+        _restPosition = CalculateRestPosition();
+        if (GameSettings.ReduceMotion)
+        {
+            Position = _restPosition;
+            Rotation = 0.0f;
+            Scale = Vector2.One;
+            _keyboardAnimating = false;
+            _interactionEnabled = true;
+            return;
+        }
+
+        _returnTween = CreateTween().SetParallel();
+        _returnTween.SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+        _returnTween.TweenProperty(this, "position", _restPosition, KeyboardDragDuration);
+        _returnTween.TweenProperty(this, "rotation", 0.0f, KeyboardDragDuration);
+        _returnTween.TweenProperty(this, "scale", Vector2.One, KeyboardDragDuration);
+        _returnTween.Chain().TweenCallback(Callable.From(() =>
+        {
+            _returnTween = null;
+            _keyboardAnimating = false;
+            _interactionEnabled = true;
+        }));
+    }
+
+    private void CommitChoice(int index)
+    {
+        if (!_interactionEnabled || index < 0 || index >= _choices.Count)
+        {
+            return;
+        }
+
+        _interactionEnabled = false;
+        CompleteChoiceCommit(index);
+    }
+
+    private void CommitKeyboardHeldChoice(int index)
+    {
+        if (!_interactionEnabled || index != _keyboardHeldIndex)
+        {
+            return;
+        }
+
+        _interactionEnabled = false;
+        ClearKeyboardHold();
+        SetPreview(-1);
+        ReturnToRest();
+        CompleteChoiceCommit(index);
+    }
+
+    private void CompleteChoiceCommit(int index)
+    {
+        ClearKeyboardHold();
+        _keyboardAnimating = false;
+        SetPreview(-1);
+        ChoiceCommitted?.Invoke(index);
+    }
+
+    private void RequestResultAdvance()
+    {
+        if (!IsResultTapEnabled)
+        {
+            return;
+        }
+
+        IsResultTapEnabled = false;
+        MouseDefaultCursorShape = CursorShape.Arrow;
+        ResultAdvanceRequested?.Invoke();
     }
 
     private void SetPreview(int index)
@@ -209,8 +527,21 @@ public partial class EventCard : PanelContainer
         if (index >= 0 && index < _choices.Count)
         {
             SetPlainDescription(_choices[index].PreviewText);
-            _previewLabel.Text = "Release to confirm this decree";
-            _dragHintLabel.Text = "RETURN TO CENTER TO CANCEL";
+            if (_keyboardHeldIndex >= 0
+                && _choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit)
+            {
+                _previewLabel.Text = $"Press {_keyboardHeldIndex + 1} again to confirm";
+                _dragHintLabel.Text = "ANOTHER NUMBER TO PREVIEW / BACKSPACE TO CANCEL";
+            }
+            else
+            {
+                _previewLabel.Text = _keyboardHeldIndex >= 0
+                    ? "Press the same arrow to confirm"
+                    : "Release to confirm this decree";
+                _dragHintLabel.Text = _keyboardHeldIndex >= 0
+                    ? "OPPOSITE ARROW TO CANCEL"
+                    : "RETURN TO CENTER TO CANCEL";
+            }
         }
         else
         {
@@ -241,15 +572,42 @@ public partial class EventCard : PanelContainer
     private void SetNeutralPrompt()
     {
         bool acknowledgement = _choices.Count == 1;
+        if (OS.HasFeature("pc"))
+        {
+            if (_choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit)
+            {
+                _previewLabel.Text = $"Drag or press 1-{_choices.Count} to preview";
+                _dragHintLabel.Text = "DRAG / NUMBER KEYS";
+                return;
+            }
+
+            _previewLabel.Text = acknowledgement
+                ? "Swipe up or press Up to acknowledge"
+                : "Drag or press an arrow key to choose";
+            _dragHintLabel.Text = acknowledgement
+                ? "SWIPE UP / UP ARROW"
+                : "DRAG / ARROW TO CHOOSE";
+            return;
+        }
+
         _previewLabel.Text = acknowledgement
             ? "Swipe up to acknowledge what happened"
             : "Drag beyond a decree to preview it";
         _dragHintLabel.Text = acknowledgement ? "SWIPE UP" : "DRAG TO CHOOSE";
     }
 
+    private void ResetResultPresentation()
+    {
+        IsResultTapEnabled = false;
+        ResultProgress = -1.0f;
+        QueueRedraw();
+    }
+
     private void CancelDrag(bool immediate)
     {
         _dragging = false;
+        ClearKeyboardHold();
+        _keyboardAnimating = false;
         SetPreview(-1);
 
         if (immediate)
@@ -284,6 +642,29 @@ public partial class EventCard : PanelContainer
         _returnTween.TweenProperty(this, "position", _restPosition, 0.2);
         _returnTween.TweenProperty(this, "rotation", 0.0f, 0.2);
         _returnTween.TweenProperty(this, "scale", Vector2.One, 0.2);
+    }
+
+    private void ClearKeyboardHold()
+    {
+        _keyboardHeldIndex = -1;
+        _keyboardHeldDirection = Vector2.Zero;
+    }
+
+    private static int GetNumberChoiceIndex(Key keycode)
+    {
+        return keycode switch
+        {
+            Key.Key1 or Key.Kp1 => 0,
+            Key.Key2 or Key.Kp2 => 1,
+            Key.Key3 or Key.Kp3 => 2,
+            Key.Key4 or Key.Kp4 => 3,
+            Key.Key5 or Key.Kp5 => 4,
+            Key.Key6 or Key.Kp6 => 5,
+            Key.Key7 or Key.Kp7 => 6,
+            Key.Key8 or Key.Kp8 => 7,
+            Key.Key9 or Key.Kp9 => 8,
+            _ => -1,
+        };
     }
 
     private Vector2 CalculateRestPosition()

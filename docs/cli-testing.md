@@ -20,9 +20,21 @@ Print built-in help:
 godot --headless --path . -- --help
 ```
 
+Restore every player preference to its default value:
+
+```bash
+godot --headless --path . -- --reset-settings
+```
+
+Delete the current autosave and its temporary file:
+
+```bash
+godot --headless --path . -- --abandon-run
+```
+
 The standalone `--` is required when launching through Godot. It separates engine arguments from values returned by `OS.GetCmdlineUserArgs()`.
 
-Both `--autoplay 100` and `--autoplay=100` are accepted. Counts must be between `1` and `100000`. Seeds are unsigned whole numbers and are only valid with autoplay.
+Both `--autoplay 100` and `--autoplay=100` are accepted. Counts must be between `1` and `100000`. Seeds are unsigned whole numbers and are only valid with autoplay. Help, autoplay, settings reset, and run abandonment are exclusive command modes; combining or repeating them is invalid.
 
 ## Semantics
 
@@ -32,15 +44,17 @@ The simulation stops when it reaches the requested count, reaches a legitimate g
 
 When no seed is supplied, the generated session seed appears in the `SESSION` and `AUTOPLAY_SUMMARY` lines. Pass that seed to reproduce the run. Reproduction assumes unchanged content ordering and random-call behavior.
 
+`--reset-settings` writes the default fullscreen, faction-name, reduced-motion, outcome-advance, and tutorial values. `--abandon-run` deletes `user://autosave.json` and `user://autosave.json.tmp`. Both maintenance actions succeed when their target does not yet exist and exit without loading content or interactive scenes.
+
 ## Exit Codes
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Event limit reached, valid game over reached, or help printed |
-| `2` | No valid event could be drawn or resolved |
+| `0` | Command completed, event limit reached, valid game over reached, or help printed |
+| `2` | Runtime simulation or maintenance filesystem operation failed |
 | `64` | Invalid command-line arguments |
 
-These codes make autoplay suitable for a CI smoke-test step.
+These codes make autoplay and maintenance actions suitable for scripts and CI smoke tests.
 
 ## Log Categories
 

@@ -44,9 +44,11 @@ Icon-only consequence text pairs an identity icon with one qualitative change gl
 
 `PreviewText` states the decree and replaces the event body only while the drag is armed beyond the commit threshold. `ResultText` replaces the body of the same card after release and remains there during the feedback delay. Both fields are presented as plain text; the event title does not change. Conditions decide whether the choice exists in the current state. Effects run in array order. `NextEvent` queues one immediate narrative continuation after effects.
 
-Numeric resource and faction effects automatically produce qualitative HUD previews while a choice is armed. Authors should not duplicate these consequences in exact player-facing numbers. Resources, faction Power, and faction Loyalty use arrows, with absolute changes of `10` or more using the strong double variant. Loyalty also previews only whole five-block aura transitions; changes within one hidden band retain the arrow without revealing progress toward the next block.
+Author between one and nine choices and keep each `PreviewText` concise enough for a fixed radial panel. `ContentCatalog` rejects an event with more than nine authored choices, including follow-up-only events. Conditions may reduce the active count at runtime but cannot be used to bypass the authored maximum.
 
-Never author a direction. Direction assignment changes with the number of currently valid choices.
+Numeric resource and faction effects automatically produce qualitative HUD previews while a choice is armed. Authors should not duplicate these consequences in exact player-facing numbers. Resource and faction Power gains place a neutral-light overlay on the next ring segment, while losses place a neutral-dark overlay on the current emphasized segment. Endpoint previews reuse the final segment at maximum or first dim segment at zero and add a short continuation stroke in the ring's open gap. Absolute changes of `10` or more use stronger opacity. Faction rings retain their identity accent, while Loyalty estimates temporarily replace the persistent state face with a sad/angry or happy/delighted expression using the same magnitude threshold. A zero delta adds no segment overlay and leaves the current Loyalty face unchanged.
+
+Never author a direction or keyboard number. Direction assignment and, above four active choices, clockwise numbering change with the currently valid choice list.
 
 An informational event still needs one choice such as `Continue`. Any event that can reach zero valid choices must be fixed or guarded by event-level conditions.
 
@@ -83,6 +85,8 @@ Available effect resources are:
 | `SuccessionEffect` | Remove the heir, clean configured decks, choose relationship state, and queue an introduction |
 | `GameOverEffect` | End the current dynasty with a reason |
 
+Use the `single`, `married`, and `heir` decks for broad household and succession state. Do not create a Family faction, family-approval meter, or duplicate relationship boolean. Marriage, childbirth, and household choices may affect resources or actual constituencies such as Nobility when the narrative supports that consequence.
+
 Use `DeckEffect.Replace` for mutually exclusive base states. The replacement ID goes in `ReplacedOrRemovedDeckId`; `Deck` is the replacement resource.
 
 ## Weighting
@@ -96,6 +100,7 @@ Available event modifiers inspect resources, faction Power/Loyalty/Influence, de
 - The event and referenced decks have stable unique IDs.
 - Event conditions can be reached from actual game states.
 - At least one choice is valid whenever event conditions pass.
+- The authored choice list contains no more than nine concise options.
 - Choice text describes intent before release and outcome after release.
 - Effect order is intentional.
 - Base and effective weights can be positive in at least one reachable state.

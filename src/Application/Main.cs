@@ -38,6 +38,31 @@ public partial class Main : Node
             return;
         }
 
+        if (options.ResetSettings)
+        {
+            GameLog.Configure(enabled: true, verbose: false);
+            bool reset = GameSettings.ResetToDefaults(out string resetError);
+            if (reset)
+            {
+                GameLog.Info("SETTINGS", "Reset settings to defaults");
+            }
+            else
+            {
+                GameLog.Error("SETTINGS", resetError);
+            }
+
+            GetTree().Quit(reset ? 0 : 2);
+            return;
+        }
+
+        if (options.AbandonRun)
+        {
+            GameLog.Configure(enabled: true, verbose: false);
+            bool abandoned = new SaveManager(SavePathOverride).DeleteSave(out _);
+            GetTree().Quit(abandoned ? 0 : 2);
+            return;
+        }
+
         if (options.AutoplayEvents.HasValue)
         {
             GameLog.Configure(enabled: true, verbose: true);
@@ -77,6 +102,8 @@ public partial class Main : Node
         menu.StatusText = status;
         menu.ContinueRequested += ContinueRun;
         menu.NewRunRequested += StartNewRun;
+        menu.AbandonRunRequested += AbandonRun;
+        menu.ExitRequested += () => GetTree().Quit();
         ReplaceScreen(menu);
     }
 
@@ -102,6 +129,17 @@ public partial class Main : Node
         }
 
         ShowGame(session);
+    }
+
+    private void AbandonRun()
+    {
+        if (!_saveManager!.DeleteSave(out string error))
+        {
+            ShowMainMenu(error);
+            return;
+        }
+
+        ShowMainMenu();
     }
 
     private void ShowGame(GameSession session)

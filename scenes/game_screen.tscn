@@ -125,7 +125,7 @@ flat = true
 
 [node name="FactionHBox" type="HBoxContainer" parent="SafeArea/MainVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 116)
+custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
 z_index = 10
 theme_override_constants/separation = 2
@@ -175,9 +175,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -230.0
-offset_top = -320.0
+offset_top = -230.0
 offset_right = 230.0
-offset_bottom = 140.0
+offset_bottom = 230.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
@@ -190,7 +190,7 @@ mouse_filter = 2
 theme_override_constants/margin_left = 34
 theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 34
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 40
 
 [node name="CardVBox" type="VBoxContainer" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin"]
 layout_mode = 2
@@ -227,7 +227,6 @@ mouse_filter = 2
 
 [node name="EventDescriptionLabel" type="RichTextLabel" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox/DescriptionCenter"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(390, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/default_color = Color(0.86, 0.81, 0.7, 1)
@@ -246,7 +245,12 @@ autowrap_mode = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ChoicePreviewLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+[node name="PromptVBox" type="VBoxContainer" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ChoicePreviewLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox/PromptVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
@@ -258,7 +262,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="DragHintLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+[node name="DragHintLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox/PromptVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2

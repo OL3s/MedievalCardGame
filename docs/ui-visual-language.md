@@ -1,6 +1,6 @@
 # UI Visual Language
 
-The HUD communicates kingdom state through silhouette, scale, color, and progression art. Exact backend numbers are intentionally absent from player-facing faction and realm indicators.
+The HUD communicates kingdom state through silhouette, segmented lines, color, and progression art. Exact backend numbers are intentionally absent from player-facing faction and realm indicators.
 
 ## Factions
 
@@ -13,23 +13,34 @@ Each faction uses a distinct person-based SVG portrait:
 | Church | Mitred cleric and crozier | Gold |
 | Peasantry | Farmer and pitchfork | Green |
 | Merchants | Trader and coin | Teal |
-| Family | Royal consort and child | Rose |
 
 Portrait source files are `128x128` SVGs under `assets/icons/factions/`.
 
-Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power has no gameplay minimum or maximum. The HUD calculates `0.5 + 0.5 * tanh((Power - 50) / 50)` and interpolates that ratio from `50%` to `200%` portrait scale. Only the SVG portrait changes size. The indicator bounds, accent background, and loyalty ring remain fixed so Strength cannot distort the Loyalty channel or faction-row layout.
+Faction names are shown by default in small uppercase accent-colored text beneath each portrait. The named layout uses a `136`-pixel indicator row and holds the ring center near the top, leaving the lower arc gap for the label without shrinking the portrait or ring. `Show faction names` in Options can hide the labels; hidden mode restores the compact `116`-pixel row and recenters the rings.
 
-Faction `Vector2I.Y` remains Loyalty and also has no gameplay minimum or maximum. The fixed aura is divided into five separated blocks. Backend Loyalty selects one qualitative level and fills one through five blocks; values moving within a level do not change the HUD. Color changes only with the selected level, from crimson at hostility through gold at uncertainty to green at devotion, so neither fill nor color leaks hidden progress.
+Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power has no gameplay minimum or maximum. The portrait always renders at `50x50`; Strength changes the number of emphasized segments on a tighter `45`-pixel-radius four-part ring instead of changing portrait size.
 
-| Loyalty level | Backend range | Filled blocks |
+| Strength level | Backend range | Emphasized segments |
 | --- | --- | --- |
-| Hostile | Below `-60` | 1 |
-| Opposed | `-60` through `-21` | 2 |
-| Uncertain | `-20` through `19` | 3 |
-| Supportive | `20` through `59` | 4 |
-| Devoted | `60` or higher | 5 |
+| Frail | Below `20` | 0 |
+| Weak | `20` through `39` | 1 |
+| Established | `40` through `59` | 2 |
+| Strong | `60` through `79` | 3 |
+| Dominant | `80` or higher | 4 |
 
-Rules may derive Influence as `Power × Loyalty`, but Influence has no separate HUD channel because it is not stored state. The portrait and aura already expose its two source dimensions qualitatively.
+The ring uses the same faction accent as its name. Segments above the current Strength level use a dim version of that accent; emphasized segments are thicker and brighter. This keeps faction identity stable while segment count communicates Strength.
+
+Faction `Vector2I.Y` remains Loyalty and also has no gameplay minimum or maximum. A persistent expression badge at the ring's upper-right edge shows its five qualitative bands. Values moving within a Loyalty band do not change the HUD.
+
+| Loyalty level | Backend range | Expression |
+| --- | --- | --- |
+| Hostile | Below `-60` | Angry |
+| Opposed | `-60` through `-21` | Sad |
+| Uncertain | `-20` through `19` | Neutral |
+| Supportive | `20` through `59` | Happy |
+| Devoted | `60` or higher | Delighted |
+
+Rules may derive Influence as `Power × Loyalty`, but Influence has no separate HUD channel because it is not stored state. Ring emphasis and the Loyalty expression expose its two source dimensions qualitatively.
 
 Tooltips use qualitative bands:
 
@@ -41,7 +52,7 @@ Tooltips use qualitative bands:
 | Strong | Supportive |
 | Dominant | Devoted |
 
-Do not add exact values, progress bars, or numeric labels to faction indicators. Debug terminal logs may retain exact values because they are developer-facing backend diagnostics.
+Do not add exact values, continuous progress bars, or numeric labels to faction indicators. Debug terminal logs may retain exact values because they are developer-facing backend diagnostics.
 
 ## Active Decks
 
@@ -70,7 +81,7 @@ Each realm value has one horizontal `640x128` SVG texture sheet containing five 
 | Stability | Ruin, damaged keep, sound keep, strong castle, fortified castle |
 | Prestige | Broken circlet, plain circlet, crown, jeweled crown, radiant crown |
 
-`ResourceIndicator.CalculateFrameIndex` normalizes against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; underflow and overflow use the outer frames. The current thresholds are `0`, `20`, `40`, `60`, and `80`, with `100` remaining on frame `4`.
+`ResourceIndicator.CalculateFrameIndex` normalizes against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; underflow and overflow use the outer frames. The current thresholds are `0`, `20`, `40`, `60`, and `80`, with `100` remaining on frame `4`. A matching four-segment ring emphasizes exactly `frame index` blocks in the resource's accent color, including zero emphasized segments for the first frame. This deliberately repeats the same broad value through both the changing image and the segmented line.
 
 Tooltips identify the resource and use Depleted, Scarce, Steady, Abundant, or Overflowing. Do not expose the underlying integer in the regular HUD.
 
@@ -81,6 +92,7 @@ Each resource also has a standalone `128x128` identity icon under `assets/icons/
 - Keep faction SVG view boxes at `128x128`.
 - Keep deck SVG view boxes at `128x128` and readable at roughly `34x34` screen pixels.
 - Keep standalone resource SVG view boxes at `128x128` and visually consistent with their sheets.
+- Keep Loyalty expression SVG view boxes at `128x128` and readable at roughly `30x30` screen pixels.
 - Keep resource sheets horizontal with exactly five `128x128` frames.
 - Preserve transparent backgrounds so controls can provide hover and state auras.
 - Use strong silhouettes and dark outlines that survive mobile scaling.
@@ -117,9 +129,9 @@ Pair a change glyph with a resource, faction, or deck identity icon. A substanti
 [img=32x32]res://assets/icons/resources/treasury.svg[/img][img=24x24]res://assets/icons/changes/positive.svg[/img]
 ```
 
-While a drag is armed, affected realm indicators and faction Power or Loyalty channels draw the appropriate glyph beside their identity art. The UI projects `ResourceEffect` and `FactionEffect` operations in authored order but never applies or stores the projected state. An absolute delta of `10` or more uses the strong double-arrow variant; a smaller nonzero delta uses one arrow; an explicit unchanged projection uses the neutral glyph.
+The arrow set remains available for concise authored consequence prose, but the live HUD uses the indicator channels directly. While a drag is armed, the UI projects `ResourceEffect` and `FactionEffect` operations in authored order without applying or storing projected state. Resource and faction Power gains cover the next ring segment with a thicker neutral-light overlay; losses cover the current emphasized segment with a thicker neutral-dark overlay. At maximum, a gain reuses the final segment and adds a light continuation stroke after the ring end. At zero, a loss reuses the first dim segment and adds a dark continuation stroke with a neutral outline before the ring start. The extra strokes sit in the open bottom gap and make continued overflow/underflow visible. Absolute deltas below `10` use weaker segment opacity, deltas of `10` or more use stronger opacity, and zero draws no overlay. Neutral brightness preserves the faction accent beneath each Power estimate.
 
-Loyalty has a separate arrow beside the segmented ring because it is the second faction vector component. A projection that crosses a qualitative level adds gained whole blocks translucently or overlays blocks expected to disappear in crimson. A projection that remains within the current hidden level shows only its broad direction/magnitude glyph. Returning the card to its neutral zone clears arrows and projected blocks immediately.
+Five expression SVGs live under `assets/icons/loyalty/`: angry, sad, neutral, happy, and delighted. The persistent badge uses them for Hostile, Opposed, Uncertain, Supportive, and Devoted state. During a live preview, a nonzero Loyalty effect temporarily replaces that state face: sad or angry indicates a weak or strong loss, while happy or delighted indicates a weak or strong gain. A dark inset marker overlays one up/down arrow for a weak change or two for a strong change, ensuring that a consequence remains explicit when its face matches the persistent state face. A zero delta leaves the state face unchanged and shows no marker. Returning the card to its neutral zone restores the expression derived from actual Loyalty and clears previews immediately.
 
 These icons must not create or persist a second gameplay value. They communicate direction and broad magnitude only; exact deltas remain in backend rules and developer diagnostics.
 
@@ -129,16 +141,26 @@ The event card has three presentation states while keeping one title:
 
 | State | Card body | HUD consequences |
 | --- | --- | --- |
-| Neutral | `EventAbstract.Description` with BBCode | Hidden |
-| Armed choice | Plain `EventChoice.PreviewText` | Arrows for resources/Power/Loyalty; projected whole aura blocks for Loyalty |
-| Resolved | Plain `EventChoice.ResultText` | Hidden; actual HUD state is refreshed |
+| Neutral | `EventAbstract.Description` with BBCode | Current qualitative state only |
+| Armed choice | Plain `EventChoice.PreviewText` | Segment overlays for resources/Power; marked consequence face for affected Loyalty |
+| Resolved | Plain `EventChoice.ResultText` | Actual qualitative state; timed mode shows circular progress |
 
-Every press begins neutral. The card enters the armed state only after pointer displacement reaches `EventCard.CommitDistance`. Moving back inside that radius restores neutral presentation, and releasing there cancels. A release while armed commits the decree; the returning card becomes the resolved card for the feedback delay instead of opening a separate per-turn result panel.
+Every pointer press begins neutral. The card enters the armed state only after pointer displacement reaches `EventCard.CommitDistance`. Moving back inside that radius restores neutral presentation, and releasing there cancels. A release while armed commits the decree; the returning card becomes the resolved card instead of opening a separate per-turn result panel. By default, a circular aged-gold line fills clockwise over the outcome delay and reaches a complete ring when the next event is due. Tap-to-continue mode hides this timer, changes the footer prompt, and holds the result until the player taps the card or presses Enter/Space.
+
+Desktop card prompts also expose keyboard input. One through four choices use arrows: the first press holds the card toward the selected panel's exact radial direction, the same arrow commits, and the opposite arrow returns to neutral. Five through nine choices replace approximate direction headings with numbers ordered clockwise from Up. A number-row or numpad key holds that choice, the same number commits, another number switches the preview, and Backspace returns to neutral. Reduced motion removes keyboard tweens. Enter and Space advance only a waiting tap-to-continue result. Escape leaves gameplay for the main menu.
+
+The small drag/swipe instruction sits directly beneath the main card prompt with a compact gap and a larger bottom inset, keeping it away from the card border on portrait layouts.
+
+The event card and radial choice-hint layout share the same event-area center. Hint distance accounts for both the card and panel rectangles, so diagonal layouts from three through nine choices clear the card while remaining within the event area. At the `675x1200` portrait reference, the card narrows to `364` pixels and decree panels to `175` pixels. Left/Right panels can extend `22` pixels into the SafeArea margin and tuck about `20` pixels beneath the card; the card remains above them while most of each panel stays readable. Wider event areas interpolate toward the previous `460`-pixel card and `205`-pixel panels. Authors must keep `PreviewText` concise enough to fit.
+
+The five faction indicators keep full-size portraits, rings, and Loyalty badges at narrow widths. Like resources, they remain equal `ExpandFill` controls and naturally share the available row width above a `116`-pixel minimum; only their responsive gap may become slightly negative when required. The four resource indicators similarly retain their ring geometry while using a `126`-pixel minimum and responsive gaps.
 
 The drag must also align with the assigned direction. For one-choice acknowledgement events, the direction is Up, the neutral prompt says `SWIPE UP`, and sideways/downward movement does not arm the choice.
 
 ## Main Menu
 
-The `Feudal Simulator` menu uses the same near-black, dark timber, and aged-gold palette as the game HUD. Continue is the largest and brightest action when a valid save exists. Without a save it is absent, allowing New Run to become the primary action rather than displaying a disabled dead end.
+The `Feudal Simulator` menu uses the same near-black, dark timber, and aged-gold palette as the game HUD. Continue is the largest and brightest action when a valid save exists. Without a save it is absent, allowing New Run to become the primary action rather than displaying a disabled dead end. Exit Game remains the final muted action and closes the application without changing the autosave.
 
-Options replaces the action stack in the same framed panel. Fullscreen and reduced card motion persist in `user://settings.cfg`; reduced motion removes the card's return tween.
+Escape closes the abandonment overlay first, then Options, and exits only from the top-level menu. Gameplay Escape returns to this menu through the same path as the header Menu button.
+
+Options replaces the action stack in the same framed panel. Tutorial enablement, fullscreen, faction-name visibility, reduced card motion, and tap-to-continue outcomes persist in `user://settings.cfg`; tutorial enablement is visible and defaults on but has no behavior yet. Reset Settings to Defaults updates every toggle immediately and writes one default configuration. Abandon Run appears only when Continue is available and opens a dark, blocking confirmation overlay before deletion. Faction names default to visible. Reduced motion removes card return and keyboard-choice tweens. Timed outcomes remain the default; enabling tap-to-continue removes the automatic result delay and requires a deliberate card tap, Enter, or Space.

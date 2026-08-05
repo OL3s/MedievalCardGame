@@ -9,28 +9,31 @@ The complete product concept is preserved in [`gameidea.md`](gameidea.md). That 
 The repository contains an early playable vertical slice:
 
 - Four kingdom resources: Food, Treasury, Stability, and Prestige.
-- Six factions, each with independent Power and Loyalty values.
+- Five political and social factions, each with independent Power and Loyalty values.
 - Decks used as state, including Peace, War, Single, Married, Heir, and Starvation.
 - Condition-driven events and choices.
 - Resource, faction, deck, succession, queue, and game-over effects.
 - Separate weighted selection of a deck and then an event.
 - Follow-up event priority, cooldowns, appearance limits, and deck suppression.
-- Runtime-generated choice directions for any number of valid choices.
+- Runtime-generated radial directions for one through nine valid choices.
+- A narrow `675x1200` portrait reference layout with responsive card, decree-panel, faction, and resource spacing.
 - One-choice events for things that simply happen, acknowledged with an upward swipe.
 - Mouse and touch card dragging with reversible, threshold-gated directional previews.
+- Two-step desktop arrow-key swipes for up to four choices, numbered selection for five through nine, and context-sensitive Escape navigation.
 - BBCode event descriptions with bold text and inline SVG icon support.
-- Five reusable qualitative change glyphs shown for resource and faction Power/Loyalty changes while previewing a decree.
-- Five-block loyalty auras showing qualitative current and projected faction Loyalty changes.
-- In-card outcome presentation between a committed decree and the next event.
-- Six SVG faction portraits whose size communicates strength and whose segmented aura communicates loyalty.
-- Five-frame SVG realm sheets that show qualitative resource levels without numbers or bars.
+- Five reusable qualitative arrow glyphs for icon-based consequence prose.
+- Directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions that temporarily show projected direction and magnitude.
+- In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
+- Five fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
+- Five-frame SVG realm sheets paired with four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
 - Seven SVG deck icons shown in the active-deck row without text labels.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
 - Derived faction Influence (`Power × Loyalty`) for consequences where sentiment matters in proportion to faction size.
-- A main menu with conditional Continue, New Run, and functional Options views.
+- A main menu with conditional Continue, New Run, Options, and Exit Game actions, including persisted preferences, settings reset, and confirmed run abandonment.
 - Versioned between-turn autosaves with stable content IDs and exact RNG continuation.
 - Structured terminal logs for selection, choices, effects, and state changes.
 - A deterministic headless autoplay command for simulation and smoke testing.
+- Standalone CLI actions for resetting settings and abandoning the current run.
 
 Editor-authored content files, final art, audio, complete accessibility settings, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
 
@@ -40,6 +43,8 @@ Editor-authored content files, final art, audio, complete accessibility settings
 - .NET SDK capable of targeting `.NET 8`
 
 The project currently builds against `Godot.NET.Sdk/4.6.2`.
+
+The logical portrait reference is `675x1200` (`9:16`). The desktop preview opens at `540x960`; wider windows progressively restore the roomier card and decree-panel geometry.
 
 ## Run
 
@@ -75,6 +80,13 @@ Use a seed to reproduce the same event and choice sequence:
 godot --headless --path . -- --autoplay 100 --seed 42
 ```
 
+Reset player settings or abandon the current autosave without opening the GUI:
+
+```bash
+godot --headless --path . -- --reset-settings
+godot --headless --path . -- --abandon-run
+```
+
 The standalone `--` separates Godot engine arguments from game arguments. Run `godot --headless --path . -- --help` for the complete CLI contract. See [`docs/cli-testing.md`](docs/cli-testing.md) for behavior, logs, and exit codes.
 
 ## Terminal Logs
@@ -87,11 +99,13 @@ Release builds keep interactive logging disabled by default. Autoplay always ena
 
 Press or touch the event card, then drag it toward one of the surrounding decrees. The card remains neutral until it crosses the commit threshold. Beyond that threshold, the card body shows the decree and affected faction/resource indicators show qualitative expected changes. Dragging back to the center restores the event and clears every preview.
 
-Release beyond the threshold to commit the highlighted decree, or release near the center to cancel. A committed card returns to the center and shows its result before the next event appears.
+Release beyond the threshold to commit the highlighted decree, or release near the center to cancel. A committed card returns to the center and shows its result while a circular line fills toward the next event. Options can replace this default timer with a deliberate tap, Enter, or Space on the result card.
 
-For two choices, the first is placed left and the second right. Other choice counts are distributed evenly around the card in source order.
+For two choices, the first is placed left and the second right. Other choice counts are distributed evenly around the card in source order, starting from Up. Events support at most nine authored choices.
 
 An event with one valid choice represents something that has already happened. Swipe up to acknowledge it. Off-axis drags do not arm that choice.
+
+On desktop, events with up to four choices use arrows. Press once to swipe and hold toward the aligned decree, including its exact diagonal direction in a three-choice layout; press the same arrow again to commit, or press the opposite arrow to return to neutral. Events with five through nine choices show numbers clockwise from Up. Press a number-row or numpad key once to preview, the same number again to commit, another number to switch the preview, or Backspace to return to neutral. Reduced-motion mode changes held states without tweening. When tap-to-continue outcomes is enabled, click/tap the result or press Enter/Space to proceed. Escape returns from gameplay to the main menu. In the main menu, Escape closes the abandon confirmation or Options first, then exits the game from the top-level lobby.
 
 ## Project Map
 
@@ -100,10 +114,11 @@ An event with one valid choice represents something that has already happened. S
 | `gameidea.md` | Original product and system specification |
 | `project.godot` | Godot project settings and entry scene |
 | `scenes/` | Godot scene files |
-| `assets/icons/factions/` | Source SVG portraits for the six factions |
+| `assets/icons/factions/` | Source SVG portraits for the five factions |
 | `assets/icons/decks/` | Source SVG symbols for active deck states |
 | `assets/icons/resources/` | Standalone SVG identities for realm resources |
 | `assets/icons/changes/` | Qualitative direction and magnitude glyphs |
+| `assets/icons/loyalty/` | Qualitative Loyalty expression glyphs |
 | `assets/sprites/resources/` | Five-frame SVG sheets for realm values |
 | `src/Domain/` | Runtime kingdom state and shared enums |
 | `src/Data/` | Data-driven event, deck, condition, modifier, and effect resources |
@@ -124,6 +139,7 @@ An event with one valid choice represents something that has already happened. S
 - Resources and faction values carry long-term consequences.
 - `EventChoice.NextEvent` and the follow-up queue carry immediate story continuity.
 - Choices never store directions. Directions are calculated after conditions filter the active choices.
+- Events may author at most nine choices; `ContentCatalog` rejects larger lists.
 - Deck selection and event selection remain separate so larger decks gain no accidental probability advantage.
 - An event with zero currently valid choices cannot be drawn.
 - Faction Influence is derived as `Power × Loyalty`; it is never stored as a third faction value.

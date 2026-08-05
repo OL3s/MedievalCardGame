@@ -2,7 +2,12 @@ using System.Globalization;
 
 namespace MedievalCardGame.Cli;
 
-public sealed record CommandLineOptions(int? AutoplayEvents, ulong? Seed, bool ShowHelp)
+public sealed record CommandLineOptions(
+    int? AutoplayEvents,
+    ulong? Seed,
+    bool ShowHelp,
+    bool ResetSettings,
+    bool AbandonRun)
 {
     public const int MaximumAutoplayEvents = 100_000;
 
@@ -11,15 +16,19 @@ public sealed record CommandLineOptions(int? AutoplayEvents, ulong? Seed, bool S
         + "\n"
         + "Usage:\n"
         + "  godot --headless --path . -- --autoplay <event-count> [--seed <number>]\n"
+        + "  godot --headless --path . -- --reset-settings\n"
+        + "  godot --headless --path . -- --abandon-run\n"
         + "  godot --headless --path . -- --help\n"
         + "\n"
         + "Options:\n"
         + "  --autoplay <event-count>  Resolve up to this many events using random valid choices.\n"
         + "  --seed <number>            Reproduce event and choice selection for an autoplay run.\n"
+        + "  --reset-settings           Restore every player setting to its default value.\n"
+        + "  --abandon-run              Delete the current autosave.\n"
         + "  --help, -h                 Print this help text.\n"
         + "\n"
-        + "Autoplay exits 0 after reaching the limit or a valid game over, 2 if no event can be\n"
-        + "drawn, and 64 when command-line arguments are invalid.";
+        + "Choose one command mode per invocation. Commands exit 0 on success, 2 on an\n"
+        + "operational failure, and 64 when command-line arguments are invalid.";
 
     public static bool TryParse(
         IReadOnlyList<string> arguments,
@@ -29,6 +38,8 @@ public sealed record CommandLineOptions(int? AutoplayEvents, ulong? Seed, bool S
         int? autoplayEvents = null;
         ulong? seed = null;
         bool showHelp = false;
+        bool resetSettings = false;
+        bool abandonRun = false;
 
         for (int index = 0; index < arguments.Count; index++)
         {
@@ -36,7 +47,40 @@ public sealed record CommandLineOptions(int? AutoplayEvents, ulong? Seed, bool S
 
             if (argument is "--help" or "-h")
             {
+                if (showHelp)
+                {
+                    return Fail("--help may only be provided once", out options, out error);
+                }
+
                 showHelp = true;
+                continue;
+            }
+
+            if (argument == "--reset-settings")
+            {
+                if (resetSettings)
+                {
+                    return Fail(
+                        "--reset-settings may only be provided once",
+                        out options,
+                        out error);
+                }
+
+                resetSettings = true;
+                continue;
+            }
+
+            if (argument == "--abandon-run")
+            {
+                if (abandonRun)
+                {
+                    return Fail(
+                        "--abandon-run may only be provided once",
+                        out options,
+                        out error);
+                }
+
+                abandonRun = true;
                 continue;
             }
 
@@ -96,7 +140,21 @@ public sealed record CommandLineOptions(int? AutoplayEvents, ulong? Seed, bool S
             return Fail("--seed requires --autoplay", out options, out error);
         }
 
-        options = new CommandLineOptions(autoplayEvents, seed, showHelp);
+        int commandModeCount = (autoplayEvents.HasValue ? 1 : 0)
+            + (showHelp ? 1 : 0)
+            + (resetSettings ? 1 : 0)
+            + (abandonRun ? 1 : 0);
+        if (commandModeCount > 1)
+        {
+            return Fail("Choose only one command mode", out options, out error);
+        }
+
+        options = new CommandLineOptions(
+            autoplayEvents,
+            seed,
+            showHelp,
+            resetSettings,
+            abandonRun);
         error = string.Empty;
         return true;
     }
@@ -136,7 +194,7 @@ public sealed record CommandLineOptions(int? AutoplayEvents, ulong? Seed, bool S
         out CommandLineOptions options,
         out string error)
     {
-        options = new CommandLineOptions(null, null, false);
+        options = new CommandLineOptions(null, null, false, false, false);
         error = message;
         return false;
     }

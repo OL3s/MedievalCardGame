@@ -15,7 +15,6 @@ public enum FactionId
     Church,
     Peasantry,
     Merchants,
-    Family,
 }
 
 public enum FactionProperty

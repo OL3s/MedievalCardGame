@@ -81,6 +81,13 @@ public sealed class ContentCatalog
             throw new InvalidOperationException("Every event requires a stable ID.");
         }
 
+        if (eventResource.Choices.Count > EventAbstract.MaximumChoiceCount)
+        {
+            throw new InvalidOperationException(
+                $"Event {eventResource.Id} has {eventResource.Choices.Count} choices; "
+                + $"the supported maximum is {EventAbstract.MaximumChoiceCount}.");
+        }
+
         if (_events.TryGetValue(eventResource.Id, out EventAbstract? existing))
         {
             if (!ReferenceEquals(existing, eventResource))

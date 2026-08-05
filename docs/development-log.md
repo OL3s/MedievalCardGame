@@ -2,6 +2,488 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-05: Tighter Faction Auras
+
+Scope:
+
+- Reduced faction Strength-ring radius from `49` to `45` pixels.
+- Pulled the Loyalty expression badge inward to follow the smaller aura.
+- Kept faction portraits fixed at `50x50` and retained existing control dimensions.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Next recommended task: inspect simultaneous Strength and Loyalty previews at the narrow portrait reference.
+
+## 2026-08-05: Continuous Faction Row Expansion
+
+Scope:
+
+- Removed the narrow/wide breakpoint that switched faction controls between `ShrinkCenter` and `ExpandFill`.
+- Kept factions in the same equal expansion model as resources at every width.
+
+Decisions:
+
+- Faction width now changes continuously with the row. The existing `116`-pixel minimum and responsive separation remain the only narrow-width constraints.
+- Portrait, ring, Loyalty badge, and name geometry remain unchanged.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Next recommended task: retain this continuous sizing model when platform safe-area insets replace the fixed prototype margins.
+
+## 2026-08-05: Narrow 9:16 Portrait Layout
+
+Scope:
+
+- Changed the logical portrait reference from `900x1200` to `675x1200` and the desktop preview to `540x960`.
+- Added responsive event-card width, decree-panel width, and safe-margin bleed between narrow and wide layouts.
+- Grouped full-size faction indicators at narrow widths and reduced resource minimum widths while retaining their art and ring geometry.
+- Removed the event-description minimum that previously prevented the card from narrowing.
+
+Decisions:
+
+- The narrow card is `364x460`; decree panels are `175x78` and may extend `22` pixels into the horizontal SafeArea margin.
+- Left/Right decree panels remain beneath the card in canvas order but overlap it by only about `20` pixels at the narrow reference.
+- Faction and resource art does not scale down. Their control widths and row separation absorb the constrained width instead.
+- Wider event areas interpolate back to the established `460`-pixel card and `205`-pixel panels rather than switching abruptly.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary `675x1200` SubViewport smoke verified the exact narrow card and panel sizes, centered card anchor, SafeArea bleed, faction/resource bounds, all one-through-nine radial layouts, panel non-overlap, and a maximum `20`-pixel card overlap. The same smoke resized to `900x1200` and confirmed restoration of the wide geometry, then instantiated the main menu at `675x1200` and checked its menu, Options, and confirmation widths. Temporary smoke files were removed after passing.
+
+Next recommended task: test platform-provided safe-area insets on representative Android devices before replacing the fixed prototype margins.
+
+## 2026-08-05: Validated Multi-Choice Radial Input
+
+Scope:
+
+- Added card-aware panel placement for every supported layout from one through nine active choices.
+- Kept arrows for one through four choices and made three-choice arrows animate toward the selected diagonal panel.
+- Added numbered two-step selection for five through nine choices using the number row and numpad.
+- Added preview switching with another number, Backspace cancellation, and startup rejection above nine authored choices.
+
+Decisions:
+
+- Number labels are assigned clockwise from Up after conditions produce the active choice list; they are presentation only and are never authored or saved.
+- Numbered input retains the same first-press preview and second-press commit safety as arrow input.
+- Nine is the player-facing authored maximum because larger radial sets no longer have an unambiguous compact keyboard or panel contract.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary routed-input smoke checked panel bounds, panel non-overlap, card clearance, and exact radial pointer resolution for every count from one through nine. It also exercised every arrow mapping for counts one through four, exact diagonal three-choice movement, opposite-arrow cancellation, repeated-arrow commit, number-row preview, switching to another number, Backspace cancellation, numpad preview/commit, and rejection of a ten-choice event. The smoke passed and its temporary files were removed.
+
+Next recommended task: add equivalent controller selection without storing authored directions or choice numbers.
+
+## 2026-08-05: Cleared the Up Choice Hint
+
+Scope:
+
+- Centered the event card vertically within its radial choice-hint layer.
+- Removed the previous `90`-pixel upward card offset that covered the Up decree panel.
+
+Decisions:
+
+- Kept choice-panel sizes and Left/Right radius unchanged; the card now shares their layout center instead of special-casing the Up panel outside its bounds.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Next recommended task: verify Up, Left, Right, and Down hint clearance at the narrowest supported phone aspect ratio.
+
+## 2026-08-05: Distinct Same-Face Loyalty Previews
+
+Scope:
+
+- Added a directional marker to every nonzero Loyalty consequence preview.
+- Used one up/down marker for smaller changes and two for changes of at least `10`.
+- Kept the existing five persistent and consequence expressions unchanged.
+
+Decisions:
+
+- The marker remains visible when the consequence face matches the current Loyalty face, preventing a worsening Hostile/Opposed state or improving Supportive/Devoted state from appearing unchanged.
+- Direction and broad magnitude are presentation derived from the existing effect delta; no projected value or additional kingdom state is stored.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Next recommended task: inspect the inset markers across all five faction accents at the narrowest supported phone width.
+
+## 2026-08-05: Two-Step Desktop Choices and Escape
+
+Scope:
+
+- Added two-step desktop arrow-key swipes using the same alignment rules as a virtual cardinal drag.
+- Added a short outward card animation that holds the preview, with direct held-state changes under reduced motion.
+- Added Enter/Space advancement for outcomes only when tap-to-continue mode is enabled.
+- Added context-sensitive Escape: gameplay returns to the main menu, confirmation closes before Options, Options closes before the lobby, and top-level lobby Escape exits the application.
+- Added desktop-specific card prompts without changing touch/mobile wording.
+- Revised the initial instant-arrow behavior so players can inspect projected changes before confirming.
+
+Decisions:
+
+- The first arrow holds the card and consequence preview at the matching cardinal direction; the same arrow resolves it, while the opposite arrow returns it to neutral without mutation.
+- Keyboard choices are calculated from runtime directions and are never stored in authored content or kingdom state; pointer dragging remains available for non-cardinal radial choices.
+- Enter and Space share the click/tap result-advance path only in tap mode. Timed results ignore them and continue waiting normally.
+- Escape is reserved for screen navigation. Gameplay marks it handled before replacing the screen so one press cannot both return to the lobby and exit.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary routed-input smoke exercised real Godot key dispatch for the earlier keyboard flow. The revised two-step flow is covered by the standard build, formatting, editor, startup, and seeded-autoplay checks below; it should receive a focused routed-input smoke before controller navigation is added. Earlier menu checks covered gameplay, confirmation, Options, and top-level Escape behavior. `675x900` captures confirmed the selected-state and `TAP / ENTER / SPACE TO CONTINUE` result prompt. Temporary smoke files were removed after passing.
+
+Next recommended task: bind the same runtime navigation operations to a controller without changing authored choice directions.
+
+## 2026-08-05: Settings Maintenance and Tutorial Preference
+
+Scope:
+
+- Added a persisted `Enable tutorial` setting under Court Settings, enabled by default and intentionally unused by gameplay until tutorial work begins.
+- Added `RESET SETTINGS TO DEFAULTS` to Options and centralized all five defaults in `GameSettings`.
+- Added a conditionally visible `ABANDON RUN` action with a styled blocking confirmation overlay.
+- Added standalone `--reset-settings` and `--abandon-run` CLI modes.
+- Removed the temporary Family-faction save compatibility branch; pre-alpha saves with that obsolete entry are intentionally invalid.
+
+Decisions:
+
+- Reset applies fullscreen off, faction names on, reduced motion off, timed outcomes on, and tutorial enablement on, then writes one complete settings file.
+- Options synchronizes every toggle without emitting redundant change signals after reset.
+- `MainMenu` owns confirmation presentation and emits intent; `Main` remains the owner of autosave deletion and menu reconstruction.
+- Abandon Run is shown only when a fully valid Continue save exists. CLI abandonment is non-interactive and idempotent.
+- Help, autoplay, settings reset, and run abandonment are exclusive CLI modes. Success exits `0`, operational failure exits `2`, and invalid combinations exit `64`.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --help
+godot --headless --path . -- --reset-settings
+godot --headless --path . -- --abandon-run
+```
+
+CLI maintenance checks used isolated Godot user-data directories and confirmed the exact default config, deletion of both primary and temporary autosaves, idempotent missing-file behavior, and rejection of combined command modes. A temporary GUI smoke verified default-on tutorial loading, persistence, all reset values, toggle synchronization, conditional Abandon visibility, and confirmed intent emission. `675x900` captures confirmed that the expanded Options panel and custom confirmation overlay fit and preserve the existing court palette. Temporary smoke files were removed after passing.
+
+Next recommended task: implement the tutorial flow behind `GameSettings.EnableTutorial` without adding tutorial progress to kingdom state.
+
+## 2026-08-05: Retired the Family Faction
+
+Scope:
+
+- Removed Family from `FactionId`, default/restored kingdom state, HUD construction, logs, new saves, and the faction portrait asset set.
+- Reviewed every authored event and confirmed Family was a write-only Loyalty meter with no conditions, weights, Power changes, Influence checks, or downstream rules.
+- Changed accepting House Valmere's marriage from `Family.Loyalty +8` to `Nobility.Loyalty +8`.
+- Changed presenting the heir at court from `Family.Loyalty +10` to `Nobility.Loyalty +10` because the nobles explicitly swear before the cradle.
+- Removed `Family.Loyalty +5` from keeping the child from court; the Heir deck records the successor and Stability loss records the resulting rumors.
+
+Decisions:
+
+- Military, Nobility, Church, Peasantry, and Merchants remain the five numeric constituencies.
+- `single`, `married`, and `heir` remain the sole broad household/succession state; no replacement family meter or relationship boolean was added.
+- Pre-alpha autosaves containing the removed `Family` entry are intentionally invalid; no compatibility or migration branch is retained.
+- Family and dynasty narrative remains valid when backed by decks, resources, queued events, or consequences for actual political factions.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary focused smoke inspected the marriage and childbirth effect arrays, asserted five enum/HUD factions, verified that new saves contain five factions, and rejected a save containing an extra faction. A `675x900` integrated capture confirmed that the five remaining indicators are evenly distributed and leave the rest of the HUD unchanged. The temporary scene and script were removed after passing.
+
+Next recommended task: revisit the `+8` and `+10` Nobility Loyalty gains during the first balance pass, once more marriage and succession content exists.
+
+## 2026-08-05: Faction Accent Rings and Persistent Loyalty Faces
+
+Scope:
+
+- Changed each faction Strength ring from Loyalty hue to the same faction accent used by its name.
+- Added an always-visible expression badge at the ring's upper-right edge for Hostile, Opposed, Uncertain, Supportive, and Devoted Loyalty.
+- Activated the neutral expression for the Uncertain state.
+- Kept Loyalty consequence previews in the same badge slot: a nonzero effect temporarily shows its weak/strong directional expression, then restores the current-state face.
+
+Decisions:
+
+- Ring segment count remains the sole Strength channel, while faction accent keeps identity stable and the expression badge owns Loyalty state.
+- The five existing Loyalty textures are loaded once by `GameScreen` in state order and shared by every `FactionIndicator`.
+- The expression and ring remain lossy presentation derived from the existing `Vector2I`; no gameplay value, clamp, or duplicate state was added.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary six-faction gallery rendered at the project's `675x900` window size. It confirmed distinct ring/label accent pairs and readable angry, sad, neutral, happy, and delighted badges in the requested upper-right position without changing portrait or row geometry. The temporary scene and script were removed after passing.
+
+Next recommended task: add a color-independent treatment for Strength preview overlays if contrast testing finds weak dark estimates hard to distinguish on any faction accent.
+
+## 2026-08-05: Optional Faction Names
+
+Scope:
+
+- Added small uppercase faction names beneath all six portrait rings.
+- Shifted named rings upward within a `136`-pixel faction row without shrinking the existing portrait, ring, or consequence-preview geometry.
+- Added a persisted `Show faction names` option under Court Settings, enabled by default.
+- Restored the original compact `116`-pixel row and centered ring position when names are disabled.
+
+Decisions:
+
+- Labels use each faction's accent color blended toward the HUD parchment tone for identity and readability.
+- `GameSettings.ShowFactionNames` persists as `display/show_faction_names` in `user://settings.cfg`; a missing key defaults to visible.
+- Name visibility is presentation-only and does not add faction state or alter qualitative Power/Loyalty mappings.
+- A game screen reads the option when constructed, matching the current menu flow where entering Options removes the active game screen.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary `675x900` capture confirmed that Military, Nobility, Church, Peasantry, Merchants, and Family all fit beneath full-size rings while the event card and resource tray remained clear. The same capture verified that four settings toggles fit in the Options panel. A focused assertion confirmed that hidden-name mode restores compact geometry and hides the label. The temporary scene and generated UID were removed after passing.
+
+Next recommended task: test the six labels at the narrowest supported phone width before finalizing responsive HUD breakpoints.
+
+## 2026-08-05: Exit Action and Endpoint Continuations
+
+Scope:
+
+- Added a muted `EXIT GAME` action beneath Options on the main menu.
+- Routed the button through `MainMenu.ExitRequested` to `Main`, which quits the scene tree without changing the current autosave.
+- Added short continuation strokes in the open ring gap when a projected Power/resource change continues below the zero-segment level or above the four-segment level.
+
+Decisions:
+
+- Below-minimum losses retain the dark first-segment overlay and add a dark continuation stroke with a neutral outline before the ring start so the estimate remains visible against the dark HUD.
+- Above-maximum gains retain the light final-segment overlay and add a light continuation stroke after the ring end.
+- Endpoint strokes use position, brightness, and outline rather than red/green; ring hue remains reserved for Loyalty.
+- The marks are projected presentation only and do not clamp, duplicate, or mutate the unbounded backend values.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A `675x900` main-menu capture confirmed that Exit Game fits with Continue visible. A temporary focused smoke verified that the button emits `ExitRequested` and rendered below-minimum and above-maximum markers across all five Loyalty hues and all four resource accents. Every continuation remained visible; the temporary scene and generated UID were removed after passing.
+
+Next recommended task: add keyboard/controller focus order when menu navigation support is implemented.
+
+## 2026-08-05: Raised Event Card Footer Prompt
+
+Scope:
+
+- Raised the small drag/swipe instruction away from the event-card border by increasing the card's bottom content inset from `24` to `40`.
+- Grouped the main prompt and small instruction in a dedicated footer container with `4` pixels of internal separation instead of the card stack's general `14`-pixel gap.
+
+Decisions:
+
+- The compact spacing applies consistently to drag, one-choice acknowledgement, result-timer, and tap-to-continue footer text.
+- Card dimensions, interaction thresholds, description space ownership, and prompt wording remain unchanged.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary one-choice scene presented the market-town acknowledgement card at `675x900`. The final capture kept the main acknowledgement line effectively in place while moving `SWIPE UP` higher and visibly closer. The temporary scene and generated UID were removed after passing.
+
+Next recommended task: verify the same compact footer spacing on timed and tap-to-continue result cards during the next representative capture pass.
+
+## 2026-08-05: Zero-Level Four-Segment Rings
+
+Scope:
+
+- Reduced faction Strength and resource rings from five physical segments to four while retaining five qualitative value bands.
+- Mapped the five bands directly to zero through four emphasized segments, allowing depleted resources and frail factions to show no emphasized progress.
+- Replaced green/red Power and resource preview overlays with thicker neutral-light gain and neutral-dark loss overlays so hue remains reserved for Loyalty.
+- Added explicit endpoint previews for gains at maximum and losses at zero.
+
+Decisions:
+
+- The ring radius, `270`-degree arc, dim structural segments, icon geometry, thresholds, resource frames, and tooltips remain unchanged; only segment count and emphasis mapping changed.
+- A normal gain targets the next dim segment and a normal loss targets the final emphasized segment.
+- A gain at level four lightens the final segment, while a loss at level zero darkens the first dim segment. These clamped overlays communicate continued direction without inventing another visible state.
+- Absolute deltas below `10` retain weaker opacity and deltas of `10` or more retain stronger opacity.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary focused smoke asserted all five Strength/resource mappings, four physical segment counts, normal gain/loss targets, zero-loss clamping, and maximum-gain clamping. A `675x900` capture confirmed clear zero-through-four progression and readable neutral light/dark overlays for factions and resources. The temporary scene and generated UID were removed after passing.
+
+Next recommended task: inspect weak dark overlays across every Loyalty color under representative phone brightness and color-vision simulations.
+
+## 2026-08-05: Segmented Strength and Resource Rings
+
+Scope:
+
+- Fixed faction portraits at one consistent size and moved Strength to one through five emphasized ring segments.
+- Kept faction Loyalty independent by coloring every ring segment crimson, orange, aged gold, olive, or green; unfilled Strength segments use a dim version of the same color.
+- Added matching five-segment rings to resources while retaining their five-frame progression art.
+- Moved projected faction Power and resource changes to directional ring overlays.
+- Added sad, angry, happy, and delighted Loyalty expression glyphs plus a reserved neutral face; an unchanged live projection still shows no face.
+
+Decisions:
+
+- Strength uses the existing qualitative tooltip thresholds at `20`, `40`, `60`, and `80`; resources reuse their existing frame index for ring emphasis.
+- Positive estimates tint the next segment green, negative estimates tint the current emphasized segment red, and gains at the fifth level tint the current fifth segment.
+- Absolute deltas of at least `10` use stronger overlay opacity and stronger facial expressions.
+- The five arrow glyphs and neutral Loyalty face remain available for authored consequence prose or future interfaces but are not used by unchanged live HUD previews.
+- Backend Power, Loyalty, and resource values remain unchanged and unbounded; the rings are lossy presentation only.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary focused gallery asserted every Strength/resource level, positive and negative overlay targets, fifth-segment clamping, and weak/strong opacity thresholds. A `675x900` gallery capture confirmed fixed portrait geometry, all five Loyalty colors, four live-preview expressions, and matching resource image/ring levels. A second temporary smoke armed a real decree in the integrated game layout and confirmed that both HUD rows remained clear at `675x900`. Both smoke scenes and their generated UIDs were removed after passing. The reserved neutral expression subsequently imported without warnings and remains unwired from zero-change previews.
+
+Next recommended task: inspect the new Loyalty colors and expression silhouettes under color-vision simulation before adding the planned color-independent accessibility option.
+
+## 2026-08-05: Directional Loyalty Block Previews
+
+Scope:
+
+- Removed the second arrow previously drawn beside the loyalty ring.
+- Replaced exact projected block transitions with one translucent directional block tint.
+- Used green on the next block for positive effects and red on the current filled block for negative effects.
+- Clamped positive estimates to the current fifth block at maximum loyalty.
+
+Decisions:
+
+- Loyalty direction and magnitude remain on the loyalty ring, while the portrait arrow remains exclusive to Power.
+- Absolute deltas below `10` use weaker tint opacity; deltas of `10` or more use stronger opacity, matching the existing single/double-arrow threshold.
+- Only one block is tinted regardless of how many backend bands the exact projected value would cross.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary focused smoke verified positive/negative target blocks at every loyalty level, maximum-level positive clamping, weak/strong opacity selection, and preview clearing. The temporary scene was removed after passing.
+
+Next recommended task: inspect the tint opacity on representative phone captures alongside simultaneous Power changes.
+
+## 2026-08-05: Outcome Progress and Tap Advance
+
+Scope:
+
+- Replaced the detached result delay with a frame-driven `1.65`-second fill followed by one rendered frame at complete progress.
+- Added a circular aged-gold progress line to timed `DECREE IS CARRIED OUT` cards.
+- Added a persisted `Tap to continue outcomes` option that pauses the result until the next deliberate card tap.
+- Kept timed automatic advancement as the default for new and existing settings files without the new key.
+
+Decisions:
+
+- `GameScreen` owns elapsed result time and the transition to the next event; `EventCard` only presents normalized progress and emits a tap request.
+- Tap mode hides the timer rather than displaying progress that cannot complete.
+- Outcome timing and tap state remain presentation-only and are never added to save-game state.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary interaction smoke resolved real decrees in both modes. Timed progress moved through a partial value and automatically drew the next event; tap mode remained on the result beyond the normal delay, then advanced on input. The same smoke verified config persistence and Options initialization before restoring the original settings file.
+
+Next recommended task: visually tune the timer ring size and outcome duration against representative phone captures.
+
 ## 2026-08-05: Five-Block Loyalty Auras
 
 Scope:

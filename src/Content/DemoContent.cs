@@ -256,7 +256,7 @@ public static class DemoContent
                         Deck = marriedDeck,
                     },
                     Resource(KingdomResourceId.Treasury, -10),
-                    Faction(FactionId.Family, FactionProperty.Loyalty, 8),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, 8),
                 },
                 nextEvent: weddingFeast),
             Choice(
@@ -281,7 +281,7 @@ public static class DemoContent
                 {
                     new DeckEffect { Operation = DeckOperation.Add, Deck = heirDeck },
                     Resource(KingdomResourceId.Prestige, 8),
-                    Faction(FactionId.Family, FactionProperty.Loyalty, 10),
+                    Faction(FactionId.Nobility, FactionProperty.Loyalty, 10),
                 }),
             Choice(
                 "Keep the child from court",
@@ -290,7 +290,6 @@ public static class DemoContent
                 {
                     new DeckEffect { Operation = DeckOperation.Add, Deck = heirDeck },
                     Resource(KingdomResourceId.Stability, -4),
-                    Faction(FactionId.Family, FactionProperty.Loyalty, 5),
                 }),
             cooldown: 3);
         childBorn.Conditions.Add(new DeckCondition { DeckId = "heir", MustBeActive = false });

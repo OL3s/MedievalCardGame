@@ -239,6 +239,18 @@ theme_override_styles/hover = SubResource("Style_secondary_hover")
 theme_override_styles/pressed = SubResource("Style_primary_pressed")
 text = "OPTIONS"
 
+[node name="ExitButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+tooltip_text = "Close Feudal Simulator"
+theme_override_colors/font_color = Color(0.68, 0.59, 0.52, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "EXIT GAME"
+
 [node name="OptionsPanel" type="PanelContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin"]
 unique_name_in_owner = true
 visible = false
@@ -246,7 +258,7 @@ layout_mode = 2
 
 [node name="OptionsVBox" type="VBoxContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="OptionsHeading" type="Label" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 layout_mode = 2
@@ -254,6 +266,15 @@ theme_override_colors/font_color = Color(0.93, 0.81, 0.59, 1)
 theme_override_font_sizes/font_size = 25
 text = "COURT SETTINGS"
 horizontal_alignment = 1
+
+[node name="TutorialToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+tooltip_text = "Enable tutorial guidance when it is implemented"
+theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
+theme_override_font_sizes/font_size = 18
+text = "Enable tutorial"
 
 [node name="FullscreenToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true
@@ -263,6 +284,15 @@ theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
 theme_override_font_sizes/font_size = 18
 text = "Fullscreen"
 
+[node name="ShowFactionNamesToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+tooltip_text = "Display faction names beneath their portraits"
+theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
+theme_override_font_sizes/font_size = 18
+text = "Show faction names"
+
 [node name="ReduceMotionToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
@@ -270,6 +300,39 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
 theme_override_font_sizes/font_size = 18
 text = "Reduce card motion"
+
+[node name="TapToAdvanceToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+tooltip_text = "Wait for a tap on each outcome instead of advancing automatically"
+theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tap to continue outcomes"
+
+[node name="ResetSettingsButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+tooltip_text = "Restore every option to its original value"
+theme_override_colors/font_color = Color(0.82, 0.74, 0.59, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "RESET SETTINGS TO DEFAULTS"
+
+[node name="AbandonRunButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+tooltip_text = "Permanently delete the current saved run"
+theme_override_colors/font_color = Color(0.79, 0.46, 0.4, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "ABANDON RUN"
 
 [node name="OptionsBackButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true
@@ -306,3 +369,94 @@ theme_override_colors/font_color = Color(0.38, 0.33, 0.27, 1)
 theme_override_font_sizes/font_size = 12
 text = "EVERY DECREE OUTLIVES ITS AUTHOR"
 horizontal_alignment = 1
+
+[node name="AbandonRunConfirmation" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dimmer" type="ColorRect" parent="AbandonRunConfirmation"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.013, 0.82)
+
+[node name="Center" type="CenterContainer" parent="AbandonRunConfirmation"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DialogPanel" type="PanelContainer" parent="AbandonRunConfirmation/Center"]
+custom_minimum_size = Vector2(460, 230)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("Style_menu_panel")
+
+[node name="Margin" type="MarginContainer" parent="AbandonRunConfirmation/Center/DialogPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="AbandonRunConfirmation/Center/DialogPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="AbandonRunConfirmation/Center/DialogPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.81, 0.59, 1)
+theme_override_font_sizes/font_size = 24
+text = "ABANDON RUN?"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="AbandonRunConfirmation/Center/DialogPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.7, 0.59, 1)
+theme_override_font_sizes/font_size = 17
+text = "The current dynasty will be permanently deleted. This cannot be undone."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="AbandonRunConfirmation/Center/DialogPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="KeepRunButton" type="Button" parent="AbandonRunConfirmation/Center/DialogPanel/Margin/VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.82, 0.74, 0.59, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "KEEP RUN"
+
+[node name="ConfirmAbandonButton" type="Button" parent="AbandonRunConfirmation/Center/DialogPanel/Margin/VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.49, 0.42, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "ABANDON RUN"

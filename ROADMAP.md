@@ -29,6 +29,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add seeded headless autoplay using random currently valid choices.
 - [x] Support one-choice upward acknowledgements for events that happen without a decree.
 - [x] Add derived faction Influence using Power multiplied by Loyalty.
+- [x] Keep marriage and heir state in decks rather than a duplicate Family faction meter.
 - [ ] Add automated tests for deterministic selection and resolution rules.
 
 ## Phase 2: Content Pipeline
@@ -64,13 +65,22 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [ ] Replace prototype SVG art with final production iconography.
 - [x] Show qualitative faction/resource consequence previews without revealing exact values.
 - [x] Transform a committed event card into its result state before drawing the next event.
-- [x] Map unbounded faction Power through a sigmoid curve and Loyalty through five qualitative blocks.
-- [x] Add a main menu with primary Continue, New Run, and Options actions.
+- [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
+- [x] Map unbounded faction Power to zero through four faction-colored Strength segments and Loyalty to five persistent expression states.
+- [x] Keep faction portraits full-size while using a tighter Strength aura and inset Loyalty badge.
+- [x] Pair five-frame resource art with matching four-segment value rings.
+- [x] Preview Power/resource changes with neutral light/dark overlays and endpoint continuation marks, and Loyalty changes with a temporary expression plus a distinct directional marker.
+- [x] Add a main menu with primary Continue, New Run, Options, and Exit Game actions.
 - [x] Add an in-game header button that returns to the main menu and Options.
-- [x] Persist fullscreen and reduced-card-motion options.
+- [x] Persist fullscreen, faction-name visibility, reduced-card-motion, outcome-advance, and default-on tutorial options.
+- [x] Add settings reset and confirmed run abandonment to Options, with matching CLI actions.
+- [ ] Implement tutorial presentation using the existing default-on preference.
 - [ ] Add card art, transitions, screen shake, sound, and haptics.
-- [ ] Improve layouts for narrow phones, tablets, landscape windows, and safe areas.
-- [ ] Add keyboard/controller choice navigation.
+- [x] Add a narrow 9:16 portrait reference with responsive card/decree geometry and continuously expanding faction/resource rows.
+- [ ] Improve layouts for tablets, landscape windows, unusually narrow devices, and platform safe areas.
+- [x] Add two-step animated arrow-key swipes and context-sensitive Escape behavior.
+- [x] Validate card-aware radial hints for one through nine choices and add numbered keyboard selection above four.
+- [ ] Add controller choice navigation.
 - [ ] Add text-scale, contrast, and additional color-independent state options.
 - [ ] Add pause, settings, credits, and run-summary screens.
 

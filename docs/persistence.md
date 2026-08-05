@@ -6,7 +6,7 @@ Interactive runs autosave only between events: after a choice applies effects, q
 
 New Run writes the initial between-turn state before drawing its first event. Because the event RNG state is included, Continue reproduces the pending draw and its on-draw effects rather than rerolling or applying them twice.
 
-CLI autoplay never probes, writes, or deletes the interactive autosave.
+CLI autoplay never probes, writes, or deletes the interactive autosave. The explicit `--abandon-run` maintenance action is the only CLI path that deletes it.
 
 ## Stored Data
 
@@ -15,7 +15,7 @@ CLI autoplay never probes, writes, or deletes the interactive autosave.
 - Current turn and reign.
 - Event RNG seed and exact RNG state.
 - Every resource ID and integer value.
-- Every faction ID with Power and Loyalty integers.
+- Every current faction ID with Power and Loyalty integers.
 - Ordered active deck IDs.
 - Ordered queued event IDs, including duplicates.
 - Last appearance turn by event ID for cooldown calculations.
@@ -36,6 +36,8 @@ Continue appears only when the file parses and passes validation. `SaveManager` 
 - Unknown event-tracking IDs, negative counts, or impossible appearance turns.
 
 An invalid save is reported on the menu. Beginning a New Run atomically replaces it only after the fresh save has been written successfully. Game over and content-stalled runs first replace valid state with a terminal tombstone, then delete it. If deletion alone fails, the invalid tombstone remains and Continue still cannot revive the dynasty.
+
+Options exposes Abandon Run only for a valid autosave and requires confirmation before routing deletion through `Main`. `--abandon-run` performs the same primary and temporary autosave deletion without interactive confirmation. Both paths are idempotent when no save exists.
 
 ## Write Strategy
 
