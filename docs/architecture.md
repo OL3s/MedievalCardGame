@@ -58,7 +58,7 @@ Filtering empty decks before the weighted draw is a defensive refinement of the 
 ## Choice Resolution Flow
 
 1. `ChoiceLayoutResolver` distributes valid choices around the card in source order.
-2. `EventCard` starts every press in a neutral state and tracks pointer displacement from that press position.
+2. Godot maps touch to mouse input for the GUI, while mouse-to-touch emulation remains disabled. `EventCard` therefore handles one mouse-event stream for either device, starts every press in a neutral state, and tracks pointer displacement in canvas space.
 3. Inside `CommitDistance`, the original event body remains visible and no choice is armed.
 4. Crossing `CommitDistance` while meeting `MinimumDirectionAlignment` arms the closest direction, replaces only the card body with `PreviewText`, and asks `GameScreen` to project that choice's numeric effects onto the HUD.
 5. Returning inside `CommitDistance` restores the event body and clears every projected consequence without mutating runtime state.

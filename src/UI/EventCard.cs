@@ -68,7 +68,7 @@ public partial class EventCard : PanelContainer
                 when mouseButton.ButtonIndex == MouseButton.Left:
                 if (mouseButton.Pressed)
                 {
-                    BeginDrag(GetViewport().GetMousePosition());
+                    BeginDrag(mouseButton.GlobalPosition);
                 }
                 else
                 {
@@ -78,32 +78,10 @@ public partial class EventCard : PanelContainer
                 AcceptEvent();
                 break;
 
-            case InputEventMouseMotion:
+            case InputEventMouseMotion mouseMotion:
                 if (_dragging)
                 {
-                    UpdateDrag(GetViewport().GetMousePosition());
-                    AcceptEvent();
-                }
-
-                break;
-
-            case InputEventScreenTouch screenTouch:
-                if (screenTouch.Pressed)
-                {
-                    BeginDrag(screenTouch.Position);
-                }
-                else
-                {
-                    FinishDrag();
-                }
-
-                AcceptEvent();
-                break;
-
-            case InputEventScreenDrag screenDrag:
-                if (_dragging)
-                {
-                    UpdateDrag(screenDrag.Position);
+                    UpdateDrag(mouseMotion.GlobalPosition);
                     AcceptEvent();
                 }
 

@@ -2,6 +2,34 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-05: Fixed Pointer Drag Snapping and Flicker
+
+Scope:
+
+- Routed physical mouse and touch card interaction through one mouse-event path.
+- Kept touch-to-mouse GUI emulation enabled and disabled the reverse mouse-to-touch emulation.
+- Read mouse positions from each event's canvas-space `GlobalPosition` instead of polling a separate viewport coordinate source.
+
+Decisions:
+
+- Touch-generated mouse events remain compatible with standard Godot GUI controls and are the only touch events consumed by `EventCard`.
+- Native screen-touch events are not handled by the card, so they cannot alternate with emulated mouse updates during one drag.
+- A drag uses one event family and one coordinate space from press through release.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary headless interaction scene interleaved deliberately different screen-touch and emulated-mouse coordinates. Only the mouse-event path moved the card, and both physical-mouse and touch-emulated drags preserved their exact requested deltas. The temporary scene was removed after passing.
+
+Next recommended task: retain this native-versus-emulated regression case when the automated test harness is added.
+
 ## 2026-08-05: Fixed Faction Indicator Geometry
 
 Scope:

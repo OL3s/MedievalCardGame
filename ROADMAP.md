@@ -22,7 +22,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Keep deck selection separate from event selection.
 - [x] Implement suppression, cooldowns, and maximum appearances.
 - [x] Implement automatic direction layout and closest-choice resolution.
-- [x] Implement mouse and touch card dragging.
+- [x] Implement snap-free mouse and touch card dragging through one touch-to-mouse GUI event stream.
 - [x] Display factions, active decks, resources, turns, and reigns.
 - [x] Add enough seed content to exercise state transitions and follow-up events.
 - [x] Add structured terminal diagnostics for gameplay state and selection decisions.
