@@ -421,6 +421,7 @@ public partial class GameScreen : Control
                  ) in factionChanges)
         {
             Texture2D? strengthGlyph = null;
+            Texture2D? loyaltyGlyph = null;
             int? projectedLoyalty = null;
             foreach ((FactionProperty property, int delta, int projectedValue) in changes)
             {
@@ -430,6 +431,7 @@ public partial class GameScreen : Control
                 }
                 else
                 {
+                    loyaltyGlyph = GetChangeGlyph(delta);
                     projectedLoyalty = projectedValue;
                 }
             }
@@ -439,6 +441,7 @@ public partial class GameScreen : Control
                 changes.Select(change => $"Expected {change.Property}: {DescribeChange(change.Delta)}"));
             _factionViews[factionId].SetConsequencePreview(
                 strengthGlyph,
+                loyaltyGlyph,
                 projectedLoyalty,
                 description);
         }
@@ -448,7 +451,7 @@ public partial class GameScreen : Control
     {
         foreach (FactionIndicator indicator in _factionViews.Values)
         {
-            indicator.SetConsequencePreview(null, null, string.Empty);
+            indicator.SetConsequencePreview(null, null, null, string.Empty);
         }
 
         foreach (ResourceIndicator indicator in _resourceViews.Values)

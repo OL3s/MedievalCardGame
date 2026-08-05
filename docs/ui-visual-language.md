@@ -19,7 +19,15 @@ Portrait source files are `128x128` SVGs under `assets/icons/factions/`.
 
 Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power has no gameplay minimum or maximum. The HUD calculates `0.5 + 0.5 * tanh((Power - 50) / 50)` and interpolates that ratio from `50%` to `200%` portrait scale. Only the SVG portrait changes size. The indicator bounds, accent background, and loyalty ring remain fixed so Strength cannot distort the Loyalty channel or faction-row layout.
 
-Faction `Vector2I.Y` remains Loyalty and also has no gameplay minimum or maximum. Aura completion is `0.5 + 0.5 * tanh(Loyalty / 100)`, approaching empty or full without reaching a hard endpoint. Aura color moves from crimson at hostility, through gold near uncertainty, to green at devotion. Arc completion ensures loyalty is not communicated by color alone.
+Faction `Vector2I.Y` remains Loyalty and also has no gameplay minimum or maximum. The fixed aura is divided into five separated blocks. Backend Loyalty selects one qualitative level and fills one through five blocks; values moving within a level do not change the HUD. Color changes only with the selected level, from crimson at hostility through gold at uncertainty to green at devotion, so neither fill nor color leaks hidden progress.
+
+| Loyalty level | Backend range | Filled blocks |
+| --- | --- | --- |
+| Hostile | Below `-60` | 1 |
+| Opposed | `-60` through `-21` | 2 |
+| Uncertain | `-20` through `19` | 3 |
+| Supportive | `20` through `59` | 4 |
+| Devoted | `60` or higher | 5 |
 
 Rules may derive Influence as `Power × Loyalty`, but Influence has no separate HUD channel because it is not stored state. The portrait and aura already expose its two source dimensions qualitatively.
 
@@ -109,9 +117,9 @@ Pair a change glyph with a resource, faction, or deck identity icon. A substanti
 [img=32x32]res://assets/icons/resources/treasury.svg[/img][img=24x24]res://assets/icons/changes/positive.svg[/img]
 ```
 
-While a drag is armed, affected realm indicators and faction portraits with a Power change draw the appropriate glyph over their identity art. The UI projects `ResourceEffect` and `FactionEffect` operations in authored order but never applies or stores the projected state. An absolute delta of `10` or more uses the strong double-arrow variant; a smaller nonzero delta uses one arrow; an explicit unchanged projection uses the neutral glyph.
+While a drag is armed, affected realm indicators and faction Power or Loyalty channels draw the appropriate glyph beside their identity art. The UI projects `ResourceEffect` and `FactionEffect` operations in authored order but never applies or stores the projected state. An absolute delta of `10` or more uses the strong double-arrow variant; a smaller nonzero delta uses one arrow; an explicit unchanged projection uses the neutral glyph.
 
-Loyalty has a separate preview channel because it is the second faction vector component. A projected Loyalty gain adds a wider translucent segment after the current aura endpoint. A projected loss overlays the portion that will disappear in translucent crimson and marks the projected endpoint. It never receives a portrait arrow. Returning the card to its neutral zone clears arrows and projected aura segments immediately.
+Loyalty has a separate arrow beside the segmented ring because it is the second faction vector component. A projection that crosses a qualitative level adds gained whole blocks translucently or overlays blocks expected to disappear in crimson. A projection that remains within the current hidden level shows only its broad direction/magnitude glyph. Returning the card to its neutral zone clears arrows and projected blocks immediately.
 
 These icons must not create or persist a second gameplay value. They communicate direction and broad magnitude only; exact deltas remain in backend rules and developer diagnostics.
 
@@ -122,7 +130,7 @@ The event card has three presentation states while keeping one title:
 | State | Card body | HUD consequences |
 | --- | --- | --- |
 | Neutral | `EventAbstract.Description` with BBCode | Hidden |
-| Armed choice | Plain `EventChoice.PreviewText` | Arrows for resources/Power; projected aura segments for Loyalty |
+| Armed choice | Plain `EventChoice.PreviewText` | Arrows for resources/Power/Loyalty; projected whole aura blocks for Loyalty |
 | Resolved | Plain `EventChoice.ResultText` | Hidden; actual HUD state is refreshed |
 
 Every press begins neutral. The card enters the armed state only after pointer displacement reaches `EventCard.CommitDistance`. Moving back inside that radius restores neutral presentation, and releasing there cancels. A release while armed commits the decree; the returning card becomes the resolved card for the feedback delay instead of opening a separate per-turn result panel.

@@ -2,6 +2,35 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-05: Five-Block Loyalty Auras
+
+Scope:
+
+- Replaced continuous sigmoid loyalty-aura completion with five separated qualitative blocks.
+- Unified block fill, discrete aura color, tooltip labels, and projected block changes behind one loyalty-level calculation.
+- Added a separate qualitative change glyph beside the loyalty ring so same-band effects remain visible without exposing hidden progress.
+- Kept cross-band gains and losses visible as translucent gained blocks or crimson blocks expected to disappear.
+
+Decisions:
+
+- Backend Loyalty remains an unbounded integer and is not rounded, clamped, or duplicated in state.
+- Hostile, Opposed, Uncertain, Supportive, and Devoted map to one through five filled blocks using the existing `-60`, `-20`, `20`, and `60` boundaries.
+- Values and projections within one band render identically; only the broad single/double direction glyph communicates their effect.
+
+Validation completed:
+
+```text
+dotnet build
+dotnet format --verify-no-changes --no-restore
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary loyalty-block smoke scene checked every threshold edge, same-band and cross-band level deltas, identical qualitative tooltips within a band, and redraws for same-band and whole-block consequence previews. The temporary scene was removed after passing.
+
+Next recommended task: visually tune block spacing and loyalty-glyph placement on representative phone and tablet captures.
+
 ## 2026-08-05: Added In-Game Menu Access
 
 Scope:

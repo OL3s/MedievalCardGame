@@ -19,10 +19,10 @@ The repository contains an early playable vertical slice:
 - One-choice events for things that simply happen, acknowledged with an upward swipe.
 - Mouse and touch card dragging with reversible, threshold-gated directional previews.
 - BBCode event descriptions with bold text and inline SVG icon support.
-- Five reusable qualitative change glyphs shown for resource and faction Power changes while previewing a decree.
-- Translucent loyalty-aura segments showing projected faction Loyalty changes.
+- Five reusable qualitative change glyphs shown for resource and faction Power/Loyalty changes while previewing a decree.
+- Five-block loyalty auras showing qualitative current and projected faction Loyalty changes.
 - In-card outcome presentation between a committed decree and the next event.
-- Six SVG faction portraits whose size communicates strength and whose aura communicates loyalty.
+- Six SVG faction portraits whose size communicates strength and whose segmented aura communicates loyalty.
 - Five-frame SVG realm sheets that show qualitative resource levels without numbers or bars.
 - Seven SVG deck icons shown in the active-deck row without text labels.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.

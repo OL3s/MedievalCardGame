@@ -44,7 +44,7 @@ Icon-only consequence text pairs an identity icon with one qualitative change gl
 
 `PreviewText` states the decree and replaces the event body only while the drag is armed beyond the commit threshold. `ResultText` replaces the body of the same card after release and remains there during the feedback delay. Both fields are presented as plain text; the event title does not change. Conditions decide whether the choice exists in the current state. Effects run in array order. `NextEvent` queues one immediate narrative continuation after effects.
 
-Numeric resource and faction effects automatically produce qualitative HUD previews while a choice is armed. Authors should not duplicate these consequences in exact player-facing numbers. Resources and faction Power use arrows, with absolute changes of `10` or more using the strong double variant. Faction Loyalty instead previews the projected gain or loss as a translucent segment on its existing aura.
+Numeric resource and faction effects automatically produce qualitative HUD previews while a choice is armed. Authors should not duplicate these consequences in exact player-facing numbers. Resources, faction Power, and faction Loyalty use arrows, with absolute changes of `10` or more using the strong double variant. Loyalty also previews only whole five-block aura transitions; changes within one hidden band retain the arrow without revealing progress toward the next block.
 
 Never author a direction. Direction assignment changes with the number of currently valid choices.
 

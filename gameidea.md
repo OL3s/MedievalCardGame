@@ -911,13 +911,14 @@ Power and Loyalty have no gameplay minimum or maximum.
 
 Portrait size uses a sigmoid mapping centered on 50 Power. It approaches 50% scale for very low Power and 200% scale for very high Power without treating either visual boundary as a gameplay limit.
 
-Loyalty uses a sigmoid-mapped aura that approaches empty or full without a hard value endpoint. Its color moves from hostile crimson through uncertain gold to devoted green. Aura completion also changes so loyalty does not rely on color alone.
+Loyalty uses a five-block aura. Backend Loyalty remains unbounded, but the HUD maps it to Hostile, Opposed, Uncertain, Supportive, or Devoted and fills one through five blocks. Values within one band look identical, preventing the player from reading exact progress. Aura color changes discretely from hostile crimson through uncertain gold to devoted green, so loyalty does not rely on color alone.
 
 While previewing effects:
 
 - A faction Power change shows an arrow over the portrait.
-- A faction Loyalty gain adds a translucent projected aura segment.
-- A faction Loyalty loss marks the aura segment expected to disappear in translucent crimson.
+- A faction Loyalty change shows a qualitative arrow beside the aura.
+- A gain crossing a Loyalty band adds projected whole blocks translucently.
+- A loss crossing a Loyalty band marks whole blocks expected to disappear in translucent crimson.
 - A resource change shows an arrow over the one-dimensional resource indicator.
 
 Do not show exact Power or Loyalty numbers in the player GUI.

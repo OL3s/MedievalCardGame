@@ -64,7 +64,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [ ] Replace prototype SVG art with final production iconography.
 - [x] Show qualitative faction/resource consequence previews without revealing exact values.
 - [x] Transform a committed event card into its result state before drawing the next event.
-- [x] Map unbounded faction Power and Loyalty through sigmoid HUD curves.
+- [x] Map unbounded faction Power through a sigmoid curve and Loyalty through five qualitative blocks.
 - [x] Add a main menu with primary Continue, New Run, and Options actions.
 - [x] Add an in-game header button that returns to the main menu and Options.
 - [x] Persist fullscreen and reduced-card-motion options.
