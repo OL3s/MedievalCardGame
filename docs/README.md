@@ -10,7 +10,9 @@ The original concept in [`../gameidea.md`](../gameidea.md) remains the product s
 | [`../ROADMAP.md`](../ROADMAP.md) | Priorities, completed work, and MVP exit criteria |
 | [`architecture.md`](architecture.md) | Runtime layers, state ownership, and event flow |
 | [`content-authoring.md`](content-authoring.md) | IDs, resources, conditions, effects, and current content workflow |
+| [`persistence.md`](persistence.md) | Autosave boundary, schema, validation, and resume behavior |
 | [`cli-testing.md`](cli-testing.md) | Headless autoplay, deterministic seeds, logs, and exit codes |
+| [`ui-visual-language.md`](ui-visual-language.md) | Faction auras, resource sheets, scaling, and asset conventions |
 | [`agent-workflow.md`](agent-workflow.md) | Safe workflow and validation checklist for future agents |
 | [`development-log.md`](development-log.md) | Chronological implementation record and handoff notes |
 

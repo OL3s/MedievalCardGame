@@ -1,4 +1,5 @@
 ```
+FEUDAL SIMULATOR
 GODOT C# – MEDIEVAL KING GAME
 MVP SETUP
 
@@ -66,10 +67,16 @@ Vector2I
 X = Power
 Y = Loyalty
 
+Derived faction Influence:
+
+Influence = Power × Loyalty
+
+Influence is calculated when rules need support or hostility weighted by faction size. It is never stored as a third value.
+
 Power represents:
 - Size
 - Strength
-- Influence
+- Reach
 - Control
 
 Loyalty represents:
@@ -229,6 +236,28 @@ Shared data:
 - Cooldown
 - MaximumAppearances
 
+Description supports Godot BBCode through a RichTextLabel, including bold emphasis and inline local SVG icons.
+
+QUALITATIVE CHANGE ICONS
+
+Player-facing consequence descriptions use five reusable SVG change icons:
+
+- Really negative: double down arrow
+- Negative: down arrow
+- Neutral: equal sign
+- Positive: up arrow
+- Really positive: double up arrow
+
+Pair the affected identity icon with a change icon instead of showing exact deltas.
+
+While previewing a choice, affected faction and resource indicators show these icon pairs. Returning the held card to the neutral zone clears them without changing kingdom state.
+
+Example:
+
+- Treasury +50 is displayed as Treasury icon + Really positive icon
+
+Exact values remain available only to backend rules and developer diagnostics.
+
 MVP concrete event:
 
 SingleEvent : EventAbstract
@@ -253,10 +282,10 @@ Data:
 - NextEvent
 
 PreviewText:
-- Appears while dragging toward the choice
+- Replaces the event body only while dragging beyond the commit threshold toward the choice
 
 ResultText:
-- Appears after selecting the choice
+- Replaces the body of the same card after selecting the choice and remains until the next event
 
 Conditions:
 - Decide whether the choice is currently available
@@ -363,28 +392,29 @@ FACTION CONDITION
 FactionCondition:
 
 - FactionId
-- Property
+- Metric
 - Comparison
 - Value
 
-Property:
+Metric:
 
 - Power
 - Loyalty
+- Influence
 
 Example:
 
 FactionId:
 Peasantry
 
-Property:
-Loyalty
+Metric:
+Influence
 
 Comparison:
 LessThan
 
 Value:
--80
+-4000
 
 
 DECK CONDITION
@@ -457,10 +487,10 @@ FACTION WEIGHT EXAMPLE
 
 Noble rebellion trigger:
 
-- Low Nobility Loyalty increases weight
-- High Nobility Power increases weight
+- Negative Nobility Influence increases weight
+- Influence is Power multiplied by Loyalty
 
-A powerful hostile faction creates a higher threat than a weak hostile faction.
+A powerful hostile faction therefore creates a higher threat than an equally hostile weak faction without storing another stat.
 
 
 DECK WEIGHT EXAMPLE
@@ -610,7 +640,7 @@ Example event:
 Event conditions:
 
 - Starvation deck active
-- Peasantry.Loyalty < -80
+- Peasantry.Influence < -1000
 - Food <= 0
 
 Choice 1:
@@ -690,6 +720,8 @@ Most effects should remain inside choices.
 
 Use OnDrawEffects only when the event appearing itself must change the state.
 
+An event that simply happens uses OnDrawEffects and one unconditional acknowledgement choice. It does not require a separate event class.
+
 
 CHOICE SYSTEM
 
@@ -701,6 +733,7 @@ Do not create separate event types for:
 - Three choices
 - Four choices
 - Informational events
+- Events that simply happen
 - Death events
 
 Examples:
@@ -740,7 +773,8 @@ At runtime:
 3. Count them as n.
 4. Distribute n directions evenly around the card.
 5. Assign directions using choice order.
-6. Select the closest direction when released.
+6. Require the drag to cross both the distance and direction-alignment thresholds.
+7. Select the closest aligned direction when released.
 
 Calculation:
 
@@ -753,6 +787,8 @@ Angle = StartAngle + AngleStep × i
 Direction = Vector2(cos(Angle), sin(Angle))
 
 The MVP uses one automatic layout.
+
+One active choice always receives the Up direction. This is used for acknowledgement events: the player swipes up to accept that the event happened. Off-axis drags remain neutral.
 
 
 ZERO ACTIVE CHOICES
@@ -824,21 +860,31 @@ EVENT DRAW ORDER
 
 CHOICE RESOLUTION ORDER
 
-1. Player drags the card.
-2. Highlight the closest active choice.
-3. Player releases past the threshold.
-4. Resolve the selected EventChoice.
-5. Apply Effects[].
-6. Show ResultText.
+1. Player presses the centered card in a neutral state.
+2. Player drags the card while the event body remains unchanged inside the commit threshold.
+3. Crossing the threshold highlights the closest active choice, replaces the card body with PreviewText, and shows qualitative expected effects on affected faction/resource indicators.
+4. Returning inside the threshold restores the event body and clears the expected effects.
+5. Releasing inside the threshold cancels; releasing beyond it resolves the highlighted EventChoice.
+6. Apply Effects[].
 7. Queue NextEvent when present.
-8. Update active decks.
-9. Update the GUI.
-10. Increase CurrentTurn.
+8. Update active decks and the GUI from actual state.
+9. Increase CurrentTurn.
+10. Transform the same card into its result state and show ResultText in the body while retaining the title.
 11. Save the game.
-12. Draw the next event.
+12. Draw the next event after the feedback delay.
 
 
 GUI STRUCTURE
+
+MAIN MENU
+
+Before an interactive run:
+
+- Show a large Continue button only when a valid autosave exists
+- Show New Run
+- Show Options
+- New Run replaces the old autosave
+- Options include fullscreen and reduced card motion
 
 TOP FACTION BAR
 
@@ -853,16 +899,36 @@ A centered HBoxContainer displays:
 
 Each faction indicator shows:
 
-- Faction icon
+- A unique SVG portrait of a person representing the faction
 - Faction color
-- Power represented by size
-- Loyalty represented by fill, brightness or another visual property
+- Strength represented by portrait size
+- Loyalty represented by a color-and-completion aura
+- Qualitative tooltip text only
+
+FactionState.X remains the backend Power value and is presented as Strength.
+
+Power and Loyalty have no gameplay minimum or maximum.
+
+Portrait size uses a sigmoid mapping centered on 50 Power. It approaches 50% scale for very low Power and 200% scale for very high Power without treating either visual boundary as a gameplay limit.
+
+Loyalty uses a sigmoid-mapped aura that approaches empty or full without a hard value endpoint. Its color moves from hostile crimson through uncertain gold to devoted green. Aura completion also changes so loyalty does not rely on color alone.
+
+While previewing effects:
+
+- A faction Power change shows an arrow over the portrait.
+- A faction Loyalty gain adds a translucent projected aura segment.
+- A faction Loyalty loss marks the aura segment expected to disappear in translucent crimson.
+- A resource change shows an arrow over the one-dimensional resource indicator.
+
+Do not show exact Power or Loyalty numbers in the player GUI.
 
 Higher Power:
-- Larger indicator
+- Larger SVG portrait inside the fixed faction indicator
 
 Lower Power:
-- Smaller indicator
+- Smaller SVG portrait inside the fixed faction indicator
+
+The indicator bounds, background and loyalty-ring radius do not scale with Power.
 
 
 ACTIVE DECK BAR
@@ -884,6 +950,10 @@ When a deck is added:
 When a deck is removed:
 - Its icon disappears
 
+Each deck must provide an SVG icon through DeckResource.Icon.
+
+The active deck bar shows icons rather than permanent text labels. DisplayName may appear as a qualitative tooltip.
+
 
 CENTRE EVENT AREA
 
@@ -897,13 +967,16 @@ Contains:
 While dragging:
 
 - Move or rotate the card
-- Highlight the closest choice
-- Show PreviewText
+- Remain neutral until the commit threshold is crossed
+- Highlight the closest choice only beyond the threshold
+- Replace the card body with PreviewText
+- Show qualitative expected effects on affected faction and resource indicators
+- Restore the event body and clear effects when returned to neutral
 
 After release:
 
 - Apply effects
-- Show ResultText
+- Transform the same card body to ResultText during the feedback delay
 - Continue to NextEvent or normal selection
 
 
@@ -918,9 +991,21 @@ A bottom HBoxContainer displays:
 
 Each resource displays:
 
-- Icon
-- Current value
-- Recent change when useful
+- One frame from a five-frame SVG texture sheet
+- A qualitative tooltip when useful
+
+Each resource also has a dedicated standalone SVG icon for menus, effects, editor tooling and other future UI contexts.
+
+The frame index is calculated from the resource's percentage of its display maximum.
+
+Examples:
+
+- Food progresses from an eaten apple core to a full basket
+- Treasury progresses from a single coin to a large coin bag
+- Stability progresses from a ruined tower to a fortified castle
+- Prestige progresses from a broken circlet to a radiant crown
+
+Do not show exact resource numbers or progress bars in the player GUI.
 
 
 GODOT SCENE STRUCTURE
@@ -935,6 +1020,8 @@ GameScreen
     │   └── EventCard
     └── ResourceBar
         └── ResourceHBox
+
+Persistent GUI bars render above EventArea. The dragged event card must pass beneath the header, faction bar, active deck bar, run-end panel and resource bar so state UI is always visible.
 
 
 RUNTIME SYSTEMS
@@ -969,13 +1056,15 @@ EventResolver:
 ChoiceLayoutResolver:
 - Calculate choice directions
 - Find the closest choice
-- Confirm selection
+- Confirm distance and directional alignment
 
 FollowUpEventQueue:
 - Store immediate event continuations
 
 SaveManager:
-- Save and load minimal runtime state
+- Validate and load minimal runtime state by stable content ID
+- Autosave only between events
+- Delete terminal runs
 
 
 MINIMAL SAVE DATA
@@ -1004,13 +1093,19 @@ Other:
 
 - Follow-up event queue
 - Current turn
-- Event cooldowns when required
-- Event appearance counts when required
+- Current reign
+- Event RNG seed and state
+- Last event appearance turns for cooldowns
+- Event appearance counts
 
 Do not save:
 
 - Duplicate state booleans
 - Generic choice history
+- Current event and active choices
+- Choice directions and drag state
+- Derived faction Influence
+- Live Godot resources
 - Large narrative flag collections
 - Deck severity
 - Deck progress

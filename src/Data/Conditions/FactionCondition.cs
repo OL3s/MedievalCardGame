@@ -7,13 +7,13 @@ namespace MedievalCardGame.Data.Conditions;
 public partial class FactionCondition : ConditionAbstract
 {
     [Export] public FactionId FactionId { get; set; }
-    [Export] public FactionProperty Property { get; set; }
+    [Export] public FactionMetric Metric { get; set; }
     [Export] public ComparisonOperator Comparison { get; set; }
-    [Export] public int Value { get; set; }
+    [Export] public long Value { get; set; }
 
     public override bool IsMet(KingdomState state)
     {
-        int current = state.GetFactionValue(FactionId, Property);
+        long current = state.GetFactionMetric(FactionId, Metric);
         return ValueComparison.Evaluate(current, Comparison, Value);
     }
 }

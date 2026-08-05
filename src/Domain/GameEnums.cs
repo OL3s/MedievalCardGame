@@ -24,6 +24,13 @@ public enum FactionProperty
     Loyalty,
 }
 
+public enum FactionMetric
+{
+    Power,
+    Loyalty,
+    Influence,
+}
+
 public enum ComparisonOperator
 {
     LessThan,

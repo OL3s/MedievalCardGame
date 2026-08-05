@@ -22,6 +22,7 @@ This separation is an invariant. A new `IsAtWar`, `HasHeir`, or similar state fl
 | Content | `MedievalCardGame.Content` | Temporary seed scenario construction |
 | CLI | `MedievalCardGame.Cli` | Argument parsing and headless run simulation |
 | Diagnostics | `MedievalCardGame.Diagnostics` | Cross-cutting structured terminal output |
+| Persistence | `MedievalCardGame.Persistence` | Primitive save DTOs, validation, and stable-ID restoration |
 | Application | `MedievalCardGame.Application` | Select interactive or CLI startup mode |
 | UI | `MedievalCardGame.UI` | Presentation, input, feedback, and scene wiring |
 
@@ -29,13 +30,13 @@ Dependencies point inward: UI and effects coordinate through `GameSession`; data
 
 ## Runtime Ownership
 
-`KingdomState` owns resources, faction vectors, active deck references, the follow-up queue, and the current turn. Resource and faction values are intentionally not clamped in the domain layer because final legal ranges have not been decided. Current progress bars visualize only the `0..100` portion while labels show the real value.
+`KingdomState` owns resources, faction vectors, active deck references, the follow-up queue, and the current turn. Faction Power and Loyalty intentionally have no gameplay minimum or maximum. Resource values also remain unclamped while their target ranges and overflow policy are undecided. The player-facing HUD never displays exact faction or resource numbers; exact values remain available to rules, saves, diagnostics, and autoplay.
 
-`GameSession` owns one run. It coordinates selection and resolution, tracks event appearance turns/counts, records the current event and active choices, counts reigns, and owns game-over status. Reign count and game-over status are runtime additions needed by the playable slice; persistence is not implemented.
+`GameSession` owns one run. It coordinates selection and resolution, tracks event appearance turns/counts, records the current event and active choices, counts reigns, owns game-over status, and retains the event RNG seed/state. Its between-turn snapshots are consumed by `SaveManager`; the session itself performs no filesystem work, so autoplay remains side-effect free.
 
 `DeckResource`, `EventAbstract`, `EventChoice`, conditions, weight modifiers, and effects are Godot resources. The concrete MVP event type is `SingleEvent`.
 
-`scenes/main.tscn` is the application entry point. `Main` parses only user arguments after Godot's `--` separator. It either runs `AutoplayRunner` without constructing the UI or instantiates `game_screen.tscn` for interactive play.
+`scenes/main.tscn` is the application entry point. `Main` parses only user arguments after Godot's `--` separator. It either runs `AutoplayRunner` without constructing UI or persistence, or creates one `ContentCatalog` and displays `main_menu.tscn`. New Run creates and immediately saves a fresh between-turn session. Continue validates and restores the autosave before constructing `game_screen.tscn`.
 
 ## Event Draw Flow
 
@@ -50,26 +51,65 @@ Dependencies point inward: UI and effects coordinate through `GameSession`; data
 9. On-draw effects run.
 10. Conditions filter choices again and the resulting choices are presented.
 
+A one-choice event uses the same `SingleEvent` and `EventChoice` resources as every other event. Runtime layout assigns its only choice to Up. Content that has already happened places its mutation in `OnDrawEffects`; the upward choice merely acknowledges it.
+
 Filtering empty decks before the weighted draw is a defensive refinement of the concept's pseudocode. It prevents a selected empty deck from stalling a turn while preserving separate deck and event probability.
 
 ## Choice Resolution Flow
 
 1. `ChoiceLayoutResolver` distributes valid choices around the card in source order.
-2. `EventCard` tracks pointer displacement and previews the direction with the highest dot product.
-3. Releasing beyond the threshold commits that active-choice index.
-4. `EventResolver` applies effects in authored order.
-5. `EventChoice.NextEvent`, when present, enters the follow-up queue.
-6. `KingdomState` advances the turn.
-7. The UI displays result text and refreshes all state indicators.
-8. The next event is drawn after a short feedback delay unless the dynasty ended.
+2. `EventCard` starts every press in a neutral state and tracks pointer displacement from that press position.
+3. Inside `CommitDistance`, the original event body remains visible and no choice is armed.
+4. Crossing `CommitDistance` while meeting `MinimumDirectionAlignment` arms the closest direction, replaces only the card body with `PreviewText`, and asks `GameScreen` to project that choice's numeric effects onto the HUD.
+5. Returning inside `CommitDistance` restores the event body and clears every projected consequence without mutating runtime state.
+6. Releasing beyond the threshold commits that active-choice index; releasing inside it cancels.
+7. `EventResolver` applies effects in authored order.
+8. `EventChoice.NextEvent`, when present, enters the follow-up queue.
+9. `KingdomState` advances the turn and the HUD refreshes from actual state.
+10. The same card keeps its title, changes to a sealed outcome state, and displays `ResultText` in its body.
+11. The next event is drawn after a short feedback delay unless the dynasty ended.
 
-Directions are runtime-only and never stored on `EventChoice`.
+Directions are runtime-only and never stored on `EventChoice`. Alignment gating prevents perpendicular drags from arming a direction; critically, a one-choice event accepts an upward swipe rather than every drag direction.
+
+## Faction Calculations
+
+`FactionState` remains one `Vector2I`: `X = Power`, `Y = Loyalty`. Rules that need a faction's practical pressure use the derived metric `Influence = (long)Power × Loyalty`. This is calculated by `KingdomState.GetFactionMetric()` and is never persisted as duplicate state. A weak hostile faction therefore produces less negative Influence than an equally hostile powerful faction.
+
+`FactionCondition` and `FactionWeightModifier` select `Power`, `Loyalty`, or `Influence` through `FactionMetric`. `FactionEffect` continues to mutate only the real vector components through `FactionProperty`; derived Influence cannot be directly set.
+
+## State Visualization
+
+`FactionIndicator` receives the existing `Vector2I` values without storing another copy. `X`, named Power in the domain and presented as Strength in the HUD, uses `0.5 + 0.5 * tanh((Power - 50) / 50)` before interpolation to `50..200%` portrait scale. Only the SVG portrait uses that scale; control bounds, accent background, and loyalty-ring radius remain fixed. `Y` uses `0.5 + 0.5 * tanh(Loyalty / 100)` for loyalty-aura completion. These sigmoid mappings preserve sensitivity around normal values while unbounded runtime values approach, but never hit, the finite visual limits. Aura color moves from hostile crimson through uncertain gold to devoted green. Tooltips use qualitative bands only.
+
+`ResourceIndicator` divides each resource's current `0..100` display range into five equal bands and selects one `128x128` frame from a horizontal `640x128` SVG atlas. Values outside the range use the first or last frame, but the domain value remains unchanged. Food uses an apple lifecycle, Treasury uses growing coin stores, Stability uses a repaired and expanded fortress, and Prestige uses an increasingly ornate crown.
+
+During an armed choice, `GameScreen` reads `ResourceEffect` and `FactionEffect` data and computes projected values in authored order without applying them. Resource changes and faction Power changes receive temporary qualitative arrow glyphs. An absolute delta of `10` or more uses a double arrow; smaller nonzero deltas use a single arrow, and an authored set to the current value uses the neutral glyph. Faction Loyalty changes do not use an arrow: `FactionIndicator` maps the projected Loyalty through the same sigmoid and draws the gained arc segment translucently, or overlays the segment that would be lost in translucent crimson. Returning to neutral or resolving the choice clears both preview channels.
+
+The active-deck row renders `DeckResource.Icon` in fixed-size medallions. The icon is content data, not inferred from a deck ID by the UI. Deck display names are retained only as qualitative tooltips; presence in `ActiveDecks` remains the sole source of active-state truth.
+
+Event descriptions render through a centered, BBCode-enabled `RichTextLabel`. `EventAbstract.Description` may contain semantic formatting and inline `res://` images; `EventCard` owns alignment and presentation. Choice previews and result text are escaped and shown as plain text in that same body control, while the title remains stable across event, preview, and result states.
+
+Persistent HUD controls use a higher canvas z-index than `EventArea`. `EventCard.MoveToFront()` may reorder the card within its event area while dragging, but it must never render above the header, faction row, active-deck row, run-end panel, or realm tray.
+
+The HUD mapping is deliberately lossy. UI controls may derive a frame, scale, arc, color, or qualitative tooltip from runtime values, but must not write those derived values back into `KingdomState` or introduce duplicate state fields.
 
 ## Diagnostics
 
 `GameLog` is the single terminal-output boundary. Normal messages use `[GAME][CATEGORY]`; failures use `[GAME][ERROR:CATEGORY]`. Debug interactive runs and all autoplay runs enable verbose output.
 
 State mutation logs are emitted where the mutation is owned: resource, faction, deck, queue, and turn deltas come from `KingdomState`; draw, choice, result, succession, and snapshot logs come from `GameSession`; candidate weights and random rolls come from `EventSelector`. This avoids reconstructing behavior from UI callbacks.
+
+## Persistence Flow
+
+1. `Main` creates one code-authored `ContentCatalog`, which validates stable deck/event IDs and owns the resource graph used by the run.
+2. New Run constructs the catalog's initial state and atomically replaces the autosave before the first draw. A failed write leaves the previous valid run intact and does not enter gameplay.
+3. `GameScreen` emits `BetweenTurnsReached` immediately after a nonterminal choice resolves and advances the turn, before the feedback delay draws another event.
+4. `SaveManager` writes a versioned primitive DTO through `autosave.json.tmp` and atomically replaces `user://autosave.json`.
+5. Continue validates the complete DTO, base-deck pairs, referenced content IDs, event tracking, and queue order before restoring resources from the same catalog.
+6. Exact RNG seed/state is restored, so quitting on a displayed card and continuing reproduces the same next draw from the saved between-turn boundary.
+7. Game over or an invalid stalled run deletes the autosave; terminal UI state is not persisted.
+
+Current event, active choices, calculated directions, drag state, result presentation, derived Influence, and live Godot resources are never saved. See [`persistence.md`](persistence.md).
 
 ## Autoplay Flow
 
@@ -93,15 +133,14 @@ Suppression is directional. Each active deck contributes IDs to a suppression se
 
 ## Current Content Boundary
 
-`src/Content/DemoContent.cs` constructs Resource instances in code so the first slice is playable without committing to an editor asset layout too early. Production content should move to `.tres` files behind a validated content catalog in Roadmap Phase 2. Game rules must not become coupled to the demo factory during that migration.
+`src/Content/DemoContent.cs` constructs Resource instances in code so the first slice is playable without committing to an editor asset layout too early. `ContentCatalog` validates stable IDs, supplies initial deck references, and resolves save IDs against that one resource graph. Production content should move to `.tres` files behind the same catalog boundary in Roadmap Phase 2.
 
 ## Known Gaps
 
-- No save/load layer exists.
 - No automated test project or content validator exists.
 - Autoplay provides integration coverage but does not replace assertion-based unit tests.
 - Deck weights only use `DeckResource.BaseWeight`; event weights support modifiers.
 - Weight modifiers provide conditional flat adjustments, not continuous curves.
 - Succession cleanup is supplied by each `SuccessionEffect`; deck lifecycle metadata is not finalized.
-- Icons, artwork, audio, haptics, and accessibility controls are placeholders or absent.
+- Current faction, deck, and resource SVGs are prototype art; event artwork, audio, haptics, and most accessibility controls remain absent.
 - UI has a portrait reference resolution and scales on desktop, but device safe-area testing is pending.

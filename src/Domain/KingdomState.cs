@@ -53,6 +53,18 @@ public sealed class KingdomState
         return property == FactionProperty.Power ? faction.X : faction.Y;
     }
 
+    public long GetFactionMetric(FactionId factionId, FactionMetric metric)
+    {
+        Vector2I faction = GetFaction(factionId);
+        return metric switch
+        {
+            FactionMetric.Power => faction.X,
+            FactionMetric.Loyalty => faction.Y,
+            FactionMetric.Influence => (long)faction.X * faction.Y,
+            _ => 0,
+        };
+    }
+
     public void SetFactionValue(FactionId factionId, FactionProperty property, int value)
     {
         Vector2I faction = GetFaction(factionId);
@@ -138,6 +150,47 @@ public sealed class KingdomState
     {
         CurrentTurn++;
         GameLog.Info("TURN", $"Advanced to {CurrentTurn}");
+    }
+
+    public IReadOnlyList<EventAbstract> GetFollowUpSnapshot() => _followUpEvents.ToArray();
+
+    public static KingdomState Restore(
+        IReadOnlyDictionary<KingdomResourceId, int> resources,
+        IReadOnlyDictionary<FactionId, Vector2I> factions,
+        IEnumerable<DeckResource> activeDecks,
+        IEnumerable<EventAbstract> followUpEvents,
+        int currentTurn)
+    {
+        if (currentTurn < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currentTurn));
+        }
+
+        KingdomState state = new();
+        foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
+        {
+            state._resources[resourceId] = resources[resourceId];
+        }
+
+        foreach (FactionId factionId in Enum.GetValues<FactionId>())
+        {
+            state._factions[factionId] = factions[factionId];
+        }
+
+        state._activeDecks.Clear();
+        state._activeDecks.AddRange(activeDecks);
+        state._followUpEvents.Clear();
+        foreach (EventAbstract eventResource in followUpEvents)
+        {
+            state._followUpEvents.Enqueue(eventResource);
+        }
+
+        state.CurrentTurn = currentTurn;
+        GameLog.Info(
+            "RESTORE",
+            $"Kingdom turn={currentTurn} decks=[{state.FormatActiveDecks()}] "
+            + $"queued={state._followUpEvents.Count}");
+        return state;
     }
 
     private string FormatActiveDecks() => string.Join(",", _activeDecks.Select(deck => deck.Id));

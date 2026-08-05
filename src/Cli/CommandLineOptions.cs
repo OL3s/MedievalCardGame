@@ -7,7 +7,7 @@ public sealed record CommandLineOptions(int? AutoplayEvents, ulong? Seed, bool S
     public const int MaximumAutoplayEvents = 100_000;
 
     public static string HelpText =>
-        "Crown and Consequence command-line tools\n"
+        "Feudal Simulator command-line tools\n"
         + "\n"
         + "Usage:\n"
         + "  godot --headless --path . -- --autoplay <event-count> [--seed <number>]\n"

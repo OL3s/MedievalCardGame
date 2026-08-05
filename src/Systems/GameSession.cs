@@ -10,6 +10,7 @@ public sealed class GameSession
 {
     private readonly EventResolver _resolver = new();
     private readonly EventSelector _selector;
+    private readonly RandomNumberGenerator _random;
     private readonly Dictionary<string, int> _lastAppearanceTurns = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _appearanceCounts = new(StringComparer.Ordinal);
 
@@ -18,28 +19,100 @@ public sealed class GameSession
     public IReadOnlyList<EventChoice> ActiveChoices { get; private set; } = Array.Empty<EventChoice>();
     public int Generation { get; private set; } = 1;
     public ulong RandomSeed { get; }
+    public ulong RandomState => _random.State;
     public bool IsGameOver { get; private set; }
     public string GameOverReason { get; private set; } = string.Empty;
+    public bool IsBetweenTurns => CurrentEvent is null && ActiveChoices.Count == 0;
 
     public GameSession(KingdomState state, ulong? randomSeed = null)
+        : this(
+            state,
+            randomSeed,
+            randomState: null,
+            generation: 1,
+            lastAppearanceTurns: null,
+            appearanceCounts: null)
+    {
+    }
+
+    private GameSession(
+        KingdomState state,
+        ulong? randomSeed,
+        ulong? randomState,
+        int generation,
+        IReadOnlyDictionary<string, int>? lastAppearanceTurns,
+        IReadOnlyDictionary<string, int>? appearanceCounts)
     {
         State = state;
+        Generation = generation;
 
-        RandomNumberGenerator random = new();
+        _random = new RandomNumberGenerator();
         if (randomSeed.HasValue)
         {
-            random.Seed = randomSeed.Value;
+            _random.Seed = randomSeed.Value;
         }
         else
         {
-            random.Randomize();
+            _random.Randomize();
         }
 
-        RandomSeed = random.Seed;
-        _selector = new EventSelector(random, _resolver);
-        GameLog.Info("SESSION", $"Started seed={RandomSeed}");
+        RandomSeed = _random.Seed;
+        if (randomState.HasValue)
+        {
+            _random.State = randomState.Value;
+        }
+
+        if (lastAppearanceTurns is not null)
+        {
+            foreach ((string eventId, int turn) in lastAppearanceTurns)
+            {
+                _lastAppearanceTurns[eventId] = turn;
+            }
+        }
+
+        if (appearanceCounts is not null)
+        {
+            foreach ((string eventId, int count) in appearanceCounts)
+            {
+                _appearanceCounts[eventId] = count;
+            }
+        }
+
+        _selector = new EventSelector(_random, _resolver);
+        GameLog.Info(
+            "SESSION",
+            $"{(randomState.HasValue ? "Restored" : "Started")} seed={RandomSeed} "
+            + $"rngState={RandomState} reign={Generation}");
         LogStateSnapshot();
     }
+
+    public static GameSession Restore(
+        KingdomState state,
+        int generation,
+        ulong randomSeed,
+        ulong randomState,
+        IReadOnlyDictionary<string, int> lastAppearanceTurns,
+        IReadOnlyDictionary<string, int> appearanceCounts)
+    {
+        if (generation < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(generation));
+        }
+
+        return new GameSession(
+            state,
+            randomSeed,
+            randomState,
+            generation,
+            lastAppearanceTurns,
+            appearanceCounts);
+    }
+
+    public IReadOnlyDictionary<string, int> GetLastAppearanceTurnsSnapshot() =>
+        new Dictionary<string, int>(_lastAppearanceTurns, StringComparer.Ordinal);
+
+    public IReadOnlyDictionary<string, int> GetAppearanceCountsSnapshot() =>
+        new Dictionary<string, int>(_appearanceCounts, StringComparer.Ordinal);
 
     public bool DrawNextEvent()
     {

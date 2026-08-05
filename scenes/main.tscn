@@ -1,8 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/Application/Main.cs" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/game_screen.tscn" id="2_game"]
+[ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="3_menu"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
+MainMenuScene = ExtResource("3_menu")
 GameScreenScene = ExtResource("2_game")

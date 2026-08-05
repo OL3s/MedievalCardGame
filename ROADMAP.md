@@ -27,42 +27,55 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add enough seed content to exercise state transitions and follow-up events.
 - [x] Add structured terminal diagnostics for gameplay state and selection decisions.
 - [x] Add seeded headless autoplay using random currently valid choices.
+- [x] Support one-choice upward acknowledgements for events that happen without a decree.
+- [x] Add derived faction Influence using Power multiplied by Loyalty.
 - [ ] Add automated tests for deterministic selection and resolution rules.
 
 ## Phase 2: Content Pipeline
 
 - [ ] Move prototype events and decks from `DemoContent.cs` into editor-authored `.tres` resources.
+- [x] Add a validated runtime catalog for the current code-authored content.
 - [ ] Add a content catalog loaded from stable resource paths.
 - [ ] Add startup validation for duplicate IDs, missing deck references, invalid base-deck pairs, and zero-choice events.
 - [ ] Add validation for unreachable conditional choices and non-positive effective weights.
 - [ ] Decide whether deck weights need data-authored modifiers in the MVP.
-- [ ] Add icons and event illustrations with explicit import settings.
+- [ ] Add final deck icons and event illustrations with explicit import settings.
 - [ ] Create a repeatable authoring and review workflow for narrative content.
 
 ## Phase 3: Persistence and Dynasty
 
-- [ ] Define a versioned save-data DTO containing only minimal runtime state.
-- [ ] Save resource values, faction vectors, active deck IDs, queued event IDs, turn, reign, cooldowns, and appearance counts.
-- [ ] Load content references by stable ID rather than serializing live Godot resources.
-- [ ] Autosave after each resolved decree.
-- [ ] Add new-game, continue, and explicit save-recovery flows.
+- [x] Define a versioned save-data DTO containing only minimal runtime state.
+- [x] Save resource values, faction vectors, active deck IDs, queued event IDs, turn, reign, RNG, cooldown timing, and appearance counts.
+- [x] Load content references by stable ID rather than serializing live Godot resources.
+- [x] Autosave after each resolved decree.
+- [x] Add new-game, conditional continue, and invalid-save recovery flows.
 - [ ] Expand ruler identity and succession rules without introducing duplicate kingdom flags.
 - [ ] Define which situation decks survive succession and encode that in authored data.
 - [ ] Add save round-trip and migration tests.
 
 ## Phase 4: Player Experience
 
-- [ ] Replace text-only indicators with final faction, deck, and resource iconography.
-- [ ] Show consequence previews without revealing unintended exact values.
+- [x] Replace exact faction/resource bars with qualitative SVG indicators.
+- [x] Replace active-deck text chips with SVG icons.
+- [x] Add reusable standalone SVG icons for every realm resource.
+- [x] Support BBCode formatting and inline icons in event descriptions.
+- [x] Add five qualitative change glyphs for icon-based consequence descriptions.
+- [x] Keep the draggable card beneath persistent HUD components.
+- [ ] Replace prototype SVG art with final production iconography.
+- [x] Show qualitative faction/resource consequence previews without revealing exact values.
+- [x] Transform a committed event card into its result state before drawing the next event.
+- [x] Map unbounded faction Power and Loyalty through sigmoid HUD curves.
+- [x] Add a main menu with primary Continue, New Run, and Options actions.
+- [x] Persist fullscreen and reduced-card-motion options.
 - [ ] Add card art, transitions, screen shake, sound, and haptics.
 - [ ] Improve layouts for narrow phones, tablets, landscape windows, and safe areas.
 - [ ] Add keyboard/controller choice navigation.
-- [ ] Add reduced-motion, text-scale, contrast, and color-independent state options.
+- [ ] Add text-scale, contrast, and additional color-independent state options.
 - [ ] Add pause, settings, credits, and run-summary screens.
 
 ## Phase 5: Content and Balance
 
-- [ ] Establish target value ranges and explicit overflow policy for resources and faction stats.
+- [ ] Establish target resource ranges and overflow policy; tune unbounded faction response curves.
 - [ ] Build event sets for all base decks and the first temporary situations.
 - [ ] Add multi-event narrative arcs using `NextEvent` sparingly.
 - [ ] Add data-driven starvation, plague, rebellion, siege, intrigue, romance, and royal-ball loops.

@@ -1,3 +1,4 @@
+using Godot;
 using MedievalCardGame.Data;
 using MedievalCardGame.Data.Conditions;
 using MedievalCardGame.Data.Effects;
@@ -8,7 +9,7 @@ namespace MedievalCardGame.Content;
 
 public static class DemoContent
 {
-    public static KingdomState CreateInitialState()
+    public static ContentCatalog CreateCatalog()
     {
         DeckResource defaultDeck = Deck("default", "Royal Court", 5.0f);
         DeckResource peaceDeck = Deck("peace", "Peace", 3.0f);
@@ -45,7 +46,9 @@ public static class DemoContent
         defaultDeck.Events.Add(Event(
             "lean-harvest",
             "A Lean Harvest",
-            "Rain flattened the southern fields. Villagers gather beneath the keep, waiting to learn who will eat.",
+            "[img=32x32]res://assets/icons/resources/food.svg[/img]\n"
+            + "[b]Rain flattened the southern fields.[/b]\n"
+            + "Villagers gather beneath the keep, waiting to learn who will eat.",
             8.0f,
             Choice(
                 "Open the royal granaries",
@@ -71,7 +74,9 @@ public static class DemoContent
         defaultDeck.Events.Add(Event(
             "guild-charter",
             "The Guild's Petition",
-            "The merchants offer an immediate levy in exchange for a charter freeing their caravans from noble tolls.",
+            "[img=32x32]res://assets/icons/resources/treasury.svg[/img]\n"
+            + "[b]The merchants offer an immediate levy.[/b]\n"
+            + "In exchange, they demand freedom from noble tolls.",
             7.0f,
             Choice(
                 "Grant the charter",
@@ -80,7 +85,9 @@ public static class DemoContent
                 {
                     Resource(KingdomResourceId.Treasury, 12),
                     Faction(FactionId.Merchants, FactionProperty.Loyalty, 10),
+                    Faction(FactionId.Merchants, FactionProperty.Power, 8),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, -6),
+                    Faction(FactionId.Nobility, FactionProperty.Power, -4),
                 }),
             Choice(
                 "Uphold the noble tolls",
@@ -90,9 +97,29 @@ public static class DemoContent
                     Resource(KingdomResourceId.Stability, 5),
                     Resource(KingdomResourceId.Treasury, -5),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, 7),
+                    Faction(FactionId.Nobility, FactionProperty.Power, 5),
                     Faction(FactionId.Merchants, FactionProperty.Loyalty, -10),
+                    Faction(FactionId.Merchants, FactionProperty.Power, -6),
                 }),
             cooldown: 2));
+
+        SingleEvent marketTownFounded = Event(
+            "market-town-founded",
+            "A Market Town Takes Root",
+            "[img=32x32]res://assets/icons/resources/treasury.svg[/img]\n"
+            + "[b]A crossroads settlement has grown into a chartered market town.[/b]\n"
+            + "Its guildhall is already collecting tolls in the crown's name.",
+            3.5f,
+            Choice(
+                "Enter the town in the royal ledger",
+                "The new town is recognized. Its merchants begin shaping the realm.",
+                Array.Empty<EffectAbstract>()),
+            cooldown: 4);
+        marketTownFounded.MaximumAppearances = 3;
+        marketTownFounded.OnDrawEffects.Add(Resource(KingdomResourceId.Treasury, 4));
+        marketTownFounded.OnDrawEffects.Add(
+            Faction(FactionId.Merchants, FactionProperty.Power, 4));
+        defaultDeck.Events.Add(marketTownFounded);
 
         SingleEvent starvationBegins = Event(
             "starvation-begins",
@@ -126,7 +153,9 @@ public static class DemoContent
         peaceDeck.Events.Add(Event(
             "border-dispute",
             "Banners at the Border",
-            "A neighboring duke claims three villages and has sent armed riders to collect their taxes.",
+            "[img=32x32]res://assets/icons/resources/stability.svg[/img]\n"
+            + "[b]A neighboring duke claims three villages.[/b]\n"
+            + "Armed riders have arrived to collect their taxes.",
             6.0f,
             Choice(
                 "Pay for a settlement",
@@ -136,6 +165,7 @@ public static class DemoContent
                     Resource(KingdomResourceId.Treasury, -12),
                     Resource(KingdomResourceId.Prestige, -6),
                     Resource(KingdomResourceId.Stability, 5),
+                    Faction(FactionId.Military, FactionProperty.Power, -4),
                 }),
             Choice(
                 "Call the banners",
@@ -150,6 +180,7 @@ public static class DemoContent
                     },
                     Resource(KingdomResourceId.Food, -5),
                     Faction(FactionId.Military, FactionProperty.Loyalty, 8),
+                    Faction(FactionId.Military, FactionProperty.Power, 8),
                 }),
             cooldown: 3));
 
@@ -209,7 +240,9 @@ public static class DemoContent
         singleDeck.Events.Add(Event(
             "marriage-proposal",
             "A Marriage Proposal",
-            "House Valmere offers ships, influence, and the hand of its eldest child. Their rivals await your answer.",
+            "[img=32x32]res://assets/icons/resources/prestige.svg[/img]\n"
+            + "[b]House Valmere offers a royal marriage.[/b]\n"
+            + "Their ships, influence, and rivals await your answer.",
             5.0f,
             Choice(
                 "Accept the union",
@@ -380,9 +413,9 @@ public static class DemoContent
         breadRiot.Conditions.Add(new FactionCondition
         {
             FactionId = FactionId.Peasantry,
-            Property = FactionProperty.Loyalty,
+            Metric = FactionMetric.Influence,
             Comparison = ComparisonOperator.LessThan,
-            Value = -20,
+            Value = -1000,
         });
         breadRiot.WeightModifiers.Add(new ResourceWeightModifier
         {
@@ -391,14 +424,32 @@ public static class DemoContent
             Value = 0,
             WeightChange = 500.0f,
         });
+        breadRiot.WeightModifiers.Add(new FactionWeightModifier
+        {
+            FactionId = FactionId.Peasantry,
+            Metric = FactionMetric.Influence,
+            Comparison = ComparisonOperator.LessThan,
+            Value = -2000,
+            WeightChange = 200.0f,
+        });
         starvationDeck.Events.Add(breadRiot);
 
-        KingdomState state = new();
-        state.AddDeck(defaultDeck);
-        state.AddDeck(peaceDeck);
-        state.AddDeck(singleDeck);
-        return state;
+        return new ContentCatalog(
+            new[]
+            {
+                defaultDeck,
+                peaceDeck,
+                warDeck,
+                singleDeck,
+                marriedDeck,
+                heirDeck,
+                starvationDeck,
+            },
+            new EventAbstract[] { successionIntroduction, weddingFeast },
+            new[] { "default", "peace", "single" });
     }
+
+    public static KingdomState CreateInitialState() => CreateCatalog().CreateInitialState();
 
     private static DeckResource Deck(
         string id,
@@ -410,6 +461,7 @@ public static class DemoContent
         {
             Id = id,
             DisplayName = displayName,
+            Icon = GD.Load<Texture2D>($"res://assets/icons/decks/{id}.svg"),
             BaseWeight = weight,
             SuppressedDeckIds = suppressedDeckIds,
         };

@@ -1,0 +1,44 @@
+# Persistence
+
+## Save Boundary
+
+Interactive runs autosave only between events: after a choice applies effects, queues follow-ups, clears the current card, and advances the turn, but before the next draw. This keeps card input and presentation out of persistence while preserving every gameplay mutation.
+
+New Run writes the initial between-turn state before drawing its first event. Because the event RNG state is included, Continue reproduces the pending draw and its on-draw effects rather than rerolling or applying them twice.
+
+CLI autoplay never probes, writes, or deletes the interactive autosave.
+
+## Stored Data
+
+`user://autosave.json` contains versioned primitives:
+
+- Current turn and reign.
+- Event RNG seed and exact RNG state.
+- Every resource ID and integer value.
+- Every faction ID with Power and Loyalty integers.
+- Ordered active deck IDs.
+- Ordered queued event IDs, including duplicates.
+- Last appearance turn by event ID for cooldown calculations.
+- Appearance count by event ID for maximum-appearance rules.
+
+The save does not contain live `Resource` objects, current event/choices, choice directions, drag/result UI state, game-over presentation, derived faction Influence, or duplicate broad-state booleans.
+
+## Validation
+
+Continue appears only when the file parses and passes validation. `SaveManager` rejects:
+
+- Missing or unsupported versions.
+- Invalid turn/reign values.
+- Incomplete resource or faction sets.
+- Unknown or duplicate active deck IDs.
+- Missing Default, conflicting Peace/War, or conflicting Single/Married base decks.
+- Unknown queued event IDs.
+- Unknown event-tracking IDs, negative counts, or impossible appearance turns.
+
+An invalid save is reported on the menu. Beginning a New Run atomically replaces it only after the fresh save has been written successfully. Game over and content-stalled runs first replace valid state with a terminal tombstone, then delete it. If deletion alone fails, the invalid tombstone remains and Continue still cannot revive the dynasty.
+
+## Write Strategy
+
+`SaveManager` serializes to `autosave.json.tmp`, then atomically replaces the primary file. Content IDs resolve through the same `ContentCatalog` resource graph used to create a new run; placeholder deck or event resources are never reconstructed from IDs.
+
+The current format version is `1`. Future schema or stable-ID changes require explicit migration before the roadmap's migration-test item can be completed.

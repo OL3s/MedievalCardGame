@@ -1,6 +1,6 @@
 using Godot;
-using MedievalCardGame.Content;
 using MedievalCardGame.Data;
+using MedievalCardGame.Data.Effects;
 using MedievalCardGame.Domain;
 using MedievalCardGame.Systems;
 
@@ -8,8 +8,18 @@ namespace MedievalCardGame.UI;
 
 public partial class GameScreen : Control
 {
-    private readonly Dictionary<FactionId, FactionView> _factionViews = new();
-    private readonly Dictionary<KingdomResourceId, ResourceView> _resourceViews = new();
+    public event Action<GameSession>? BetweenTurnsReached;
+    public event Action? RunEnded;
+    public event Action? NewRunRequested;
+
+    public GameSession? Session { get; set; }
+
+    private static readonly Vector2 ChoiceHintSize = new(205.0f, 78.0f);
+    private const int StrongChangeThreshold = 10;
+
+    private readonly Dictionary<FactionId, FactionIndicator> _factionViews = new();
+    private readonly Dictionary<KingdomResourceId, ResourceIndicator> _resourceViews = new();
+    private readonly Dictionary<string, Texture2D?> _changeGlyphs = new(StringComparer.Ordinal);
     private readonly List<ChoiceHintView> _choiceHints = new();
 
     private HBoxContainer _factionBar = null!;
@@ -24,6 +34,7 @@ public partial class GameScreen : Control
     private GameSession _session = null!;
     private IReadOnlyList<Vector2> _choiceDirections = Array.Empty<Vector2>();
     private bool _resolvingChoice;
+    private string _runEndWarning = string.Empty;
 
     public override void _Ready()
     {
@@ -37,20 +48,27 @@ public partial class GameScreen : Control
         _resultLabel = GetNode<Label>("%ResultLabel");
         _restartButton = GetNode<Button>("%RestartButton");
 
+        LoadChangeGlyphs();
         BuildFactionBar();
         BuildResourceBar();
 
         _eventCard.ChoiceCommitted += OnChoiceCommitted;
         _eventCard.ChoicePreviewChanged += OnChoicePreviewChanged;
         _choiceHintLayer.Resized += LayoutChoiceHints;
-        _restartButton.Pressed += StartNewGame;
+        _restartButton.Pressed += () => NewRunRequested?.Invoke();
 
-        StartNewGame();
+        StartSession();
     }
 
-    private void StartNewGame()
+    private void StartSession()
     {
-        _session = new GameSession(DemoContent.CreateInitialState());
+        if (Session is null)
+        {
+            GD.PushError("GameScreen requires a GameSession before entering the scene tree.");
+            return;
+        }
+
+        _session = Session;
         _resolvingChoice = false;
         _resultPanel.Visible = false;
         _restartButton.Visible = false;
@@ -85,12 +103,21 @@ public partial class GameScreen : Control
             return;
         }
 
+        if (_session.IsGameOver)
+        {
+            RunEnded?.Invoke();
+        }
+        else
+        {
+            BetweenTurnsReached?.Invoke(_session);
+        }
+
         ClearChoiceHints();
         RefreshStateDisplay();
-        _resultLabel.Text = string.IsNullOrWhiteSpace(resolution.ResultText)
+        string resultText = string.IsNullOrWhiteSpace(resolution.ResultText)
             ? "The decree is carried out."
             : resolution.ResultText;
-        _resultPanel.Visible = true;
+        _eventCard.ShowResult(resultText);
 
         await ToSignal(GetTree().CreateTimer(1.65), SceneTreeTimer.SignalName.Timeout);
         if (!IsInstanceValid(this))
@@ -104,7 +131,6 @@ public partial class GameScreen : Control
             return;
         }
 
-        _resultPanel.Visible = false;
         _resolvingChoice = false;
 
         if (_session.DrawNextEvent())
@@ -129,7 +155,8 @@ public partial class GameScreen : Control
     {
         _resolvingChoice = false;
         _eventCard.ShowMessage("Dynasty Ended", _session.GameOverReason);
-        _resultLabel.Text = $"The line endured for {_session.State.CurrentTurn - 1} decrees.";
+        _resultLabel.Text = AppendRunEndWarning(
+            $"The line endured for {_session.State.CurrentTurn - 1} decrees.");
         _resultPanel.Visible = true;
         _restartButton.Visible = true;
         ClearChoiceHints();
@@ -137,63 +164,41 @@ public partial class GameScreen : Control
 
     private void ShowStalledState()
     {
+        RunEnded?.Invoke();
         _resolvingChoice = false;
         _eventCard.ShowMessage(
             "The Court Falls Silent",
             "No valid event remains in the active decks. This is a content validation failure.");
-        _resultLabel.Text = "No event can be drawn from the current state.";
+        _resultLabel.Text = AppendRunEndWarning(
+            "No event can be drawn from the current state.");
         _resultPanel.Visible = true;
         _restartButton.Visible = true;
         ClearChoiceHints();
+    }
+
+    public void SetRunEndWarning(string warning)
+    {
+        _runEndWarning = warning;
+    }
+
+    private string AppendRunEndWarning(string text)
+    {
+        return string.IsNullOrWhiteSpace(_runEndWarning)
+            ? text
+            : $"{text}\n{_runEndWarning}";
     }
 
     private void BuildFactionBar()
     {
         foreach (FactionId factionId in Enum.GetValues<FactionId>())
         {
-            Color factionColor = GetFactionColor(factionId);
-            PanelContainer panel = new()
-            {
-                CustomMinimumSize = new Vector2(118.0f, 88.0f),
-                SizeFlagsHorizontal = SizeFlags.ExpandFill,
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            panel.AddThemeStyleboxOverride(
-                "panel",
-                PanelStyle(new Color(0.075f, 0.06f, 0.052f, 0.92f), factionColor.Darkened(0.45f), 8));
-
-            VBoxContainer column = new()
-            {
-                Alignment = BoxContainer.AlignmentMode.Center,
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            column.AddThemeConstantOverride("separation", 3);
-            panel.AddChild(column);
-
-            Label name = LabelFor(factionId.ToString().ToUpperInvariant(), 13, factionColor);
-            name.HorizontalAlignment = HorizontalAlignment.Center;
-            column.AddChild(name);
-
-            ProgressBar power = new()
-            {
-                MinValue = 0.0,
-                MaxValue = 100.0,
-                ShowPercentage = false,
-                CustomMinimumSize = new Vector2(0.0f, 9.0f),
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            power.AddThemeStyleboxOverride(
-                "background",
-                PanelStyle(new Color(0.02f, 0.018f, 0.016f, 1.0f), Colors.Transparent, 4));
-            power.AddThemeStyleboxOverride("fill", PanelStyle(factionColor, Colors.Transparent, 4));
-            column.AddChild(power);
-
-            Label loyalty = LabelFor("L 0", 14, new Color("d8c8a0"));
-            loyalty.HorizontalAlignment = HorizontalAlignment.Center;
-            column.AddChild(loyalty);
-
-            _factionBar.AddChild(panel);
-            _factionViews[factionId] = new FactionView(power, loyalty);
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                factionId.ToString(),
+                LoadTexture(GetFactionIconPath(factionId)),
+                GetFactionColor(factionId));
+            _factionBar.AddChild(indicator);
+            _factionViews[factionId] = indicator;
         }
     }
 
@@ -201,39 +206,13 @@ public partial class GameScreen : Control
     {
         foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
         {
-            Color resourceColor = GetResourceColor(resourceId);
-            VBoxContainer column = new()
-            {
-                CustomMinimumSize = new Vector2(170.0f, 72.0f),
-                SizeFlagsHorizontal = SizeFlags.ExpandFill,
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            column.AddThemeConstantOverride("separation", 2);
-
-            Label name = LabelFor(resourceId.ToString().ToUpperInvariant(), 13, resourceColor);
-            name.HorizontalAlignment = HorizontalAlignment.Center;
-            column.AddChild(name);
-
-            Label value = LabelFor("50", 22, new Color("f1e3bd"));
-            value.HorizontalAlignment = HorizontalAlignment.Center;
-            column.AddChild(value);
-
-            ProgressBar bar = new()
-            {
-                MinValue = 0.0,
-                MaxValue = 100.0,
-                ShowPercentage = false,
-                CustomMinimumSize = new Vector2(0.0f, 8.0f),
-                MouseFilter = MouseFilterEnum.Ignore,
-            };
-            bar.AddThemeStyleboxOverride(
-                "background",
-                PanelStyle(new Color(0.02f, 0.018f, 0.016f, 1.0f), Colors.Transparent, 4));
-            bar.AddThemeStyleboxOverride("fill", PanelStyle(resourceColor, Colors.Transparent, 4));
-            column.AddChild(bar);
-
-            _resourceBar.AddChild(column);
-            _resourceViews[resourceId] = new ResourceView(value, bar);
+            ResourceIndicator indicator = new();
+            indicator.Configure(
+                resourceId.ToString(),
+                LoadTexture(GetResourceSheetPath(resourceId)),
+                GetResourceColor(resourceId));
+            _resourceBar.AddChild(indicator);
+            _resourceViews[resourceId] = indicator;
         }
     }
 
@@ -241,20 +220,16 @@ public partial class GameScreen : Control
     {
         _runLabel.Text = $"TURN {_session.State.CurrentTurn}  /  REIGN {_session.Generation}";
 
-        foreach ((FactionId factionId, FactionView view) in _factionViews)
+        foreach ((FactionId factionId, FactionIndicator indicator) in _factionViews)
         {
-            int power = _session.State.GetFactionValue(factionId, FactionProperty.Power);
+            int strength = _session.State.GetFactionValue(factionId, FactionProperty.Power);
             int loyalty = _session.State.GetFactionValue(factionId, FactionProperty.Loyalty);
-            view.Power.Value = Mathf.Clamp(power, 0, 100);
-            view.Loyalty.Text = $"LOYALTY {FormatSigned(loyalty)}";
-            view.Loyalty.AddThemeColorOverride("font_color", GetLoyaltyColor(loyalty));
+            indicator.SetState(strength, loyalty);
         }
 
-        foreach ((KingdomResourceId resourceId, ResourceView view) in _resourceViews)
+        foreach ((KingdomResourceId resourceId, ResourceIndicator indicator) in _resourceViews)
         {
-            int value = _session.State.GetResource(resourceId);
-            view.Value.Text = value.ToString();
-            view.Bar.Value = Mathf.Clamp(value, 0, 100);
+            indicator.SetValue(_session.State.GetResource(resourceId));
         }
 
         RebuildDeckBar();
@@ -268,15 +243,23 @@ public partial class GameScreen : Control
         {
             PanelContainer chip = new()
             {
-                MouseFilter = MouseFilterEnum.Ignore,
+                CustomMinimumSize = new Vector2(44.0f, 40.0f),
+                MouseFilter = MouseFilterEnum.Stop,
+                TooltipText = deck.DisplayName,
             };
             chip.AddThemeStyleboxOverride(
                 "panel",
-                PanelStyle(new Color(0.16f, 0.115f, 0.075f, 1.0f), new Color("9c7443"), 12));
+                PanelStyle(new Color(0.11f, 0.085f, 0.065f, 1.0f), new Color("80633d"), 10));
 
-            Label label = LabelFor(deck.DisplayName.ToUpperInvariant(), 13, new Color("ecdba8"));
-            label.Text = $"  {label.Text}  ";
-            chip.AddChild(label);
+            TextureRect icon = new()
+            {
+                Texture = deck.Icon,
+                CustomMinimumSize = new Vector2(34.0f, 34.0f),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            chip.AddChild(icon);
             _deckBar.AddChild(chip);
         }
     }
@@ -290,8 +273,7 @@ public partial class GameScreen : Control
         {
             PanelContainer panel = new()
             {
-                CustomMinimumSize = new Vector2(205.0f, 78.0f),
-                Size = new Vector2(205.0f, 78.0f),
+                CustomMinimumSize = ChoiceHintSize,
                 MouseFilter = MouseFilterEnum.Ignore,
             };
             panel.AddThemeStyleboxOverride(
@@ -306,8 +288,11 @@ public partial class GameScreen : Control
             label.VerticalAlignment = VerticalAlignment.Center;
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             label.MouseFilter = MouseFilterEnum.Ignore;
+            label.CustomMinimumSize = new Vector2(185.0f, 58.0f);
             panel.AddChild(label);
             _choiceHintLayer.AddChild(panel);
+            panel.SetAnchorsPreset(LayoutPreset.TopLeft);
+            panel.Size = ChoiceHintSize;
             _choiceHints.Add(new ChoiceHintView(panel, label));
         }
 
@@ -329,6 +314,7 @@ public partial class GameScreen : Control
         for (int index = 0; index < _choiceHints.Count; index++)
         {
             PanelContainer panel = _choiceHints[index].Panel;
+            panel.Size = ChoiceHintSize;
             Vector2 targetCenter = center + new Vector2(
                 _choiceDirections[index].X * radii.X,
                 _choiceDirections[index].Y * radii.Y);
@@ -351,13 +337,160 @@ public partial class GameScreen : Control
                 "font_color",
                 selected ? new Color("fff1ba") : new Color("d8c8a0"));
         }
+
+        UpdateConsequencePreviews(previewIndex);
     }
 
     private void ClearChoiceHints()
     {
+        ClearConsequencePreviews();
         _choiceHints.Clear();
         _choiceDirections = Array.Empty<Vector2>();
         ClearChildren(_choiceHintLayer);
+    }
+
+    private void UpdateConsequencePreviews(int previewIndex)
+    {
+        ClearConsequencePreviews();
+        if (previewIndex < 0 || previewIndex >= _session.ActiveChoices.Count)
+        {
+            return;
+        }
+
+        EventChoice choice = _session.ActiveChoices[previewIndex];
+        Dictionary<KingdomResourceId, int> projectedResources = new();
+        Dictionary<(FactionId FactionId, FactionProperty Property), int> projectedFactions = new();
+
+        foreach (EffectAbstract effect in choice.Effects)
+        {
+            switch (effect)
+            {
+                case ResourceEffect resourceEffect:
+                    int resourceValue = projectedResources.GetValueOrDefault(
+                        resourceEffect.ResourceId,
+                        _session.State.GetResource(resourceEffect.ResourceId));
+                    projectedResources[resourceEffect.ResourceId] = resourceEffect.Operation == ValueOperation.Set
+                        ? resourceEffect.Value
+                        : resourceValue + resourceEffect.Value;
+                    break;
+
+                case FactionEffect factionEffect:
+                    (FactionId FactionId, FactionProperty Property) key =
+                        (factionEffect.FactionId, factionEffect.Property);
+                    int factionValue = projectedFactions.GetValueOrDefault(
+                        key,
+                        _session.State.GetFactionValue(key.FactionId, key.Property));
+                    projectedFactions[key] = factionEffect.Operation == ValueOperation.Set
+                        ? factionEffect.Value
+                        : factionValue + factionEffect.Value;
+                    break;
+            }
+        }
+
+        foreach ((KingdomResourceId resourceId, int projectedValue) in projectedResources)
+        {
+            int delta = projectedValue - _session.State.GetResource(resourceId);
+            _resourceViews[resourceId].SetConsequencePreview(
+                GetChangeGlyph(delta),
+                $"Expected: {DescribeChange(delta)}");
+        }
+
+        Dictionary<FactionId, List<(FactionProperty Property, int Delta, int ProjectedValue)>>
+            factionChanges = new();
+        foreach (((FactionId factionId, FactionProperty property), int projectedValue) in projectedFactions)
+        {
+            if (!factionChanges.TryGetValue(
+                    factionId,
+                    out List<(FactionProperty, int, int)>? changes))
+            {
+                changes = new List<(FactionProperty, int, int)>();
+                factionChanges[factionId] = changes;
+            }
+
+            int delta = projectedValue - _session.State.GetFactionValue(factionId, property);
+            changes.Add((property, delta, projectedValue));
+        }
+
+        foreach ((
+                     FactionId factionId,
+                     List<(FactionProperty Property, int Delta, int ProjectedValue)> changes
+                 ) in factionChanges)
+        {
+            Texture2D? strengthGlyph = null;
+            int? projectedLoyalty = null;
+            foreach ((FactionProperty property, int delta, int projectedValue) in changes)
+            {
+                if (property == FactionProperty.Power)
+                {
+                    strengthGlyph = GetChangeGlyph(delta);
+                }
+                else
+                {
+                    projectedLoyalty = projectedValue;
+                }
+            }
+
+            string description = string.Join(
+                ", ",
+                changes.Select(change => $"Expected {change.Property}: {DescribeChange(change.Delta)}"));
+            _factionViews[factionId].SetConsequencePreview(
+                strengthGlyph,
+                projectedLoyalty,
+                description);
+        }
+    }
+
+    private void ClearConsequencePreviews()
+    {
+        foreach (FactionIndicator indicator in _factionViews.Values)
+        {
+            indicator.SetConsequencePreview(null, null, string.Empty);
+        }
+
+        foreach (ResourceIndicator indicator in _resourceViews.Values)
+        {
+            indicator.SetConsequencePreview(null, string.Empty);
+        }
+    }
+
+    private void LoadChangeGlyphs()
+    {
+        foreach (string name in new[]
+                 {
+                     "really-negative",
+                     "negative",
+                     "neutral",
+                     "positive",
+                     "really-positive",
+                 })
+        {
+            _changeGlyphs[name] = LoadTexture($"res://assets/icons/changes/{name}.svg");
+        }
+    }
+
+    private Texture2D? GetChangeGlyph(int delta)
+    {
+        string name = delta switch
+        {
+            <= -StrongChangeThreshold => "really-negative",
+            < 0 => "negative",
+            0 => "neutral",
+            >= StrongChangeThreshold => "really-positive",
+            _ => "positive",
+        };
+        return _changeGlyphs[name];
+    }
+
+    private static string DescribeChange(int delta)
+    {
+        return delta switch
+        {
+            <= -StrongChangeThreshold => "falls sharply",
+            < 0 => "falls",
+            0 => "holds steady",
+            >= StrongChangeThreshold => "rises sharply",
+            _ => "rises",
+        };
     }
 
     private static void ClearChildren(Node parent)
@@ -402,12 +535,41 @@ public partial class GameScreen : Control
         };
     }
 
-    private static string FormatSigned(int value) => value > 0 ? $"+{value}" : value.ToString();
-
-    private static Color GetLoyaltyColor(int loyalty)
+    private static Texture2D? LoadTexture(string path)
     {
-        float normalized = Mathf.Clamp((loyalty + 100.0f) / 200.0f, 0.0f, 1.0f);
-        return new Color("b84d3f").Lerp(new Color("86ad68"), normalized);
+        Texture2D? texture = GD.Load<Texture2D>(path);
+        if (texture is null)
+        {
+            GD.PushWarning($"Could not load UI texture: {path}");
+        }
+
+        return texture;
+    }
+
+    private static string GetFactionIconPath(FactionId factionId)
+    {
+        return factionId switch
+        {
+            FactionId.Military => "res://assets/icons/factions/military.svg",
+            FactionId.Nobility => "res://assets/icons/factions/nobility.svg",
+            FactionId.Church => "res://assets/icons/factions/church.svg",
+            FactionId.Peasantry => "res://assets/icons/factions/peasantry.svg",
+            FactionId.Merchants => "res://assets/icons/factions/merchants.svg",
+            FactionId.Family => "res://assets/icons/factions/family.svg",
+            _ => string.Empty,
+        };
+    }
+
+    private static string GetResourceSheetPath(KingdomResourceId resourceId)
+    {
+        return resourceId switch
+        {
+            KingdomResourceId.Food => "res://assets/sprites/resources/food_sheet.svg",
+            KingdomResourceId.Treasury => "res://assets/sprites/resources/treasury_sheet.svg",
+            KingdomResourceId.Stability => "res://assets/sprites/resources/stability_sheet.svg",
+            KingdomResourceId.Prestige => "res://assets/sprites/resources/prestige_sheet.svg",
+            _ => string.Empty,
+        };
     }
 
     private static Color GetFactionColor(FactionId factionId)
@@ -436,7 +598,5 @@ public partial class GameScreen : Control
         };
     }
 
-    private sealed record FactionView(ProgressBar Power, Label Loyalty);
-    private sealed record ResourceView(Label Value, ProgressBar Bar);
     private sealed record ChoiceHintView(PanelContainer Panel, Label Label);
 }

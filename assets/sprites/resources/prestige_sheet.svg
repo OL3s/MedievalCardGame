@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="128" viewBox="0 0 640 128">
+  <g stroke="#241916" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0 0)">
+      <path fill="none" stroke="#74636f" stroke-width="10" d="M25 81c22 13 56 13 78 0"/>
+      <path fill="none" stroke="#b65a4a" d="M54 78l8-19 8 18M47 91l-10 20M81 91l11 20"/>
+      <circle cx="64" cy="60" r="5" fill="#4e4650"/>
+    </g>
+    <g transform="translate(128 0)">
+      <path fill="#8b6d45" d="M22 77l12-33 30 23 30-23 12 33-9 28H31l-9-28z"/>
+      <path fill="#b08b51" d="M31 92h66v19H31z"/>
+      <circle cx="64" cy="82" r="6" fill="#7a576f"/>
+    </g>
+    <g transform="translate(256 0)">
+      <path fill="#c49a3f" d="M17 79l12-48 27 29 8-43 8 43 27-29 12 48-12 30H29L17 79z"/>
+      <path fill="#e1b951" d="M28 88h72v24H28z"/>
+      <circle cx="43" cy="83" r="6" fill="#8c4c66"/>
+      <circle cx="64" cy="79" r="7" fill="#5f7898"/>
+      <circle cx="85" cy="83" r="6" fill="#6e8b58"/>
+    </g>
+    <g transform="translate(384 0)">
+      <path fill="#d2a43b" d="M13 80l10-52 31 30L64 9l10 49 31-30 10 52-13 33H26L13 80z"/>
+      <path fill="#f0c85c" d="M25 87h78v27H25z"/>
+      <path fill="none" stroke="#a77db5" stroke-width="7" d="M31 99h66"/>
+      <circle cx="39" cy="80" r="7" fill="#a74757"/>
+      <circle cx="64" cy="73" r="8" fill="#627ea5"/>
+      <circle cx="89" cy="80" r="7" fill="#65915c"/>
+      <path fill="#b18ac0" d="M18 104C3 91 3 70 15 55M110 104c15-13 15-34 3-49"/>
+    </g>
+    <g transform="translate(512 0)">
+      <path fill="#e0ad3c" d="M10 80l8-57 34 33L64 5l12 51 34-33 8 57-14 35H24L10 80z"/>
+      <path fill="#f4cf61" d="M22 88h84v28H22z"/>
+      <path fill="none" stroke="#a77db5" stroke-width="8" d="M29 102h70"/>
+      <circle cx="36" cy="80" r="7" fill="#bc4654"/>
+      <circle cx="64" cy="71" r="9" fill="#587cae"/>
+      <circle cx="92" cy="80" r="7" fill="#5f9659"/>
+      <path fill="#d4b15d" d="M64 5V0M34 15L24 2M94 15l10-13M14 46L0 39M114 46l14-7"/>
+      <path fill="#a77db5" d="M17 111C-2 94-3 68 12 47M111 111c19-17 20-43 5-64"/>
+      <path fill="#c7a6d2" d="M13 95l-9-4 5-8-7-6 9-6M115 95l9-4-5-8 7-6-9-6"/>
+    </g>
+  </g>
+</svg>

@@ -1,12 +1,23 @@
 using Godot;
 using MedievalCardGame.Cli;
+using MedievalCardGame.Content;
 using MedievalCardGame.Diagnostics;
+using MedievalCardGame.Persistence;
+using MedievalCardGame.Systems;
+using MedievalCardGame.UI;
 
 namespace MedievalCardGame.Application;
 
 public partial class Main : Node
 {
+    [Export] public PackedScene? MainMenuScene { get; set; }
     [Export] public PackedScene? GameScreenScene { get; set; }
+
+    public string? SavePathOverride { get; set; }
+
+    private ContentCatalog? _catalog;
+    private SaveManager? _saveManager;
+    private CanvasItem? _currentScreen;
 
     public override void _Ready()
     {
@@ -38,13 +49,101 @@ public partial class Main : Node
         GameLog.Configure(enabled: OS.IsDebugBuild(), verbose: OS.IsDebugBuild());
         GameLog.Info("APP", "Starting interactive game");
 
-        if (GameScreenScene is null)
+        if (MainMenuScene is null || GameScreenScene is null)
         {
-            GameLog.Error("APP", "GameScreenScene is not configured");
+            GameLog.Error("APP", "Interactive scenes are not configured");
             GetTree().Quit(2);
             return;
         }
 
-        AddChild(GameScreenScene.Instantiate());
+        GameSettings.Load();
+        _catalog = DemoContent.CreateCatalog();
+        _saveManager = new SaveManager(SavePathOverride);
+        ShowMainMenu();
+    }
+
+    private void ShowMainMenu(string status = "")
+    {
+        bool continueAvailable = _saveManager!.HasValidSave(_catalog!, out string saveError);
+        if (string.IsNullOrWhiteSpace(status)
+            && _saveManager.SaveExists
+            && !continueAvailable)
+        {
+            status = saveError;
+        }
+
+        MainMenu menu = MainMenuScene!.Instantiate<MainMenu>();
+        menu.ContinueAvailable = continueAvailable;
+        menu.StatusText = status;
+        menu.ContinueRequested += ContinueRun;
+        menu.NewRunRequested += StartNewRun;
+        ReplaceScreen(menu);
+    }
+
+    private void ContinueRun()
+    {
+        if (_saveManager!.TryLoad(_catalog!, out GameSession? session, out string error)
+            && session is not null)
+        {
+            ShowGame(session);
+            return;
+        }
+
+        ShowMainMenu(error);
+    }
+
+    private void StartNewRun()
+    {
+        GameSession session = new(_catalog!.CreateInitialState());
+        if (!_saveManager!.SaveBetweenTurns(session, out string error))
+        {
+            ShowMainMenu($"A new run could not be saved. The previous run was kept. {error}");
+            return;
+        }
+
+        ShowGame(session);
+    }
+
+    private void ShowGame(GameSession session)
+    {
+        GameScreen gameScreen = GameScreenScene!.Instantiate<GameScreen>();
+        gameScreen.Session = session;
+        gameScreen.BetweenTurnsReached += SaveRun;
+        gameScreen.RunEnded += () => DeleteRun(gameScreen);
+        gameScreen.NewRunRequested += StartNewRun;
+        ReplaceScreen(gameScreen);
+    }
+
+    private void SaveRun(GameSession session)
+    {
+        if (!_saveManager!.SaveBetweenTurns(session, out string error))
+        {
+            Callable.From(
+                () => ShowMainMenu(
+                    $"Autosave failed, so the run was paused before the next event. {error}"))
+                .CallDeferred();
+        }
+    }
+
+    private void DeleteRun(GameScreen gameScreen)
+    {
+        if (!_saveManager!.InvalidateTerminalSave(out string error))
+        {
+            GameLog.Error("SAVE", $"Terminal run could not invalidate Continue. {error}");
+            gameScreen.SetRunEndWarning(
+                "Warning: the old autosave could not be invalidated. Begin a new run before quitting.");
+        }
+    }
+
+    private void ReplaceScreen(CanvasItem nextScreen)
+    {
+        if (_currentScreen is not null && IsInstanceValid(_currentScreen))
+        {
+            RemoveChild(_currentScreen);
+            _currentScreen.QueueFree();
+        }
+
+        _currentScreen = nextScreen;
+        AddChild(nextScreen);
     }
 }

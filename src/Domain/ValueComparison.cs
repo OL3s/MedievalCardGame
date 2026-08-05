@@ -2,7 +2,7 @@ namespace MedievalCardGame.Domain;
 
 public static class ValueComparison
 {
-    public static bool Evaluate(int current, ComparisonOperator comparison, int target)
+    public static bool Evaluate(long current, ComparisonOperator comparison, long target)
     {
         return comparison switch
         {

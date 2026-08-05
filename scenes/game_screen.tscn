@@ -74,11 +74,12 @@ grow_vertical = 2
 
 [node name="MainVBox" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Header" type="PanelContainer" parent="SafeArea/MainVBox"]
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
+z_index = 10
 theme_override_styles/panel = SubResource("Style_header")
 
 [node name="Margin" type="MarginContainer" parent="SafeArea/MainVBox/Header"]
@@ -95,7 +96,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.91, 0.79, 0.53, 1)
 theme_override_font_sizes/font_size = 25
-text = "CROWN & CONSEQUENCE"
+text = "FEUDAL SIMULATOR"
 
 [node name="Spacer" type="Control" parent="SafeArea/MainVBox/Header/Margin/Row"]
 layout_mode = 2
@@ -110,22 +111,18 @@ theme_override_font_sizes/font_size = 15
 text = "TURN 1  /  REIGN 1"
 vertical_alignment = 1
 
-[node name="FactionHeading" type="Label" parent="SafeArea/MainVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.52, 0.45, 0.35, 1)
-theme_override_font_sizes/font_size = 12
-text = "THE SIX ESTATES  /  POWER AND LOYALTY"
-
 [node name="FactionHBox" type="HBoxContainer" parent="SafeArea/MainVBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 88)
+custom_minimum_size = Vector2(0, 116)
 layout_mode = 2
-theme_override_constants/separation = 7
+z_index = 10
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="DeckRow" type="HBoxContainer" parent="SafeArea/MainVBox"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
+z_index = 10
 theme_override_constants/separation = 10
 
 [node name="DeckHeading" type="Label" parent="SafeArea/MainVBox/DeckRow"]
@@ -158,7 +155,7 @@ mouse_filter = 2
 
 [node name="EventCard" type="PanelContainer" parent="SafeArea/MainVBox/EventArea"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(460, 500)
+custom_minimum_size = Vector2(460, 460)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -166,9 +163,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -230.0
-offset_top = -250.0
+offset_top = -320.0
 offset_right = 230.0
-offset_bottom = 250.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
@@ -188,7 +185,8 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="Ornament" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+[node name="CardOrnamentLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.61, 0.44, 0.24, 1)
@@ -210,16 +208,26 @@ autowrap_mode = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="EventDescriptionLabel" type="Label" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
-unique_name_in_owner = true
+[node name="DescriptionCenter" type="CenterContainer" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.86, 0.81, 0.7, 1)
-theme_override_font_sizes/font_size = 20
-text = "The realm waits for its sovereign."
-horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="EventDescriptionLabel" type="RichTextLabel" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox/DescriptionCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.86, 0.81, 0.7, 1)
+theme_override_constants/line_separation = 4
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+theme_override_font_sizes/italics_font_size = 20
+theme_override_font_sizes/bold_italics_font_size = 20
+bbcode_enabled = true
+text = "[center]The realm waits for its sovereign.[/center]"
+fit_content = true
+scroll_active = false
 autowrap_mode = 2
 
 [node name="PreviewRule" type="HSeparator" parent="SafeArea/MainVBox/EventArea/EventCard/CardMargin/CardVBox"]
@@ -252,6 +260,7 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 74)
 layout_mode = 2
+z_index = 20
 theme_override_styles/panel = SubResource("Style_result")
 
 [node name="ResultMargin" type="MarginContainer" parent="SafeArea/MainVBox/ResultPanel"]
@@ -283,36 +292,24 @@ theme_override_font_sizes/font_size = 15
 text = "BEGIN A NEW DYNASTY"
 
 [node name="ResourcePanel" type="PanelContainer" parent="SafeArea/MainVBox"]
-custom_minimum_size = Vector2(0, 112)
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
+z_index = 10
 theme_override_styles/panel = SubResource("Style_header")
 
 [node name="ResourceMargin" type="MarginContainer" parent="SafeArea/MainVBox/ResourcePanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_top = 5
 theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_bottom = 5
 
 [node name="ResourceVBox" type="VBoxContainer" parent="SafeArea/MainVBox/ResourcePanel/ResourceMargin"]
 layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Heading" type="Label" parent="SafeArea/MainVBox/ResourcePanel/ResourceMargin/ResourceVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.52, 0.45, 0.35, 1)
-theme_override_font_sizes/font_size = 12
-text = "THE REALM"
+theme_override_constants/separation = 0
 
 [node name="ResourceHBox" type="HBoxContainer" parent="SafeArea/MainVBox/ResourcePanel/ResourceMargin/ResourceVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 18
 alignment = 1
-
-[node name="Instructions" type="Label" parent="SafeArea/MainVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.39, 0.35, 0.3, 1)
-theme_override_font_sizes/font_size = 12
-text = "Drag beyond the threshold and release. Every decree reshapes the realm."
-horizontal_alignment = 1

@@ -1,0 +1,308 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/UI/MainMenu.cs" id="1_menu"]
+
+[sub_resource type="StyleBoxFlat" id="Style_menu_panel"]
+bg_color = Color(0.09, 0.066, 0.052, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47, 0.33, 0.17, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.58)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="Style_primary"]
+bg_color = Color(0.53, 0.36, 0.16, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91, 0.73, 0.39, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_primary_hover"]
+bg_color = Color(0.66, 0.46, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.85, 0.5, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_primary_pressed"]
+bg_color = Color(0.4, 0.27, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.83, 0.63, 0.3, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_secondary"]
+bg_color = Color(0.12, 0.09, 0.072, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.3, 0.19, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_secondary_hover"]
+bg_color = Color(0.19, 0.135, 0.09, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.49, 0.25, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_rule"]
+bg_color = Color(0.52, 0.37, 0.19, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_status"]
+bg_color = Color(0.18, 0.07, 0.055, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.23, 0.18, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.026, 0.021, 0.019, 1)
+
+[node name="LeftBorder" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 28.0
+offset_top = 28.0
+offset_right = 30.0
+offset_bottom = -28.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.45, 0.31, 0.15, 0.55)
+
+[node name="RightBorder" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -30.0
+offset_top = 28.0
+offset_right = -28.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.45, 0.31, 0.15, 0.55)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 52
+theme_override_constants/margin_top = 42
+theme_override_constants/margin_right = 52
+theme_override_constants/margin_bottom = 42
+
+[node name="MainColumn" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TopSpacer" type="Control" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Kicker" type="Label" parent="SafeArea/MainColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.45, 0.31, 1)
+theme_override_font_sizes/font_size = 14
+text = "A DYNASTY OF CONSEQUENCES"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="SafeArea/MainColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.81, 0.55, 1)
+theme_override_font_sizes/font_size = 54
+text = "FEUDAL\nSIMULATOR"
+horizontal_alignment = 1
+uppercase = true
+
+[node name="TitleRule" type="HSeparator" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+theme_override_styles/separator = SubResource("Style_rule")
+
+[node name="Subtitle" type="Label" parent="SafeArea/MainColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.64, 0.54, 1)
+theme_override_font_sizes/font_size = 17
+text = "Rule the realm. Outlast the crown."
+horizontal_alignment = 1
+
+[node name="MenuCenter" type="CenterContainer" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 330)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MenuPanel" type="PanelContainer" parent="SafeArea/MainColumn/MenuCenter"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_menu_panel")
+
+[node name="MenuMargin" type="MarginContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="MainChoices" type="VBoxContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ContinueButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.9, 0.68, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_primary")
+theme_override_styles/hover = SubResource("Style_primary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "CONTINUE REIGN"
+
+[node name="NewRunButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.79, 0.61, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "BEGIN A NEW RUN"
+
+[node name="OptionsButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.65, 0.54, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "OPTIONS"
+
+[node name="OptionsPanel" type="PanelContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="OptionsVBox" type="VBoxContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="OptionsHeading" type="Label" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.81, 0.59, 1)
+theme_override_font_sizes/font_size = 25
+text = "COURT SETTINGS"
+horizontal_alignment = 1
+
+[node name="FullscreenToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
+theme_override_font_sizes/font_size = 18
+text = "Fullscreen"
+
+[node name="ReduceMotionToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
+theme_override_font_sizes/font_size = 18
+text = "Reduce card motion"
+
+[node name="OptionsBackButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.74, 0.59, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "BACK"
+
+[node name="StatusPanel" type="PanelContainer" parent="SafeArea/MainColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_status")
+
+[node name="MenuStatusLabel" type="Label" parent="SafeArea/MainColumn/StatusPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.55, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "Saved-run status"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BottomSpacer" type="Control" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Footer" type="Label" parent="SafeArea/MainColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.33, 0.27, 1)
+theme_override_font_sizes/font_size = 12
+text = "EVERY DECREE OUTLIVES ITS AUTHOR"
+horizontal_alignment = 1
