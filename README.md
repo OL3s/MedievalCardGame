@@ -8,8 +8,9 @@ The complete product concept is preserved in [`gameidea.md`](gameidea.md). That 
 
 The repository contains an early playable vertical slice:
 
-- Four kingdom resources: Food, Treasury, Stability, and Prestige.
-- Five political and social factions, each with independent Power and Loyalty values.
+- Two kingdom resources: Food and Treasury.
+- Four political and social factions: Military, Nobility, Church, and Peasantry.
+- Faction Power is bounded to `0..100`; Loyalty is bounded to `-100..100`.
 - Decks used as state, including Peace, War, Single, Married, Heir, and Starvation.
 - Condition-driven events and choices.
 - Resource, faction, deck, succession, queue, and game-over effects.
@@ -25,7 +26,7 @@ The repository contains an early playable vertical slice:
 - Auto-switching SVG control hints for the last meaningful pointer, touch, keyboard, or gamepad input.
 - Directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
-- Five fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
+- Four fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
 - Five-frame, dark-outlined SVG realm sheets paired with four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
 - Seven SVG deck icons shown in the active-deck row without text labels.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
@@ -120,7 +121,7 @@ Control hints show only the last meaningful input type and switch immediately af
 | `gameidea.md` | Original product and system specification |
 | `project.godot` | Godot project settings and entry scene |
 | `scenes/` | Godot scene files |
-| `assets/icons/factions/` | Source SVG portraits for the five factions |
+| `assets/icons/factions/` | Source SVG portraits for the four factions |
 | `assets/icons/decks/` | Source SVG symbols for active deck states |
 | `assets/icons/resources/` | Standalone SVG identities for realm resources |
 | `assets/icons/changes/` | Qualitative direction and magnitude glyphs |
@@ -151,6 +152,7 @@ Control hints show only the last meaningful input type and switch immediately af
 - Deck selection and event selection remain separate so larger decks gain no accidental probability advantage.
 - An event with zero currently valid choices cannot be drawn.
 - Faction Influence is derived as `Power × Loyalty`; it is never stored as a third faction value.
+- Unavailable choices are hidden after their conditions are evaluated; every event needs an unconditional or otherwise guaranteed fallback.
 - Autosaves contain primitive state and stable IDs only, never live Godot resources or card directions.
 
 Start with [`docs/README.md`](docs/README.md) for the maintained documentation index.

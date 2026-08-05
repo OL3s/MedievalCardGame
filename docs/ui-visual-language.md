@@ -12,13 +12,12 @@ Each faction uses a distinct person-based SVG portrait:
 | Nobility | Crowned courtier | Purple |
 | Church | Mitred cleric and crozier | Gold |
 | Peasantry | Farmer and pitchfork | Green |
-| Merchants | Trader and coin | Teal |
 
 Portrait source files are `128x128` SVGs under `assets/icons/factions/`.
 
 Faction names are shown by default in small uppercase accent-colored text beneath each portrait. The named layout uses a `136`-pixel indicator row and holds the ring center near the top, leaving the lower arc gap for the label without shrinking the portrait or ring. `Show faction names` in Options can hide the labels; hidden mode restores the compact `116`-pixel row and recenters the rings.
 
-Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power has no gameplay minimum or maximum. The portrait always renders at `50x50`; Strength changes the number of emphasized segments on a tighter `45`-pixel-radius four-part ring instead of changing portrait size.
+Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power is constrained to `0..100`. The portrait always renders at `50x50`; Strength changes the number of emphasized segments on a tighter `45`-pixel-radius four-part ring instead of changing portrait size.
 
 | Strength level | Backend range | Emphasized segments |
 | --- | --- | --- |
@@ -30,7 +29,7 @@ Faction `Vector2I.X` remains `Power` in the domain model and is described as Str
 
 The ring uses the same faction accent as its name. Segments above the current Strength level use a dim version of that accent; emphasized segments are thicker and brighter. This keeps faction identity stable while segment count communicates Strength.
 
-Faction `Vector2I.Y` remains Loyalty and also has no gameplay minimum or maximum. A persistent expression badge at the ring's upper-right edge shows its five qualitative bands. Values moving within a Loyalty band do not change the HUD.
+Faction `Vector2I.Y` remains Loyalty and is constrained to `-100..100`. A persistent expression badge at the ring's upper-right edge shows its five qualitative bands. Values moving within a Loyalty band do not change the HUD.
 
 | Loyalty level | Backend range | Expression |
 | --- | --- | --- |
@@ -78,16 +77,14 @@ Each realm value has one horizontal `640x128` SVG texture sheet containing five 
 | --- | --- |
 | Food | Dry bent wheat, sparse stalks, tied sheaf, full sheaf, abundant sheaf with apple accent |
 | Treasury | Broken coin, worn crown-stamped coin, small stack, multiple stores, crown-stamped coin bag |
-| Stability | Split broken castle, timber-braced keep, repaired keep, strong castle, fortified castle |
-| Prestige | Split broken crown, riveted iron crown, simple gold crown, jeweled open crown, closed royal crown |
 
 `ResourceIndicator.CalculateFrameIndex` normalizes against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; underflow and overflow use the outer frames. The current thresholds are `0`, `20`, `40`, `60`, and `80`, with `100` remaining on frame `4`. A matching four-segment ring emphasizes exactly `frame index` blocks in the resource's accent color, including zero emphasized segments for the first frame. This deliberately repeats the same broad value through both the changing image and the segmented line.
 
 Tooltips identify the resource and use Depleted, Scarce, Steady, Abundant, or Overflowing. Do not expose the underlying integer in the regular HUD.
 
-Each resource also has a standalone `128x128` identity icon under `assets/icons/resources/`. These use the representative middle-tier tied sheaf, small coin stack, repaired keep, and simple gold crown. Future menus, effect previews, editor tooling, and accessibility views should use the standalone icon instead of cropping a state frame from the sheet.
+Each resource also has a standalone `128x128` identity icon under `assets/icons/resources/`. These use the representative middle-tier tied sheaf and small coin stack. Future menus, effect previews, editor tooling, and accessibility views should use the standalone icon instead of cropping a state frame from the sheet.
 
-Resource sheets and standalone identities follow the faction portraits' illustrative treatment: broad dark contours establish one connected silhouette, flat midtones establish material, and sparse bright inset strokes preserve depth at HUD scale. Each progression keeps a persistent visual anchor across all five frames: wheat stalks, crown-stamped coin, central gatehouse, or crown band. The broken coin, castle, and crown use two substantial outward-tilted halves with a bold zigzag center gap; thin crack lines are not sufficient for the depleted state. Coin rims, timber braces, masonry courses, crown gems, and wheat kernels may add identity, but each frame must remain recognizable before those details are visible. The standalone identity shares its geometry and palette with frame two rather than becoming a separate interpretation.
+Resource sheets and standalone identities follow the faction portraits' illustrative treatment: broad dark contours establish one connected silhouette, flat midtones establish material, and sparse bright inset strokes preserve depth at HUD scale. Each progression keeps a persistent visual anchor across all five frames: wheat stalks or a crown-stamped coin. The broken coin uses two substantial outward-tilted halves with a bold zigzag center gap; thin crack lines are not sufficient for the depleted state. Coin rims and wheat kernels may add identity, but each frame must remain recognizable before those details are visible. The standalone identity shares its geometry and palette with frame two rather than becoming a separate interpretation.
 
 ## Asset Rules
 
@@ -112,6 +109,8 @@ Villagers gather beneath the keep, waiting to learn who will eat.
 ```
 
 `EventCard` centers the complete description. Do not add `[center]` in authored content, do not use remote image URLs, and do not substitute decorative icons for information that must remain accessible in prose.
+
+Use faction and deck identities where they identify the event more clearly than a resource, and pair a `24x24` change glyph with prose only when it communicates a qualitative threat or consequence. `border-invasion` leads with the Military portrait and includes the negative glyph beside the duke's silver demand; the sentence remains understandable without either image.
 
 ## Change Glyphs
 
@@ -161,7 +160,7 @@ The small drag/swipe instruction sits directly beneath the main card prompt with
 
 The event card and radial choice-hint layout share the same event-area center. Hint distance accounts for both the card and panel rectangles, so diagonal layouts from three through nine choices clear the card while remaining within the event area. At the `675x1200` portrait reference, the card narrows to `364` pixels and decree panels to `175` pixels. Left/Right panels can extend `22` pixels into the SafeArea margin and tuck about `20` pixels beneath the card; the card remains above them while most of each panel stays readable. Wider event areas interpolate toward the previous `460`-pixel card and `205`-pixel panels. Desktop opens at `1280x720`, while expanded canvas stretching retains the portrait reference for phone-shaped displays. Authors must keep `PreviewText` concise enough to fit.
 
-The five faction indicators keep full-size portraits, rings, and Loyalty badges at narrow widths. Like resources, they remain equal `ExpandFill` controls and naturally share the available row width above a `116`-pixel minimum; only their responsive gap may become slightly negative when required. The four resource indicators similarly retain their ring geometry while using a `126`-pixel minimum and responsive gaps.
+The four faction indicators keep full-size portraits, rings, and Loyalty badges at narrow widths. Like resources, they remain equal `ExpandFill` controls and naturally share the available row width above a `116`-pixel minimum. The two resource indicators similarly retain their ring geometry while using a `126`-pixel minimum and responsive gaps.
 
 The drag must also align with the assigned direction. For one-choice acknowledgement events, the direction is Up, the neutral prompt says `SWIPE UP`, and sideways/downward movement does not arm the choice.
 

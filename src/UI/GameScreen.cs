@@ -570,9 +570,12 @@ public partial class GameScreen : Control
                     int factionValue = projectedFactions.GetValueOrDefault(
                         key,
                         _session.State.GetFactionValue(key.FactionId, key.Property));
-                    projectedFactions[key] = factionEffect.Operation == ValueOperation.Set
+                    long requestedValue = factionEffect.Operation == ValueOperation.Set
                         ? factionEffect.Value
-                        : factionValue + factionEffect.Value;
+                        : (long)factionValue + factionEffect.Value;
+                    projectedFactions[key] = KingdomState.ClampFactionValue(
+                        key.Property,
+                        requestedValue);
                     break;
             }
         }
@@ -732,7 +735,6 @@ public partial class GameScreen : Control
             FactionId.Nobility => "res://assets/icons/factions/nobility.svg",
             FactionId.Church => "res://assets/icons/factions/church.svg",
             FactionId.Peasantry => "res://assets/icons/factions/peasantry.svg",
-            FactionId.Merchants => "res://assets/icons/factions/merchants.svg",
             _ => string.Empty,
         };
     }
@@ -743,8 +745,6 @@ public partial class GameScreen : Control
         {
             KingdomResourceId.Food => "res://assets/sprites/resources/food_sheet.svg",
             KingdomResourceId.Treasury => "res://assets/sprites/resources/treasury_sheet.svg",
-            KingdomResourceId.Stability => "res://assets/sprites/resources/stability_sheet.svg",
-            KingdomResourceId.Prestige => "res://assets/sprites/resources/prestige_sheet.svg",
             _ => string.Empty,
         };
     }
@@ -757,7 +757,6 @@ public partial class GameScreen : Control
             FactionId.Nobility => new Color("9d78b5"),
             FactionId.Church => new Color("d1b56d"),
             FactionId.Peasantry => new Color("7fa260"),
-            FactionId.Merchants => new Color("5e9ca0"),
             _ => Colors.White,
         };
     }
@@ -768,8 +767,6 @@ public partial class GameScreen : Control
         {
             KingdomResourceId.Food => new Color("8ea65b"),
             KingdomResourceId.Treasury => new Color("d5aa4e"),
-            KingdomResourceId.Stability => new Color("668eb0"),
-            KingdomResourceId.Prestige => new Color("a77db5"),
             _ => Colors.White,
         };
     }

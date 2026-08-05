@@ -4,8 +4,6 @@ public enum KingdomResourceId
 {
     Food,
     Treasury,
-    Stability,
-    Prestige,
 }
 
 public enum FactionId
@@ -14,7 +12,6 @@ public enum FactionId
     Nobility,
     Church,
     Peasantry,
-    Merchants,
 }
 
 public enum FactionProperty

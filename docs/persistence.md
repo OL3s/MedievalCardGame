@@ -30,6 +30,7 @@ Continue appears only when the file parses and passes validation. `SaveManager` 
 - Missing or unsupported versions.
 - Invalid turn/reign values.
 - Incomplete resource or faction sets.
+- Faction Power outside `0..100` or Loyalty outside `-100..100`.
 - Unknown or duplicate active deck IDs.
 - Missing Default, conflicting Peace/War, or conflicting Single/Married base decks.
 - Unknown queued event IDs.
@@ -43,4 +44,4 @@ Options exposes Abandon Run only for a valid autosave and requires confirmation 
 
 `SaveManager` serializes to `autosave.json.tmp`, then atomically replaces the primary file. Content IDs resolve through the same `ContentCatalog` resource graph used to create a new run; placeholder deck or event resources are never reconstructed from IDs.
 
-The current format version is `1`. Future schema or stable-ID changes require explicit migration before the roadmap's migration-test item can be completed.
+The current format version is `2`. Version `1` saves are intentionally invalid because the realm now stores only Food/Treasury and four factions; no pre-release migration is retained. Future schema or stable-ID changes require an explicit migration decision before the roadmap's migration-test item can be completed.

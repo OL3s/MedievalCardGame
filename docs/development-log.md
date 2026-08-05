@@ -2,6 +2,37 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-06: Reduced Kingdom State and Conditional Border Choices
+
+Scope:
+
+- Reduced kingdom resources to Food and Treasury, and numeric factions to Military, Nobility, Church, and Peasantry.
+- Removed Stability, Prestige, and Merchants from runtime enums, seed content, HUD mappings, developer-gallery contracts, documentation, and source assets.
+- Bounded faction Power to `0..100` and Loyalty to `-100..100`, including overflow-safe effects, save validation, and live consequence projections.
+- Replaced the former border dispute with `border-invasion`: Attack requires Military Power `>= 30`, Hire mercenaries requires Treasury `>= 25`, and Accept their demands remains unconditional.
+- Added relevant local BBCode identities to seed event descriptions, including Military plus a negative qualitative change glyph on Border Invasion.
+- Bumped autosaves to version `2`; version `1` saves are intentionally invalid because they contain removed state entries.
+
+Decisions:
+
+- Resources retain their numeric state without a clamp while their resource-range policy remains a balance task; faction bounds are part of the current model.
+- Availability remains the existing condition-filtering path. Hidden choices never receive panels, input directions, or HUD previews.
+- The Border Invasion fallback is unconditional so every reachable configuration retains at least one valid choice.
+- Merchant and trade narrative can remain, but its durable consequences now use Treasury or one of the four retained factions rather than a Merchant state vector.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+The build completed with zero warnings/errors. Editor import, interactive headless startup, and seeded autoplay completed successfully; the autoplay trace exercised the three-choice Border Invasion and confirmed only Food/Treasury plus four factions in runtime state snapshots. `dotnet format --verify-no-changes --no-restore` still reports pre-existing indentation failures in `src/Application/Main.cs`, which was outside this change.
+
+Next recommended task: add deterministic automated coverage for conditional choice filtering, faction bounds, and save-version invalidation.
+
 ## 2026-08-05: Debug Developer Hub and Asset Gallery
 
 Scope:

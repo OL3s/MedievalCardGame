@@ -78,7 +78,7 @@ Example terminal trace:
 [GAME][SELECT] pool=event selected=guild-charter weight=7 roll=9.885/15
 [GAME][AUTOPLAY] step=1/5 event=guild-charter randomChoice=0 preview="Grant the charter"
 [GAME][RESOURCE] Treasury: 50 -> 62 (+12)
-[GAME][FACTION] Merchants.Loyalty: 0 -> 10 (+10)
+[GAME][FACTION] Nobility.Loyalty: 0 -> -6 (-6)
 [GAME][TURN] Advanced to 2
 [GAME][AUTOPLAY_SUMMARY] outcome=LimitReached requested=5 resolved=5 turn=6 reign=1 seed=42 reason="<empty>"
 ```

@@ -17,16 +17,6 @@ public partial class AssetGallery : Control
             "res://assets/icons/resources/treasury.svg",
             "res://assets/sprites/resources/treasury_sheet.svg",
             new Color("d5aa4e")),
-        new(
-            "Stability",
-            "res://assets/icons/resources/stability.svg",
-            "res://assets/sprites/resources/stability_sheet.svg",
-            new Color("668eb0")),
-        new(
-            "Prestige",
-            "res://assets/icons/resources/prestige.svg",
-            "res://assets/sprites/resources/prestige_sheet.svg",
-            new Color("a77db5")),
     };
 
     private static readonly NamedAsset[] Factions =
@@ -35,7 +25,6 @@ public partial class AssetGallery : Control
         new("Nobility", "res://assets/icons/factions/nobility.svg", new Color("9d78b5")),
         new("Church", "res://assets/icons/factions/church.svg", new Color("d1b56d")),
         new("Peasantry", "res://assets/icons/factions/peasantry.svg", new Color("7fa260")),
-        new("Merchants", "res://assets/icons/factions/merchants.svg", new Color("5e9ca0")),
     };
 
     private static readonly NamedPath[] Decks =

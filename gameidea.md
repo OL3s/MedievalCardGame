@@ -43,15 +43,12 @@ KINGDOM STATE
 Resources:
 - Food
 - Treasury
-- Stability
-- Prestige
 
 Factions:
 - Military
 - Nobility
 - Church
 - Peasantry
-- Merchants
 
 Family composition is not a faction. Single, Married, and Heir decks represent the ruler's broad household and succession state.
 
@@ -67,6 +64,9 @@ Vector2I
 
 X = Power
 Y = Loyalty
+
+Power range: 0 to 100
+Loyalty range: -100 to 100
 
 Derived faction Influence:
 
@@ -533,10 +533,6 @@ Food +20
 
 Treasury -30
 
-Stability -10
-
-Prestige +5
-
 
 FACTION EFFECT
 
@@ -553,7 +549,7 @@ Nobility.Loyalty -15
 
 Military.Power +10
 
-Merchants.Loyalty +5
+Church.Loyalty +5
 
 
 DECK EFFECT
@@ -681,7 +677,6 @@ Conditions:
 
 Weight modifiers:
 
-- Low Stability increases weight
 - Low Food increases weight
 - Low Church Loyalty may increase weight
 
@@ -703,7 +698,6 @@ Choice:
 Effects:
 - Add Heir deck
 - Nobility.Loyalty +10
-- Prestige +5
 
 NextEvent:
 “The nobles gather to swear loyalty to the heir.”
@@ -727,6 +721,10 @@ An event that simply happens uses OnDrawEffects and one unconditional acknowledg
 CHOICE SYSTEM
 
 Every event uses one dynamic Choices[] list.
+
+Unavailable choices are hidden. A Border Invasion can therefore show Attack only when Military Power is at least 30, Hire mercenaries only when Treasury is at least 25, and its unconditional Accept their demands fallback in every state. Strong and wealthy rulers see all three choices; weak and poor rulers see only the fallback.
+
+Every event must retain at least one valid choice in every state where it can appear. Prefer an unconditional fallback. When one choice replaces another, use opposite conditions so both cannot appear together.
 
 The supported authored range is one through nine choices. Content validation rejects larger lists before a run starts.
 
@@ -916,7 +914,6 @@ A centered HBoxContainer displays:
 - Nobility
 - Church
 - Peasantry
-- Merchants
 
 Each faction indicator shows:
 
@@ -928,13 +925,11 @@ Each faction indicator shows:
 - An optional small faction name beneath the upward-offset ring
 - Qualitative tooltip text only
 
-FactionState.X remains the backend Power value and is presented as Strength.
+FactionState.X remains the backend Power value and is presented as Strength. Power is constrained to 0 through 100, while Loyalty is constrained to -100 through 100.
 
-Power and Loyalty have no gameplay minimum or maximum.
+Power maps to Frail, Weak, Established, Strong, or Dominant at backend thresholds `20`, `40`, `60`, and `80`. Those levels emphasize zero through four ring segments.
 
-Power maps to Frail, Weak, Established, Strong, or Dominant at backend thresholds `20`, `40`, `60`, and `80`. Those levels emphasize zero through four ring segments. Values outside the displayed range remain unchanged in backend state.
-
-Backend Loyalty remains unbounded, but the HUD maps it to Hostile, Opposed, Uncertain, Supportive, or Devoted. Those bands show angry, sad, neutral, happy, or delighted expression badges. The ring instead uses the faction accent that also colors its name, and segments above the current Strength level retain a dim version of that accent. Values within one band look identical, preventing the player from reading exact progress.
+The HUD maps Loyalty to Hostile, Opposed, Uncertain, Supportive, or Devoted. Those bands show angry, sad, neutral, happy, or delighted expression badges. The ring instead uses the faction accent that also colors its name, and segments above the current Strength level retain a dim version of that accent. Values within one band look identical, preventing the player from reading exact progress.
 
 While previewing effects:
 
@@ -1009,8 +1004,6 @@ A bottom HBoxContainer displays:
 
 - Food
 - Treasury
-- Stability
-- Prestige
 
 Each resource displays:
 
@@ -1026,8 +1019,6 @@ Examples:
 
 - Food progresses from dry bent wheat to a full golden sheaf with a small apple accent
 - Treasury progresses from a broken coin to a large coin bag
-- Stability progresses from a split broken castle to a fortified castle
-- Prestige progresses through distinct crowns, from a split broken crown to a closed royal crown
 
 Do not show exact resource numbers or continuous progress bars in the player GUI.
 
@@ -1097,8 +1088,6 @@ Resources:
 
 - Food
 - Treasury
-- Stability
-- Prestige
 
 Factions:
 
@@ -1106,7 +1095,6 @@ Factions:
 - Nobility Vector2I
 - Church Vector2I
 - Peasantry Vector2I
-- Merchants Vector2I
 
 Decks:
 

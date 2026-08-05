@@ -81,6 +81,11 @@ public sealed class ContentCatalog
             throw new InvalidOperationException("Every event requires a stable ID.");
         }
 
+        if (eventResource.Choices.Count == 0)
+        {
+            throw new InvalidOperationException($"Event {eventResource.Id} has no authored choices.");
+        }
+
         if (eventResource.Choices.Count > EventAbstract.MaximumChoiceCount)
         {
             throw new InvalidOperationException(
@@ -101,7 +106,12 @@ public sealed class ContentCatalog
         _events[eventResource.Id] = eventResource;
         foreach (EventChoice choice in eventResource.Choices)
         {
-            if (choice?.NextEvent is not null)
+            if (choice is null)
+            {
+                throw new InvalidOperationException($"Event {eventResource.Id} contains a null choice.");
+            }
+
+            if (choice.NextEvent is not null)
             {
                 RegisterEvent(choice.NextEvent);
             }

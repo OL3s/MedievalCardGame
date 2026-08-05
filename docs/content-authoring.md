@@ -36,15 +36,17 @@ Keep most consequences on choices. Use on-draw effects only when seeing the even
 
 Event descriptions render through a `RichTextLabel`. Plain text remains valid, while authored descriptions may use Godot BBCode such as `[b]important[/b]`, `[i]emphasis[/i]`, and `[img=32x32]res://assets/icons/resources/food.svg[/img]`. The card adds the outer `[center]` alignment automatically, so content should not add its own alignment wrapper.
 
-Use repository resources only, keep inline icons close to `32x32`, and prefer the standalone icons under `assets/icons/` over cropping a state atlas. Unsupported or unclosed BBCode makes narrative text harder to validate and should be treated as a content error.
+Use repository resources only, keep identity icons close to `32x32` and change glyphs close to `24x24`, and prefer the standalone icons under `assets/icons/` over cropping a state atlas. Use an icon when it identifies the immediate event state, such as the Military and negative-change glyphs on `border-invasion`; do not add decorative icon runs. Unsupported or unclosed BBCode makes narrative text harder to validate and should be treated as a content error.
 
 Icon-only consequence text pairs an identity icon with one qualitative change glyph. For example, Treasury improving is `[img=32x32]res://assets/icons/resources/treasury.svg[/img][img=24x24]res://assets/icons/changes/positive.svg[/img]`. Use `really-negative`, `negative`, `neutral`, `positive`, or `really-positive`; do not print the exact backend delta in player-facing prose.
 
 ## Choice Shape
 
-`PreviewText` states the decree and replaces the event body only while the drag is armed beyond the commit threshold. `ResultText` replaces the body of the same card after release and remains there during the feedback delay. Both fields are presented as plain text; the event title does not change. Conditions decide whether the choice exists in the current state. Effects run in array order. `NextEvent` queues one immediate narrative continuation after effects.
+`PreviewText` states the decree and replaces the event body only while the drag is armed beyond the commit threshold. `ResultText` replaces the body of the same card after release and remains there during the feedback delay. Both fields are presented as plain text; the event title does not change. Conditions decide whether the choice exists in the current state: unavailable choices are hidden rather than disabled. Effects run in array order. `NextEvent` queues one immediate narrative continuation after effects.
 
 Author between one and nine choices and keep each `PreviewText` concise enough for a fixed radial panel. `ContentCatalog` rejects an event with more than nine authored choices, including follow-up-only events. Conditions may reduce the active count at runtime but cannot be used to bypass the authored maximum.
+
+Use conditions for additional or removed choices, not duplicate event types. `border-invasion` demonstrates the intended pattern: Attack requires Military Power of at least `30`, Hire mercenaries requires Treasury of at least `25`, and Accept their demands remains unconditional. This produces three, two, or one visible choices without storing a direction or a separate invasion-state flag.
 
 Numeric resource and faction effects automatically produce qualitative HUD previews while a choice is armed. Authors should not duplicate these consequences in exact player-facing numbers. Resource and faction Power gains place a neutral-light overlay on the next ring segment, while losses place a neutral-dark overlay on the current emphasized segment. Endpoint previews reuse the final segment at maximum or first dim segment at zero and add a short continuation stroke in the ring's open gap. Absolute changes of `10` or more use stronger opacity. Faction rings retain their identity accent, while a nonzero Loyalty estimate keeps the persistent state face and adds one directional arrow for a weak change or two for a change of at least `10`. Up arrows use the established positive green and down arrows use the established negative rust. No projected Loyalty face is shown, and a zero delta adds no arrows.
 
@@ -56,7 +58,7 @@ An informational event still needs one choice such as `Continue`. Any event that
 
 Do not add a separate static-event class. An event that happens without a decree is a normal `SingleEvent` with exactly one unconditional choice. Put the already-occurred mutation in `OnDrawEffects`, give the choice acknowledgement text, and leave its `Effects` empty unless acknowledging truly causes another consequence.
 
-Runtime direction layout assigns one valid choice to Up, and directional alignment requires an actual upward swipe. `market-town-founded` is the current example: Treasury and Merchant Power change when the card appears, then the player swipes up to enter the town in the ledger.
+Runtime direction layout assigns one valid choice to Up, and directional alignment requires an actual upward swipe. `market-town-founded` is the current example: Treasury changes when the card appears, then the player swipes up to enter the town in the ledger.
 
 ## Conditions
 
@@ -71,6 +73,8 @@ Available condition resources are:
 Conditions within one collection use logical AND. If OR behavior is needed, prefer separate events or choices unless a genuine reusable composite condition is designed.
 
 Faction Influence is calculated as `Power × Loyalty` in 64-bit arithmetic. Use it when support or hostility should matter in proportion to the faction's size. Do not add Influence to `FactionState`, save it, or target it with `FactionEffect`; it is always derived from the two vector components.
+
+Power is constrained to `0..100` and Loyalty to `-100..100`. Authors should account for those endpoints when writing effects and conditions; runtime previews use the same bounded projected values as resolution.
 
 ## Effects
 

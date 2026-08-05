@@ -30,6 +30,8 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Support one-choice upward acknowledgements for events that happen without a decree.
 - [x] Add derived faction Influence using Power multiplied by Loyalty.
 - [x] Keep marriage and heir state in decks rather than a duplicate Family faction meter.
+- [x] Reduce kingdom state to Food/Treasury and Military/Nobility/Church/Peasantry, with bounded Power and Loyalty.
+- [x] Hide unavailable choices and seed a conditional three-choice Border Invasion with an unconditional fallback.
 - [ ] Add automated tests for deterministic selection and resolution rules.
 
 ## Phase 2: Content Pipeline
@@ -67,7 +69,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Show qualitative faction/resource consequence previews without revealing exact values.
 - [x] Transform a committed event card into its result state before drawing the next event.
 - [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
-- [x] Map unbounded faction Power to zero through four faction-colored Strength segments and Loyalty to five persistent expression states.
+- [x] Map bounded faction Power to zero through four faction-colored Strength segments and Loyalty to five persistent expression states.
 - [x] Keep faction portraits full-size while using a tighter Strength aura and inset Loyalty badge.
 - [x] Pair five-frame resource art with matching four-segment value rings.
 - [x] Preview Power/resource changes with neutral light/dark overlays and endpoint continuation marks, and Loyalty changes with direction-and-magnitude arrows over the current face.
@@ -90,7 +92,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 
 ## Phase 5: Content and Balance
 
-- [ ] Establish target resource ranges and overflow policy; tune unbounded faction response curves.
+- [ ] Establish target resource ranges and overflow policy; tune faction response curves.
 - [ ] Build event sets for all base decks and the first temporary situations.
 - [ ] Add multi-event narrative arcs using `NextEvent` sparingly.
 - [ ] Add data-driven starvation, plague, rebellion, siege, intrigue, romance, and royal-ball loops.

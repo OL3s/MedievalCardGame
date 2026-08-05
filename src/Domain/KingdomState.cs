@@ -6,6 +6,11 @@ namespace MedievalCardGame.Domain;
 
 public sealed class KingdomState
 {
+    public const int MinimumFactionPower = 0;
+    public const int MaximumFactionPower = 100;
+    public const int MinimumFactionLoyalty = -100;
+    public const int MaximumFactionLoyalty = 100;
+
     private readonly Dictionary<KingdomResourceId, int> _resources = new();
     private readonly Dictionary<FactionId, Vector2I> _factions = new();
     private readonly List<DeckResource> _activeDecks = new();
@@ -69,17 +74,27 @@ public sealed class KingdomState
     {
         Vector2I faction = GetFaction(factionId);
         int previous = property == FactionProperty.Power ? faction.X : faction.Y;
+        int boundedValue = ClampFactionValue(property, value);
         _factions[factionId] = property == FactionProperty.Power
-            ? new Vector2I(value, faction.Y)
-            : new Vector2I(faction.X, value);
+            ? new Vector2I(boundedValue, faction.Y)
+            : new Vector2I(faction.X, boundedValue);
+        if (boundedValue != value)
+        {
+            GameLog.Detail(
+                "FACTION",
+                $"{factionId}.{property}: clamped requested={value} applied={boundedValue}");
+        }
+
         GameLog.Info(
             "FACTION",
-            $"{factionId}.{property}: {previous} -> {value} ({FormatDelta(value - previous)})");
+            $"{factionId}.{property}: {previous} -> {boundedValue} "
+            + $"({FormatDelta(boundedValue - previous)})");
     }
 
     public void ChangeFactionValue(FactionId factionId, FactionProperty property, int amount)
     {
-        SetFactionValue(factionId, property, GetFactionValue(factionId, property) + amount);
+        long requestedValue = (long)GetFactionValue(factionId, property) + amount;
+        SetFactionValue(factionId, property, ClampFactionValue(property, requestedValue));
     }
 
     public bool IsDeckActive(string deckId)
@@ -154,6 +169,19 @@ public sealed class KingdomState
 
     public IReadOnlyList<EventAbstract> GetFollowUpSnapshot() => _followUpEvents.ToArray();
 
+    public static bool IsValidFactionState(Vector2I faction)
+    {
+        return faction.X is >= MinimumFactionPower and <= MaximumFactionPower
+            && faction.Y is >= MinimumFactionLoyalty and <= MaximumFactionLoyalty;
+    }
+
+    public static int ClampFactionValue(FactionProperty property, long value)
+    {
+        return property == FactionProperty.Power
+            ? (int)Math.Clamp(value, MinimumFactionPower, MaximumFactionPower)
+            : (int)Math.Clamp(value, MinimumFactionLoyalty, MaximumFactionLoyalty);
+    }
+
     public static KingdomState Restore(
         IReadOnlyDictionary<KingdomResourceId, int> resources,
         IReadOnlyDictionary<FactionId, Vector2I> factions,
@@ -174,7 +202,15 @@ public sealed class KingdomState
 
         foreach (FactionId factionId in Enum.GetValues<FactionId>())
         {
-            state._factions[factionId] = factions[factionId];
+            Vector2I faction = factions[factionId];
+            if (!IsValidFactionState(faction))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(factions),
+                    $"Faction {factionId} is outside the supported Power/Loyalty range.");
+            }
+
+            state._factions[factionId] = faction;
         }
 
         state._activeDecks.Clear();

@@ -10,7 +10,7 @@ namespace MedievalCardGame.Persistence;
 
 public sealed class SaveManager
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -262,7 +262,14 @@ public sealed class SaveManager
                 return false;
             }
 
-            factions[factionId] = new Vector2I(faction.Power, faction.Loyalty);
+            Vector2I factionState = new(faction.Power, faction.Loyalty);
+            if (!KingdomState.IsValidFactionState(factionState))
+            {
+                error = $"The saved run has faction {factionId} outside the supported range.";
+                return false;
+            }
+
+            factions[factionId] = factionState;
         }
 
         if (!TryResolveDecks(catalog, dto.ActiveDeckIds, out List<DeckResource> decks, out error)
