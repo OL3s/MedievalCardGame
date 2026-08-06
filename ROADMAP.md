@@ -27,7 +27,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add enough seed content to exercise state transitions and follow-up events.
 - [x] Add structured terminal diagnostics for gameplay state and selection decisions.
 - [x] Add seeded headless autoplay using random currently valid choices.
-- [x] Support one-choice upward acknowledgements for events that happen without a decree.
+- [x] Support one-choice upward flow for acknowledgements and mandatory outcomes.
 - [x] Add derived faction Influence using Power multiplied by Loyalty.
 - [x] Keep marriage and heir state in decks rather than a duplicate Family faction meter.
 - [x] Reduce kingdom state to Food/Treasury and Military/Nobility/Church/Peasantry, with bounded Power and Loyalty.
@@ -44,7 +44,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [ ] Add validation for unreachable conditional choices and non-positive effective weights.
 - [ ] Decide whether deck weights need data-authored modifiers in the MVP.
 - [ ] Add final deck icons and event illustrations with explicit import settings.
-- [ ] Create a repeatable authoring and review workflow for narrative content.
+- [x] Create a repeatable authoring and review workflow for narrative content.
 - [x] Add a debug-only developer hub and complete semantic asset gallery as the foundation for future authoring tools.
 
 ## Phase 3: Persistence and Dynasty

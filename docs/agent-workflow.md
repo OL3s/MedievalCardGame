@@ -5,10 +5,11 @@ This repository may be continued by humans or coding agents with no prior conver
 ## Before Editing
 
 1. Read `gameidea.md`, but treat it as intended scope rather than proof that a feature exists.
-2. Read `README.md`, `ROADMAP.md`, and `docs/architecture.md`.
-3. Read the latest entry in `docs/development-log.md`.
-4. Inspect `git status` and preserve unrelated worktree changes.
-5. Locate the current implementation before proposing new abstractions.
+2. Read `EVENT.md` before changing event data or its runtime contract.
+3. Read `README.md`, `ROADMAP.md`, and `docs/architecture.md`.
+4. Read the latest entry in `docs/development-log.md`.
+5. Inspect `git status` and preserve unrelated worktree changes.
+6. Locate the current implementation before proposing new abstractions.
 
 ## Non-Negotiable Invariants
 

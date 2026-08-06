@@ -162,7 +162,7 @@ The event card and radial choice-hint layout share the same event-area center. H
 
 The four faction indicators keep full-size portraits, rings, and Loyalty badges at narrow widths. Like resources, they remain equal `ExpandFill` controls and naturally share the available row width above a `116`-pixel minimum. The two resource indicators similarly retain their ring geometry while using a `126`-pixel minimum and responsive gaps.
 
-The drag must also align with the assigned direction. For one-choice acknowledgement events, the direction is Up, the neutral prompt says `SWIPE UP`, and sideways/downward movement does not arm the choice.
+The drag must also align with the assigned direction. For any single active choice, the direction is Up, the neutral prompt says `SWIPE UP`, and sideways/downward movement does not arm the choice. The choice panel itself distinguishes an acknowledgement from a mandatory decree or outcome.
 
 ## Main Menu
 

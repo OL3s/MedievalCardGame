@@ -119,7 +119,7 @@ public static class DemoContent
             "noble-estates",
             "Disputed Noble Estates",
             "[img=32x32]res://assets/icons/factions/nobility.svg[/img]\n"
-            + "[b]Two houses claim the same river estates.</b> Each demands the crown settle the feud.",
+            + "[b]Two houses claim the same river estates.[/b] Each demands the crown settle the feud.",
             5.0f,
             Choice(
                 "Confirm the royal seizure",
@@ -161,7 +161,7 @@ public static class DemoContent
             "monastery-scandal",
             "A Scandal at the Abbey",
             "[img=32x32]res://assets/icons/factions/church.svg[/img]\n"
-            + "[b]Witnesses accuse an abbey of selling sacred offices.</b> The bishops await your judgment.",
+            + "[b]Witnesses accuse an abbey of selling sacred offices.[/b] The bishops await your judgment.",
             5.0f,
             Choice(
                 "Investigate the abbey",
@@ -204,7 +204,7 @@ public static class DemoContent
             "royal-road",
             "The Royal Road",
             "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]\n"
-            + "[b]Engineers propose a stone road through three farming districts.</b> It would bind the realm, but demand labor.",
+            + "[b]Engineers propose a stone road through three farming districts.[/b] It would bind the realm, but demand labor.",
             4.0f,
             Choice(
                 "Order compulsory labor",
@@ -244,7 +244,7 @@ public static class DemoContent
             "royal-muster",
             "The Royal Muster",
             "[img=32x32]res://assets/icons/factions/military.svg[/img]\n"
-            + "[b]The marshal asks to drill the realm's scattered garrisons.</b> Readiness can be restored before a crisis arrives.",
+            + "[b]The marshal asks to drill the realm's scattered garrisons.[/b] Readiness can be restored before a crisis arrives.",
             4.0f,
             Choice(
                 "Fund new equipment",
@@ -383,7 +383,7 @@ public static class DemoContent
             "border-fort",
             "The Border Fort",
             "[img=32x32]res://assets/icons/factions/military.svg[/img]\n"
-            + "[b]A ruined fort commands the only pass through the northern hills.</b> The marshal asks for men and stone.",
+            + "[b]A ruined fort commands the only pass through the northern hills.[/b] The marshal asks for men and stone.",
             4.0f,
             Choice(
                 "Garrison the fort",
@@ -455,7 +455,7 @@ public static class DemoContent
             "bloody-battle",
             "A Bloody Battle",
             "[img=32x32]res://assets/icons/decks/war.svg[/img]\n"
-            + "[b]The enemy has formed a shield wall across the river crossing.</b> The marshal asks how much blood the crown will spend.",
+            + "[b]The enemy has formed a shield wall across the river crossing.[/b] The marshal asks how much blood the crown will spend.",
             6.0f,
             Choice(
                 "Order the assault",
@@ -661,7 +661,7 @@ public static class DemoContent
             "famine-labor",
             "Fields Without Hands",
             "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]\n"
-            + "[b]Famine has emptied whole hamlets.</b> The remaining workers cannot tend every field before winter.",
+            + "[b]Famine has emptied whole hamlets.[/b] The remaining workers cannot tend every field before winter.",
             6.0f,
             Choice(
                 "Release grain for seed",

@@ -712,13 +712,13 @@ public partial class EventCard : PanelContainer
 
     private void SetNeutralPrompt()
     {
-        bool acknowledgement = _choices.Count == 1;
+        bool singleChoice = _choices.Count == 1;
         switch (InputMethodTracker.Current)
         {
             case InputMethodKind.Gamepad:
                 SetPrompt(
-                    acknowledgement
-                        ? $"{InputGlyphs.LeftStick()} Tilt up to acknowledge"
+                    singleChoice
+                        ? $"{InputGlyphs.LeftStick()} Tilt up to proceed"
                         : $"{InputGlyphs.LeftStick()} Tilt toward a decree",
                     $"{InputGlyphs.FaceSouth(22)} RELEASE   "
                         + $"{InputGlyphs.FaceEast(22)} CANCEL");
@@ -729,26 +729,26 @@ public partial class EventCard : PanelContainer
                 SetPrompt(
                     numbered
                         ? $"{InputGlyphs.NumberKeys()} Press 1-{_choices.Count} to preview"
-                        : acknowledgement
-                            ? $"{InputGlyphs.ArrowKeys()} Press Up to acknowledge"
+                        : singleChoice
+                            ? $"{InputGlyphs.ArrowKeys()} Press Up to proceed"
                             : $"{InputGlyphs.ArrowKeys()} Press an arrow to preview",
                     "PRESS AGAIN TO CONFIRM");
                 break;
 
             case InputMethodKind.Touch:
                 SetPrompt(
-                    acknowledgement
-                        ? $"{InputGlyphs.TouchDrag()} Swipe up to acknowledge"
+                    singleChoice
+                        ? $"{InputGlyphs.TouchDrag()} Swipe up to proceed"
                         : $"{InputGlyphs.TouchDrag()} Drag toward a decree",
-                    acknowledgement ? "SWIPE UP" : "DRAG TO PREVIEW");
+                    singleChoice ? "SWIPE UP" : "DRAG TO PREVIEW");
                 break;
 
             default:
                 SetPrompt(
-                    acknowledgement
-                        ? $"{InputGlyphs.PointerDrag()} Drag up to acknowledge"
+                    singleChoice
+                        ? $"{InputGlyphs.PointerDrag()} Drag up to proceed"
                         : $"{InputGlyphs.PointerDrag()} Drag toward a decree",
-                    acknowledgement ? "DRAG UP" : "DRAG TO PREVIEW");
+                    singleChoice ? "DRAG UP" : "DRAG TO PREVIEW");
                 break;
         }
     }

@@ -3,10 +3,11 @@
 Read these files before changing code:
 
 1. `gameidea.md` for the intended product rules.
-2. `README.md` for the current playable scope.
-3. `ROADMAP.md` for priorities and completion status.
-4. `docs/architecture.md` for runtime boundaries and invariants.
-5. `docs/development-log.md` for recent decisions and validation results.
+2. `EVENT.md` for the canonical event and choice contract.
+3. `README.md` for the current playable scope.
+4. `ROADMAP.md` for priorities and completion status.
+5. `docs/architecture.md` for runtime boundaries and invariants.
+6. `docs/development-log.md` for recent decisions and validation results.
 
 Preserve the central model: resources and factions hold numeric state, active decks hold broad state, and queued events hold immediate narrative continuity. Do not add duplicate state booleans or stored choice directions.
 

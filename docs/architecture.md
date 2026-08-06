@@ -54,7 +54,7 @@ Dependencies point inward: UI and effects coordinate through `GameSession`; data
 9. On-draw effects run.
 10. Conditions filter choices again and the resulting choices are presented.
 
-A one-choice event uses the same `SingleEvent` and `EventChoice` resources as every other event. Runtime layout assigns its only choice to Up. Content that has already happened places its mutation in `OnDrawEffects`; the upward choice merely acknowledges it.
+A one-active-choice event uses the same `SingleEvent` and `EventChoice` resources as every other event. Runtime layout assigns that choice to Up and uses a generic proceed prompt because it may be an acknowledgement, the only available decree, or a conditional succession outcome. Content that has already happened places its mutation in `OnDrawEffects`; its upward choice merely acknowledges it.
 
 Choice conditions hide unavailable choices before layout, input mapping, and HUD previews. `border-invasion` is the seed example: Attack requires Military Power `>= 30`, Hire mercenaries requires Treasury `>= 25`, and Accept their demands is unconditional. The fallback keeps the event drawable when the other choices are hidden; no border-invasion boolean or stored choice direction exists.
 
@@ -75,7 +75,7 @@ Filtering empty decks before the weighted draw is a defensive refinement of the 
 11. By default, `GameScreen` advances one elapsed-result value for `1.65` seconds; `EventCard` renders that normalized value as a circular filling line, holds the complete ring for one rendered frame, and then begins the next event.
 12. When the persisted tap-to-advance option is enabled, result processing remains paused with no timer circle until the player taps the card or presses Enter/Space. The same completion path then draws the next event or presents dynasty loss.
 
-Directions are runtime-only and never stored on `EventChoice`. Alignment gating prevents perpendicular drags from arming a direction; critically, a one-choice event accepts an upward swipe rather than every drag direction. `ContentCatalog` rejects events with more than nine authored choices, guaranteeing that the condition-filtered active list also fits the supported presentation.
+Directions are runtime-only and never stored on `EventChoice`. Alignment gating prevents perpendicular drags from arming a direction; critically, a single active choice accepts an upward swipe rather than every drag direction. `ContentCatalog` rejects events with more than nine authored choices, guaranteeing that the condition-filtered active list also fits the supported presentation.
 
 On desktop, `EventCard._UnhandledKeyInput` uses arrows when there are at most four active choices. The first arrow applies the pointer path's closest-direction and alignment rules, then animates the card for `0.11` seconds toward the selected choice's exact radial direction. This makes Right and Left visibly diagonal in a three-choice layout. Repeating that arrow enters the shared guarded commit path; its opposite returns to neutral. Five through nine active choices instead map clockwise display numbers to the number row and numpad. The first number holds its exact direction, the same number commits, another number changes the held preview, and Backspace returns to neutral. Reduced motion skips keyboard tweens, while key releases and echoes never resolve choices. Pointer dragging remains available for every layout. Escape is reserved for screen navigation.
 

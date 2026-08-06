@@ -1,0 +1,416 @@
+# Event Authoring Contract
+
+`EVENT.md` is the canonical contract for designing, implementing, reviewing, and validating events and choices. Update this file in the same change whenever event fields, lifecycle rules, presentation, or validation behavior changes.
+
+Prototype content is currently constructed in [`src/Content/DemoContent.cs`](src/Content/DemoContent.cs). Production content is planned to move to Godot `.tres` resources, but the contract below applies to both forms. [`docs/content-authoring.md`](docs/content-authoring.md) describes the current repository workflow without redefining these rules.
+
+## Core State Model
+
+Choose the narrowest existing memory channel for every consequence:
+
+| Meaning | Store it in | Examples |
+| --- | --- | --- |
+| Numeric kingdom condition | Resources or faction values | Food, Treasury, Military Power, Church Loyalty |
+| Broad ongoing state | Active deck presence | War, Married, Heir, Starvation |
+| Immediate narrative continuity | `EventChoice.NextEvent` or the follow-up queue | A wedding directly follows accepting a marriage |
+
+Never add a duplicate state boolean, generic history flag, previous-choice value, stored choice direction, or stored derived Influence. If an event seems to require one, first express the requirement through a resource, faction value, active deck, or immediate follow-up.
+
+Faction semantics are fixed:
+
+- Power is what a faction can do: its size, strength, reach, institutions, or workforce.
+- Loyalty is who that capacity serves: support, trust, obedience, or hostility.
+- Influence is derived as `Power * Loyalty` in 64-bit arithmetic and is never stored.
+- Power requirements unlock actions without consuming Power.
+- Reduce Power only when concrete capacity is lost, such as soldiers, estates, monasteries, or workers.
+- Increase Power only when capacity is materially expanded, funded, recruited, organized, or granted.
+- Use Loyalty for political response and Influence when that response should scale with capacity.
+
+Resources are currently unbounded integers. Faction Power is clamped to `0..100`, and Loyalty is clamped to `-100..100` during resolution and previews.
+
+## Runtime Lifecycle
+
+### Normal Draw
+
+1. Active decks are collected and directional suppression is applied.
+2. Each deck is checked for at least one drawable event.
+3. One eligible deck is selected using `DeckResource.BaseWeight`.
+4. Event conditions, cooldown, maximum appearances, and pre-draw active choices are checked.
+5. Event weight modifiers are added to `BaseWeight`; only positive effective weights remain candidates.
+6. One event is selected from that deck by effective weight.
+7. `OnDrawEffects` run in authored order.
+8. Choice conditions are evaluated again.
+9. The remaining choices are laid out and presented in authored order.
+
+Deck selection and event selection must remain separate. Adding more events to a deck must not make that deck more likely to be selected.
+
+### Follow-Up Draw
+
+The FIFO follow-up queue is checked before normal selection. A queued event:
+
+- still has to pass event conditions, maximum appearances, and post-draw choice validation;
+- ignores cooldown because immediate narrative continuity takes priority;
+- bypasses weighted selection, so its `BaseWeight` and `WeightModifiers` are not evaluated;
+- is discarded if it is no longer valid when dequeued;
+- receives `OnDrawEffects` only after its event-level checks pass;
+- records a successful appearance, consuming its cap and starting or resetting cooldown for later normal draws.
+
+`NextEvent` is the normal way to queue one direct continuation. `QueueEventEffect` is available when queueing is itself one ordered effect or when a choice must enqueue more than one event. A `SuccessionEffect` can also queue its introduction event.
+
+### Resolution
+
+1. The selected choice's effects run in authored array order.
+2. `NextEvent`, when present, is queued after every choice effect.
+3. The current turn advances.
+4. The same card displays plain `ResultText` while actual state is refreshed.
+5. For a nonterminal choice, a between-turn autosave records primitive state and stable content IDs.
+6. For a nonterminal choice, the next queued or normally selected event is drawn after result feedback.
+
+Effects do not short-circuit after `GameOverEffect`. Put terminal effects last unless later mutation is explicitly intended. A terminal choice invalidates the autosave and presents dynasty loss after result feedback instead of drawing again.
+
+### On-Draw Safety
+
+`OnDrawEffects` are immediate and non-transactional. They run before the final choice filter. If they invalidate every choice, their mutations are not rolled back in memory, the draw is not retried with another candidate, and the run ends as a content stall. Every event using on-draw mutation must therefore prove that at least one choice remains valid after those effects. Prefer one unconditional choice for an event that has already happened.
+
+Do not put `GameOverEffect` in `OnDrawEffects`: presentation rejects an event once the session is terminal, which turns the draw into a content stall instead of the intended result flow. End the dynasty through a choice.
+
+On-draw mutations are first persisted at the next between-turn save after a choice resolves. Leaving gameplay while the card is displayed returns to the prior save boundary; Continue deterministically redraws the pending event and reapplies its on-draw effects.
+
+## Event Contract
+
+Every event is currently a `SingleEvent`, which inherits `EventAbstract`.
+
+| Field | Required contract |
+| --- | --- |
+| `Id` | Non-empty, globally unique, lowercase kebab-case stable ID |
+| `Title` | Short card heading that remains unchanged through preview and result states |
+| `Description` | Situation text; the only event text field that supports Godot BBCode |
+| `Image` | Optional future event art; the current card does not render it |
+| `BaseWeight` | Starting relative event weight; the effective value must be positive in a reachable state |
+| `Conditions` | Event availability checks; every entry must pass |
+| `WeightModifiers` | Additive draw-time adjustments evaluated in order |
+| `OnDrawEffects` | Rare immediate mutations caused by the event appearing |
+| `Choices` | Ordered list containing one through nine non-null choices |
+| `Cooldown` | Normal-selection lockout using `currentTurn - lastAppearanceTurn <= Cooldown` |
+| `MaximumAppearances` | `-1` for unlimited; otherwise the run-wide presentation cap |
+
+IDs are case-sensitive save-data keys. Renaming or removing an ID referenced by an autosave requires an explicit migration or save-version invalidation. Lowering `MaximumAppearances` below a count that an existing save may contain has the same compatibility impact. Follow-up-only events need IDs too.
+
+Use event conditions for whether the situation can happen at all. Do not use them merely to hide one option; that belongs on the choice.
+
+Use `OnDrawEffects` only when the event appearing is itself the action. Most state changes belong to the choice so the player can preview and cause them deliberately.
+
+## Choice Contract
+
+| Field | Required contract |
+| --- | --- |
+| `PreviewText` | Concise player intent shown in the radial panel and card while armed |
+| `ResultText` | Concrete outcome shown after commitment |
+| `Conditions` | Availability checks; every entry must pass or the choice is hidden |
+| `Effects` | Ordered consequences applied on commitment |
+| `NextEvent` | Optional single immediate narrative continuation |
+
+Write `PreviewText` as a decree or clear intent, such as `Open the royal granaries`. Write `ResultText` as the resulting world state, not another instruction. Both fields render as escaped plain text, so BBCode and inline icons work only in `Description`.
+
+Unavailable choices are absent, not disabled. The authored list may contain one through nine choices, and filtering may reduce that count at runtime. Every state in which the event can appear must retain at least one active choice before and after on-draw effects.
+
+Prefer an unconditional fallback when optional choices depend on resources, Power, or decks. When two choices are intended to replace each other, use opposite conditions and verify every boundary value. All conditions in one collection use logical AND; there is no authored OR operator.
+
+### Choice Order and Directions
+
+Directions and keyboard numbers are runtime presentation and must never be authored or saved.
+
+- One active choice is Up.
+- Two active choices are Left, then Right.
+- Three through nine choices start at Up and continue clockwise in filtered source order.
+- One through four choices use directional keyboard input.
+- Five through nine choices display clockwise numbers starting from Up.
+
+A single active choice may be an acknowledgement, the only affordable decree, or one branch of a mutually exclusive succession outcome. The UI therefore says to proceed; the choice text provides the actual meaning.
+
+## Conditions
+
+| Type | Fields | Use |
+| --- | --- | --- |
+| `ResourceCondition` | `ResourceId`, `Comparison`, `Value` | Compare Food or Treasury with an integer |
+| `FactionCondition` | `FactionId`, `Metric`, `Comparison`, `Value` | Compare Power, Loyalty, or derived Influence |
+| `DeckCondition` | `DeckId`, `MustBeActive` | Require a broad state to be active or inactive |
+
+Supported comparisons are `LessThan`, `LessThanOrEqual`, `Equal`, `NotEqual`, `GreaterThanOrEqual`, and `GreaterThan`.
+
+Use event conditions for reachability and choice conditions for availability. If genuine OR behavior is required, prefer separate events or choices until a reusable composite condition is deliberately implemented.
+
+## Effects
+
+| Type | Behavior | Authoring rule |
+| --- | --- | --- |
+| `ResourceEffect` | Add or set Food/Treasury | Prefer additive consequences; exact values stay backend-only |
+| `FactionEffect` | Add or set Power/Loyalty | Never target Influence; it is derived |
+| `DeckEffect` | Add, remove, or replace a deck | Use replace for exclusive pairs such as Peace/War |
+| `QueueEventEffect` | Enqueue an event at this point in effect order | Use only when `NextEvent` is insufficient |
+| `SuccessionEffect` | Advance the reign, clean configured decks, and optionally queue an introduction | Keep broad succession state in decks |
+| `GameOverEffect` | End the dynasty with a reason | Normally place last |
+
+`ValueOperation.Add` applies a delta. `ValueOperation.Set` replaces the current value and should be used only when an absolute state is genuinely required.
+
+Effects execute exactly in source order. Order state transitions deliberately. For example, replace Peace with War before queueing a follow-up that requires War to be active.
+
+Use `DeckOperation.Replace` for mutually exclusive broad states. `ReplacedOrRemovedDeckId` names the old deck, and `Deck` references the replacement. Presence in `ActiveDecks` is the only active-state flag.
+
+## Weight, Cooldown, and Repetition
+
+Effective event weight is:
+
+```text
+max(0, BaseWeight
+    + matching ResourceWeightModifier values
+    + matching FactionWeightModifier values
+    + matching DeckWeightModifier values
+    + RandomWeightModifier values)
+```
+
+The condition-based modifiers add a flat `WeightChange`; they do not define curves. Use multiple thresholds when a stepped pressure curve is needed. `RandomWeightModifier` draws between its minimum and maximum each time candidate weights are evaluated.
+
+An event with effective weight `0` is excluded from normal selection. Authors must prove that every deck expected to remain selectable has a positive `DeckResource.BaseWeight` and at least one reachable event with positive effective weight. When `RandomWeightModifier` is present, use its worst-case minimum in any guarantee; being positive only for some random rolls can still leave the deck empty for one evaluation.
+
+Queued events bypass this weighting entirely and may be presented with zero base or effective weight. Weight remains relevant if the same event is also reachable through a normal deck.
+
+`Cooldown = 0` allows normal reselection immediately. A positive cooldown blocks normal selection while `currentTurn - lastAppearanceTurn <= Cooldown`. Follow-ups ignore cooldown. `MaximumAppearances = -1` is unlimited; `0` makes the event ineligible, so use a positive cap when limiting repetition.
+
+## Text and Visual Language
+
+The neutral card body should establish the immediate situation and decision pressure. It should not reveal backend numbers or list all choices in prose. Keep titles and choice text short enough for the portrait card and radial panels.
+
+Use valid Godot BBCode in `Description`:
+
+```text
+[img=32x32]res://assets/icons/factions/military.svg[/img]
+[b]Foreign riders crossed the northern border.[/b]
+Their duke demands payment [img=24x24]res://assets/icons/changes/negative.svg[/img].
+```
+
+Use Godot closing tags such as `[/b]`, never HTML such as `</b>`. The card supplies outer centering, so descriptions must not add alignment wrappers.
+
+Current semantic icon paths are:
+
+- `assets/icons/resources/`: Food and Treasury identities.
+- `assets/icons/factions/`: Military, Nobility, Church, and Peasantry identities.
+- `assets/icons/decks/`: broad active-state identities.
+- `assets/icons/changes/`: `really-negative`, `negative`, `neutral`, `positive`, and `really-positive` qualitative changes.
+
+Use identity icons at about `32x32` and change glyphs at about `24x24`. Prefer one relevant identity over decorative icon runs. When authored prose needs to communicate a consequence, pair the affected identity with one qualitative change glyph. Never expose an exact effect delta in player-facing prose.
+
+Armed choices automatically project `ResourceEffect` and `FactionEffect` changes through the HUD's qualitative channels. Do not repeat exact values in `PreviewText` or `ResultText`.
+
+## Design Record Template
+
+Complete this record before implementation. Duplicate the choice block as needed, up to nine authored choices.
+
+```text
+EVENT
+Owning deck:
+Stable ID:
+Title:
+Description BBCode:
+Narrative purpose:
+
+AVAILABILITY
+Event conditions (all must pass):
+Why each condition belongs on the event rather than a choice:
+
+SELECTION
+Base weight:
+Weight modifiers:
+Cooldown:
+Maximum appearances:
+
+ON DRAW
+Effects, in order:
+Why the mutation must happen before player commitment:
+Proof that at least one choice remains valid afterward:
+
+CHOICE 1
+Preview text:
+Result text:
+Conditions (all must pass):
+Effects, in order:
+Next event:
+
+CHOICE 2
+Preview text:
+Result text:
+Conditions (all must pass):
+Effects, in order:
+Next event:
+
+STATE PROOF
+Guaranteed fallback or exhaustive mutually exclusive branches:
+Lowest reachable active-choice count:
+Highest reachable active-choice count (maximum 9):
+Broad state represented by decks, not booleans:
+Immediate continuity represented by a follow-up, not history state:
+Power changes tied to concrete capacity gains/losses:
+
+REVIEW
+All referenced IDs registered and stable:
+BBCode tags balanced and local icon paths valid:
+Every effect and queue order intentional:
+Every reachable effective weight positive where needed:
+Conditional boundaries exercised:
+```
+
+## Current C# Template
+
+The following fragment is valid for the current `DemoContent.CreateCatalog()` context after replacing its sample ID, prose, values, and owning deck. It intentionally constructs resources directly so the full one-through-nine choice contract does not depend on the current three-choice convenience helper. That helper also exposes only cooldown as an optional event field, while the local resource/faction helpers always create additive effects; use direct construction or explicit post-construction mutation for every other field and operation.
+
+```csharp
+SingleEvent eventTemplate = new()
+{
+    Id = "broken-causeway",
+    Title = "The Broken Causeway",
+    Description =
+        "[img=32x32]res://assets/icons/factions/military.svg[/img]\n"
+        + "[b]Floodwater carried away the northern bridge.[/b]\n"
+        + "Traders and soldiers wait on opposite banks for a royal decree.",
+    BaseWeight = 5.0f,
+    Cooldown = 3,
+    MaximumAppearances = -1,
+};
+
+eventTemplate.Conditions.Add(new DeckCondition
+{
+    DeckId = "starvation",
+    MustBeActive = false,
+});
+eventTemplate.WeightModifiers.Add(new FactionWeightModifier
+{
+    FactionId = FactionId.Peasantry,
+    Metric = FactionMetric.Influence,
+    Comparison = ComparisonOperator.LessThan,
+    Value = -1000,
+    WeightChange = 8.0f,
+});
+
+EventChoice capacityChoice = new()
+{
+    PreviewText = "Send the military engineers",
+    ResultText = "Royal engineers secure the crossing and reopen the road.",
+};
+capacityChoice.Conditions.Add(new FactionCondition
+{
+    FactionId = FactionId.Military,
+    Metric = FactionMetric.Power,
+    Comparison = ComparisonOperator.GreaterThanOrEqual,
+    Value = 40,
+});
+capacityChoice.Effects.Add(new ResourceEffect
+{
+    ResourceId = KingdomResourceId.Treasury,
+    Operation = ValueOperation.Add,
+    Value = -8,
+});
+capacityChoice.Effects.Add(new FactionEffect
+{
+    FactionId = FactionId.Military,
+    Property = FactionProperty.Loyalty,
+    Operation = ValueOperation.Add,
+    Value = 6,
+});
+
+EventChoice fundedChoice = new()
+{
+    PreviewText = "Hire village masons",
+    ResultText = "Paid crews raise a timber bridge and return to their fields.",
+};
+fundedChoice.Conditions.Add(new ResourceCondition
+{
+    ResourceId = KingdomResourceId.Treasury,
+    Comparison = ComparisonOperator.GreaterThanOrEqual,
+    Value = 15,
+});
+fundedChoice.Effects.Add(new ResourceEffect
+{
+    ResourceId = KingdomResourceId.Treasury,
+    Operation = ValueOperation.Add,
+    Value = -15,
+});
+fundedChoice.Effects.Add(new FactionEffect
+{
+    FactionId = FactionId.Peasantry,
+    Property = FactionProperty.Loyalty,
+    Operation = ValueOperation.Add,
+    Value = 8,
+});
+
+EventChoice fallbackChoice = new()
+{
+    PreviewText = "Leave the ford unguarded",
+    ResultText = "The court postpones the crossing while traffic gathers in the mud.",
+};
+fallbackChoice.Effects.Add(new FactionEffect
+{
+    FactionId = FactionId.Nobility,
+    Property = FactionProperty.Loyalty,
+    Operation = ValueOperation.Add,
+    Value = -5,
+});
+
+eventTemplate.Choices.Add(capacityChoice);
+eventTemplate.Choices.Add(fundedChoice);
+eventTemplate.Choices.Add(fallbackChoice);
+peaceDeck.Events.Add(eventTemplate);
+```
+
+For an event that has already happened, add the mutation to `eventTemplate.OnDrawEffects` and author one unconditional choice such as `Enter it in the royal ledger`. That choice normally has no effects. Do not create a separate event class.
+
+For a direct continuation, assign an existing resource to `choice.NextEvent`. Effects execute first, then that event is queued. Follow-up resources referenced only by `QueueEventEffect` or `SuccessionEffect` must also be registered through a deck or the catalog's `additionalEvents`; the current catalog recursively discovers `NextEvent`, but does not inspect effect fields for event references.
+
+Every `DeckResource` referenced by `DeckEffect` or `SuccessionEffect.NewRelationshipDeck` must be one of the canonical instances passed in the catalog's deck collection. The catalog does not discover or validate effect-held decks. String deck IDs are also unchecked: a misspelled inactive `DeckCondition` passes because the unknown ID is not active.
+
+## Validation Boundary
+
+`ContentCatalog` currently enforces:
+
+- non-empty, unique deck and event IDs;
+- every initial deck ID resolves to a registered deck;
+- one through nine authored choices per event;
+- no null choice entries;
+- recursive registration and validation of `NextEvent` references.
+
+The author and reviewer must still verify:
+
+- non-empty title, description, preview, and result text;
+- lowercase kebab-case and save-safe ID changes;
+- valid event, choice, deck, and effect references;
+- canonical registered deck instances for every deck effect and succession reference;
+- an initial Default deck plus exactly one Peace/War and one Single/Married deck;
+- balanced supported BBCode and existing local asset paths;
+- positive deck weights, reachable event conditions, and guaranteed effective event weights;
+- at least one active choice in every reachable state, including after on-draw effects;
+- no null conditions, effects, or weight modifiers;
+- no duplicate occurrence of the same event resource within one deck;
+- mutually exclusive deck transitions and conditional branch boundaries;
+- intentional Power semantics, effect order, and queue order;
+- readable choice text at every active count from one through nine;
+- representative autoplay coverage rather than mere startup success.
+
+Null conditions make their containing event or choice unavailable. Null effects are skipped with a warning. Non-positive event weights are filtered at draw time. These defensive behaviors are not permission to author invalid content.
+
+## Definition of Done
+
+Before treating an event set as complete:
+
+1. Fill in the design record and review state ownership.
+2. Make every event reachable through a registered deck, the catalog's additional-event list, or recursive `NextEvent` registration; explicitly register effect-only references.
+3. Exercise all conditional choice combinations, including the fallback-only state.
+4. Inspect descriptions and every choice/result state in the real card layout when presentation changed.
+5. Run the repository validation commands:
+
+```bash
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Use additional fixed seeds or focused automated tests when one run cannot reach every new branch. Record meaningful content milestones and validation results in [`docs/development-log.md`](docs/development-log.md), and update [`ROADMAP.md`](ROADMAP.md) when project status changes.

@@ -2,7 +2,7 @@
 
 `Feudal Simulator` is a mobile-first medieval ruling game built with Godot and C#. Each turn presents an event card with a dynamic set of decrees. Drag the card toward a decree, accept its consequences, and keep the dynasty alive for as many reigns as possible.
 
-The complete product concept is preserved in [`gameidea.md`](gameidea.md). That document defines the intended game. This README and the files under [`docs/`](docs/) describe what is implemented now.
+The complete product concept is preserved in [`gameidea.md`](gameidea.md). That document defines the intended game, while [`EVENT.md`](EVENT.md) is the canonical event and choice authoring contract. This README and the files under [`docs/`](docs/) describe what is implemented now.
 
 ## Current State
 
@@ -18,7 +18,7 @@ The repository contains an early playable vertical slice:
 - Follow-up event priority, cooldowns, appearance limits, and deck suppression.
 - Runtime-generated radial directions for one through nine valid choices.
 - A narrow `675x1200` portrait reference layout that opens in a standard `1280x720` desktop window and expands responsively across either aspect.
-- One-choice events for things that simply happen, acknowledged with an upward swipe.
+- Upward one-choice flow for acknowledgements and mandatory outcomes.
 - Mouse and touch card dragging with reversible, threshold-gated directional previews.
 - Two-step desktop arrow-key swipes for up to four choices, numbered selection for five through nine, analog-stick card dragging, and context-sensitive cancel navigation.
 - BBCode event descriptions with bold text and inline SVG icon support.
@@ -106,7 +106,7 @@ Release beyond the threshold to commit the highlighted decree, or release near t
 
 For two choices, the first is placed left and the second right. Other choice counts are distributed evenly around the card in source order, starting from Up. Events support at most nine authored choices.
 
-An event with one valid choice represents something that has already happened. Swipe up to acknowledge it. Off-axis drags do not arm that choice.
+An event with one active choice assigns it Up. Swipe up to proceed; the choice may acknowledge something that happened or represent the only currently valid decree or outcome. Off-axis drags do not arm it.
 
 On desktop, events with up to four choices use arrows. Press once to swipe and hold toward the aligned decree, including its exact diagonal direction in a three-choice layout; press the same arrow again to commit, or press the opposite arrow to return to neutral. Events with five through nine choices show numbers clockwise from Up. Press a number-row or numpad key once to preview, the same number again to commit, another number to switch the preview, or Backspace to return to neutral. Reduced-motion mode changes held states without tweening.
 
@@ -119,6 +119,7 @@ Control hints show only the last meaningful input type and switch immediately af
 | Path | Purpose |
 | --- | --- |
 | `gameidea.md` | Original product and system specification |
+| `EVENT.md` | Canonical event and choice authoring contract and templates |
 | `project.godot` | Godot project settings and entry scene |
 | `scenes/` | Godot scene files |
 | `assets/icons/factions/` | Source SVG portraits for the four factions |

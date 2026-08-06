@@ -7,9 +7,10 @@ The original concept in [`../gameidea.md`](../gameidea.md) remains the product s
 | Document | Use |
 | --- | --- |
 | [`../README.md`](../README.md) | Project pitch, setup, controls, and current scope |
+| [`../EVENT.md`](../EVENT.md) | Canonical event/choice rules, templates, and review contract |
 | [`../ROADMAP.md`](../ROADMAP.md) | Priorities, completed work, and MVP exit criteria |
 | [`architecture.md`](architecture.md) | Runtime layers, state ownership, and event flow |
-| [`content-authoring.md`](content-authoring.md) | IDs, resources, conditions, effects, and current content workflow |
+| [`content-authoring.md`](content-authoring.md) | Current C# catalog workflow and planned `.tres` boundary |
 | [`persistence.md`](persistence.md) | Autosave boundary, schema, validation, and resume behavior |
 | [`cli-testing.md`](cli-testing.md) | Headless autoplay, deterministic seeds, logs, and exit codes |
 | [`ui-visual-language.md`](ui-visual-language.md) | Segmented indicators, resource sheets, preview glyphs, and asset conventions |

@@ -2,6 +2,38 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-06: Canonical Event Authoring Contract
+
+Scope:
+
+- Added root `EVENT.md` as the canonical event and choice contract, including runtime lifecycle, state ownership, fields, conditions, effects, weighting, visual language, a fill-in design record, a current C# template, validation boundaries, and a definition of done.
+- Reduced `docs/content-authoring.md` to the current code-authored catalog workflow so it no longer competes with a second copy of the event rules.
+- Linked the contract from the project map, documentation index, agent reading order, and contributor workflow, and completed the Roadmap authoring-workflow item.
+- Documented queued-event weighting and appearance behavior, nonterminal save boundaries, on-draw failure semantics, effect-only catalog references, helper limitations, and save compatibility risks.
+- Replaced acknowledgement-only input wording with generic proceed wording because conditions can leave one mandatory decree or succession outcome.
+- Corrected seven HTML-style bold closing tags in the faction-capacity events to valid Godot BBCode.
+
+Decisions:
+
+- `EVENT.md` owns all event and choice authoring rules; workflow and architecture documents link to it instead of restating a partial contract.
+- A single active choice always uses Up, but its authored text determines whether it is an acknowledgement, decree, succession, or terminal outcome.
+- `OnDrawEffects` remain rare, non-transactional mutations and must preserve at least one choice; `GameOverEffect` belongs on a choice rather than on draw.
+- The authoring checklist distinguishes what `ContentCatalog` enforces from references, branch reachability, BBCode, weights, and state invariants that still require review.
+
+Validation completed:
+
+```text
+dotnet format --verify-no-changes --no-restore --include src/UI/EventCard.cs src/Content/DemoContent.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Targeted formatting passed, and the build completed with zero warnings/errors. Interactive headless startup and seeded autoplay completed successfully; the trace exercised repaired BBCode descriptions, conditional multi-choice events, cooldowns, state effects, and a queued wedding follow-up. The first editor check completed loading but hit the previously observed Godot Mono leaked-reference shutdown segfault; an immediate retry exited cleanly.
+
+Next recommended task: add assertion-based content validation for references, BBCode, conditional fallback coverage, and post-on-draw choice safety alongside deterministic selection/resolution tests.
+
 ## 2026-08-06: Faction Capacity Event Expansion
 
 Scope:
