@@ -2,6 +2,21 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-06: Streamlined Main Menu
+
+Scope:
+
+- Removed the decorative "A DYNASTY OF CONSEQUENCES" and "EVERY DECREE OUTLIVES ITS AUTHOR" labels from the main menu.
+- Kept the title and primary navigation unchanged.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+```
+
 ## 2026-08-06: Canonical Event Authoring Contract
 
 Scope:

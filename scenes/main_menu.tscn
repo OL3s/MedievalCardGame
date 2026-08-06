@@ -159,13 +159,6 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Kicker" type="Label" parent="SafeArea/MainColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.56, 0.45, 0.31, 1)
-theme_override_font_sizes/font_size = 14
-text = "A DYNASTY OF CONSEQUENCES"
-horizontal_alignment = 1
-
 [node name="Title" type="Label" parent="SafeArea/MainColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.81, 0.55, 1)
@@ -183,7 +176,7 @@ theme_override_styles/separator = SubResource("Style_rule")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.64, 0.54, 1)
 theme_override_font_sizes/font_size = 17
-text = "Rule the realm. Outlast the crown."
+text = "Rule the realm. Preserve the crown."
 horizontal_alignment = 1
 
 [node name="MenuCenter" type="CenterContainer" parent="SafeArea/MainColumn"]
@@ -385,13 +378,6 @@ theme_override_font_sizes/normal_font_size = 17
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
-
-[node name="Footer" type="Label" parent="SafeArea/MainColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.33, 0.27, 1)
-theme_override_font_sizes/font_size = 12
-text = "EVERY DECREE OUTLIVES ITS AUTHOR"
-horizontal_alignment = 1
 
 [node name="AbandonRunConfirmation" type="Control" parent="."]
 unique_name_in_owner = true
