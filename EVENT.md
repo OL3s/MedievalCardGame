@@ -25,8 +25,9 @@ Faction semantics are fixed:
 - Reduce Power only when concrete capacity is lost, such as soldiers, estates, monasteries, or workers.
 - Increase Power only when capacity is materially expanded, funded, recruited, organized, or granted.
 - Use Loyalty for political response and Influence when that response should scale with capacity.
+- Use `PowerBand` or `LoyaltyBand` when availability should exactly match the five qualitative states shown by the HUD. These are derived metrics, not additional stored state.
 
-Resources are currently unbounded integers. Faction Power is clamped to `0..100`, and Loyalty is clamped to `-100..100` during resolution and previews.
+Resources are currently unbounded integers. Faction Power is clamped to `0..100`, and Loyalty is clamped to `-100..100` during resolution and previews. If an authored faction effect pushes outward at an exact bound, the static preview retains that attempted direction and magnitude through the endpoint continuation mark even though resolved state remains clamped.
 
 ## Runtime Lifecycle
 
@@ -133,10 +134,12 @@ A single active choice may be an acknowledgement, the only affordable decree, or
 | Type | Fields | Use |
 | --- | --- | --- |
 | `ResourceCondition` | `ResourceId`, `Comparison`, `Value` | Compare Food or Treasury with an integer |
-| `FactionCondition` | `FactionId`, `Metric`, `Comparison`, `Value` | Compare Power, Loyalty, or derived Influence |
+| `FactionCondition` | `FactionId`, `Metric`, `Comparison`, `Value`/named band | Compare raw Power/Loyalty, derived Influence, or the exact qualitative Power/Loyalty band shown by the HUD |
 | `DeckCondition` | `DeckId`, `MustBeActive` | Require a broad state to be active or inactive |
 
 Supported comparisons are `LessThan`, `LessThanOrEqual`, `Equal`, `NotEqual`, `GreaterThanOrEqual`, and `GreaterThan`.
+
+`FactionMetric.PowerBand` uses `PowerBandValue` (`Frail`, `Weak`, `Established`, `Strong`, or `Dominant`) and `FactionMetric.LoyaltyBand` uses `LoyaltyBandValue` (`Hostile`, `Opposed`, `Uncertain`, `Supportive`, or `Devoted`). The shared domain boundaries are Power `0..19`, `20..39`, `40..59`, `60..79`, `80..100` and Loyalty `-100..-61`, `-60..-21`, `-20..19`, `20..59`, `60..100`. Do not reproduce these boundaries with raw numeric comparisons when the authored meaning is the visible band. Raw metrics remain appropriate for exact capacity requirements and Influence remains appropriate for capacity-weighted sentiment.
 
 Use event conditions for reachability and choice conditions for availability. If genuine OR behavior is required, prefer separate events or choices until a reusable composite condition is deliberately implemented.
 
@@ -200,7 +203,7 @@ Current semantic icon paths are:
 
 Use identity icons at about `32x32` and change glyphs at about `24x24`. Prefer one relevant identity over decorative icon runs. When authored prose needs to communicate a consequence, pair the affected identity with one qualitative change glyph. Never expose an exact effect delta in player-facing prose.
 
-Armed choices automatically project `ResourceEffect` and `FactionEffect` changes through the HUD's qualitative channels. Do not repeat exact values in `PreviewText` or `ResultText`.
+Armed choices automatically project `ResourceEffect` and `FactionEffect` changes through the HUD's qualitative channels. Resource and Power previews fill one, two, or three thirds of the affected ring segment in the direction of the change, while Loyalty previews show one, two, or three arrows. Indicators with a nonzero expected result interpolate once toward the focused 120% size; unaffected indicators interpolate toward an 80%-size, partially transparent unfocused state. Returning to neutral interpolates every indicator toward its default 100% state. Reduced motion applies these targets immediately. Do not repeat exact values in `PreviewText` or `ResultText`.
 
 ## Design Record Template
 

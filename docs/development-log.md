@@ -2,6 +2,169 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-08: Shared Faction Bands and Gallery Capture CLI
+
+Scope:
+
+- Added `FactionPowerBand` and `FactionLoyaltyBand` plus centralized exact boundaries in `FactionBands`.
+- Added derived `PowerBand` and `LoyaltyBand` metrics to faction conditions and weight modifiers, with typed enum targets for direct authoring.
+- Changed `FactionIndicator` to consume the same domain band calculator as rules and diagnostics instead of owning threshold copies.
+- Replaced sinusoidal consequence pulsing with one-time interpolation toward default 100%, focused 120%, or unfocused 80%/0.62-opacity targets; processing stops at the target and reduced motion snaps immediately.
+- Added `--capture-asset-gallery <output-directory>` to render the complete production gallery as paginated `1280x1200` PNGs plus a semantic manifest.
+- Added all five exact Power bands to the gallery and labeled all Power/Loyalty cards with their shared ranges.
+
+Decisions:
+
+- Raw Power and Loyalty remain the only persisted faction values. Named bands and Influence are derived and never added to saves or mutable kingdom state.
+- Band-based authoring should use typed `PowerBandValue`/`LoyaltyBandValue`; raw numeric metrics remain available for exact capacity rules and Influence for capacity-weighted sentiment.
+- Gallery capture requires trustworthy rendered pixels, so true dummy-renderer `--headless` runs fail explicitly instead of creating blank evidence.
+
+Validation completed:
+
+```text
+dotnet format --verify-no-changes --no-restore --include <changed C# files>
+dotnet build
+godot --headless --path . -- --help
+godot --headless --path . -- --capture-asset-gallery /tmp/opencode/medieval-gallery-headless
+godot --headless --path . -- --capture-asset-gallery --reset-settings
+godot --path . -- --capture-asset-gallery /tmp/opencode/medieval-gallery
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting and build completed with zero warnings or errors. CLI help includes the exclusive capture mode; an option-like missing output was rejected and dummy-renderer capture failed with the intended guidance. Graphical OpenGL capture produced six balanced pages, `35/35` asset coverage, and a fourteen-section manifest with exact page offsets. Manual inspection confirmed the exact five Power/Loyalty ranges, focus states, resource states, normal/endpoint consequences, decks, change glyphs, and input glyphs. Editor import, interactive startup, and seeded autoplay completed successfully. A temporary focused smoke verified every band boundary, a typed Hostile condition at the `-61/-60` boundary, monotonic focus/opacity interpolation to exact targets, capture parsing, and command exclusivity; it passed and was removed. Final read-only review found no actionable issues after staged capture publication and cleanup behavior were tightened.
+
+## 2026-08-08: Three-State Consequence Focus
+
+Scope:
+
+- Replaced the binary affected-state pulse with explicit default, focused, and unfocused presentation states shared by factions and resources.
+- Made focused indicators pulse sinusoidally from 100% to 120% size at `1.25` cycles per second and render above their neighbors.
+- Made unaffected indicators shrink to 80% size at `0.62` opacity while a choice is armed; returning to neutral restores 100% size and opacity.
+- Kept reduced-motion previews static by holding focused indicators at 120% while preserving the unfocused treatment and consequence overlays.
+- Retained one shared magnitude calculation for resource, faction Power, and Loyalty previews: below `10`, `10..19`, and `20+` map to one, two, and three steps.
+- Added production faction and resource examples for all three focus states to the asset gallery.
+
+Decisions:
+
+- Focus is derived only from a nonzero net expected result. Authored numeric effects that cancel to zero remain unfocused.
+- Focus state is transient UI presentation and is never stored in kingdom state, event content, or saves.
+
+Validation completed:
+
+```text
+dotnet format --verify-no-changes --no-restore --include src/UI/ConsequenceIndicator.cs src/UI/FactionIndicator.cs src/UI/ResourceIndicator.cs src/UI/GameScreen.cs src/Dev/AssetGallery.cs
+dotnet build
+godot --headless --path . scenes/dev/asset_gallery.tscn --quit-after 3
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting and build completed with zero warnings or errors. The asset gallery, editor import, interactive startup, and seeded autoplay completed successfully. A temporary focused smoke asserted exact default/focused/unfocused scale and opacity, the focused sine midpoint, preview clearing, and all six signed magnitude examples; it passed and its files were removed afterward.
+
+## 2026-08-08: Unified Consequence Indicators and Gallery
+
+Scope:
+
+- Added `ConsequenceIndicator` as the shared production boundary for resource and faction magnitude thresholds, neutral colors, directional arc geometry, endpoint marks, and affected-state motion.
+- Added a sinusoidal `1.0`-to-`1.035` size pulse at `1.25` cycles per second to every affected resource or faction indicator; reduced motion keeps all static cues but disables the pulse.
+- Changed resource previews to the same one-third, two-thirds, and full-segment gain/loss logic as faction Power.
+- Anchored partial maximum gains and zero losses against their continuation marks so endpoint overlays remain connected.
+- Retained ordered unbounded faction intent only when the normal ordered/clamped projection has zero net movement, allowing exact-bound outward cues without changing bounded state.
+- Added `HudAssets` so gameplay and developer tools share faction, resource, and Loyalty paths/colors.
+- Injected `Main`'s current `ContentCatalog` into the gallery so deck cards consume the same `DeckResource.Icon` values as gameplay.
+- Expanded the gallery with normal resource consequence matrices plus empty-underflow and full-overflow matrices for every resource and faction Power.
+- Renamed the player option from `Reduce card motion` to `Reduce motion` to reflect its wider effect.
+
+Decisions:
+
+- Absolute deltas below `10`, from `10` through `19`, and at least `20` remain the shared one-, two-, and three-step thresholds for resource segments, Power segments, and Loyalty arrows.
+- Developer consequence cards instantiate `ResourceIndicator` and `FactionIndicator`; no gallery-only consequence renderer exists.
+- Resources remain unbounded. Faction state remains clamped, and endpoint continuation is presentation of authored outward pressure rather than additional stored capacity.
+
+Validation completed:
+
+```text
+dotnet format --verify-no-changes --no-restore --include src/UI/ConsequenceIndicator.cs src/UI/HudAssets.cs src/UI/FactionIndicator.cs src/UI/ResourceIndicator.cs src/UI/GameScreen.cs src/Dev/AssetGallery.cs
+dotnet build
+godot --headless --path . scenes/dev/asset_gallery.tscn --quit-after 3
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting and build completed with zero warnings or errors. A temporary focused smoke verified every magnitude boundary, active pulses on both production indicator types, and exact scale restoration when previews clear; its files were removed afterward. The direct gallery scene, interactive startup, and seeded autoplay completed successfully. The first editor check loaded successfully but emitted the known Mono leaked-reference shutdown warnings; an immediate retry exited cleanly.
+
+## 2026-08-08: Consequence Preview Gallery
+
+Scope:
+
+- Added a Loyalty Consequence Previews category with the current neutral face plus all one-, two-, and three-arrow gain and loss states.
+- Added a Power Consequence Previews category with all one-third, two-thirds, and full-segment gain and loss states.
+- Rendered every state through the production `FactionIndicator.SetConsequencePreview` path rather than duplicating gallery-only drawings.
+
+Validation completed:
+
+```text
+dotnet format --verify-no-changes --no-restore --include src/Dev/AssetGallery.cs
+dotnet build
+godot --headless --path . scenes/dev/asset_gallery.tscn --quit-after 3
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting and build completed with zero warnings or errors. The asset-gallery scene, editor import, interactive startup, and seeded autoplay completed successfully.
+
+## 2026-08-08: Centered Loyalty Faces
+
+Scope:
+
+- Moved each faction's persistent Loyalty expression from the ring's upper-right edge to its open lower center, between the portrait and faction name.
+- Moved the one-through-three-arrow consequence marker to the expression's right edge so it does not extend into the faction label.
+- Preserved the existing portrait, ring, expression, label, and row sizes in both named and compact layouts.
+
+Validation completed:
+
+```text
+dotnet format --verify-no-changes --no-restore --include src/UI/FactionIndicator.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting and build completed with zero warnings or errors. Editor import, interactive headless startup, and seeded autoplay completed successfully. The face ends above the label boundary in named mode and remains within the `116`-pixel compact indicator when names are hidden.
+
+## 2026-08-08: Directional Power Magnitude Previews
+
+Scope:
+
+- Changed faction Power consequence previews from full target-segment overlays to directional one-third, two-thirds, or full-segment fills.
+- Made gains fill forward from the target segment's start and losses fill backward from its end while preserving neutral light/dark colors.
+- Applied proportional lengths to maximum-gain and zero-loss continuation marks.
+- Extended Loyalty consequence markers from one or two arrows to one, two, or three arrows using the same magnitude calculation.
+
+Decisions:
+
+- Absolute deltas below `10`, from `10` through `19`, and at least `20` map to one, two, and three magnitude steps respectively.
+- Power segment length and Loyalty arrow count now communicate the same broad magnitude without exposing exact values or adding state.
+- Resource previews retain their existing full-segment behavior.
+
+Validation completed:
+
+```text
+dotnet format --verify-no-changes --no-restore --include src/UI/FactionIndicator.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting and build completed with zero warnings or errors. Editor import, interactive headless startup, and seeded autoplay completed successfully; autoplay exercised both a one-third `-5` Power preview case and a two-thirds `-10` case through authored choices.
+
 ## 2026-08-06: Streamlined Main Menu
 
 Scope:

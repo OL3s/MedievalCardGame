@@ -5,6 +5,7 @@ namespace MedievalCardGame.Cli;
 public sealed record CommandLineOptions(
     int? AutoplayEvents,
     ulong? Seed,
+    string? AssetGalleryOutput,
     bool ShowHelp,
     bool ResetSettings,
     bool AbandonRun)
@@ -16,6 +17,7 @@ public sealed record CommandLineOptions(
         + "\n"
         + "Usage:\n"
         + "  godot --headless --path . -- --autoplay <event-count> [--seed <number>]\n"
+        + "  godot --path . -- --capture-asset-gallery <output-directory>\n"
         + "  godot --headless --path . -- --reset-settings\n"
         + "  godot --headless --path . -- --abandon-run\n"
         + "  godot --headless --path . -- --help\n"
@@ -23,6 +25,7 @@ public sealed record CommandLineOptions(
         + "Options:\n"
         + "  --autoplay <event-count>  Resolve up to this many events using random valid choices.\n"
         + "  --seed <number>            Reproduce event and choice selection for an autoplay run.\n"
+        + "  --capture-asset-gallery    Render the complete production asset gallery as PNG pages.\n"
         + "  --reset-settings           Restore every player setting to its default value.\n"
         + "  --abandon-run              Delete the current autosave.\n"
         + "  --help, -h                 Print this help text.\n"
@@ -37,6 +40,7 @@ public sealed record CommandLineOptions(
     {
         int? autoplayEvents = null;
         ulong? seed = null;
+        string? assetGalleryOutput = null;
         bool showHelp = false;
         bool resetSettings = false;
         bool abandonRun = false;
@@ -132,6 +136,34 @@ public sealed record CommandLineOptions(
                 continue;
             }
 
+            if (TryReadValue(
+                    arguments,
+                    ref index,
+                    argument,
+                    "--capture-asset-gallery",
+                    out string? galleryOutput))
+            {
+                if (assetGalleryOutput is not null)
+                {
+                    return Fail(
+                        "--capture-asset-gallery may only be provided once",
+                        out options,
+                        out error);
+                }
+
+                if (string.IsNullOrWhiteSpace(galleryOutput)
+                    || galleryOutput.StartsWith("-", StringComparison.Ordinal))
+                {
+                    return Fail(
+                        "--capture-asset-gallery requires an output directory",
+                        out options,
+                        out error);
+                }
+
+                assetGalleryOutput = galleryOutput;
+                continue;
+            }
+
             return Fail($"Unknown argument: {argument}", out options, out error);
         }
 
@@ -141,6 +173,7 @@ public sealed record CommandLineOptions(
         }
 
         int commandModeCount = (autoplayEvents.HasValue ? 1 : 0)
+            + (assetGalleryOutput is not null ? 1 : 0)
             + (showHelp ? 1 : 0)
             + (resetSettings ? 1 : 0)
             + (abandonRun ? 1 : 0);
@@ -152,6 +185,7 @@ public sealed record CommandLineOptions(
         options = new CommandLineOptions(
             autoplayEvents,
             seed,
+            assetGalleryOutput,
             showHelp,
             resetSettings,
             abandonRun);
@@ -194,7 +228,7 @@ public sealed record CommandLineOptions(
         out CommandLineOptions options,
         out string error)
     {
-        options = new CommandLineOptions(null, null, false, false, false);
+        options = new CommandLineOptions(null, null, null, false, false, false);
         error = message;
         return false;
     }

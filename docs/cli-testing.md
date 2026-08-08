@@ -32,9 +32,15 @@ Delete the current autosave and its temporary file:
 godot --headless --path . -- --abandon-run
 ```
 
+Capture every production asset-gallery section and visual state:
+
+```bash
+godot --path . -- --capture-asset-gallery captures/asset-gallery
+```
+
 The standalone `--` is required when launching through Godot. It separates engine arguments from values returned by `OS.GetCmdlineUserArgs()`.
 
-Both `--autoplay 100` and `--autoplay=100` are accepted. Counts must be between `1` and `100000`. Seeds are unsigned whole numbers and are only valid with autoplay. Help, autoplay, settings reset, and run abandonment are exclusive command modes; combining or repeating them is invalid.
+Both `--autoplay 100` and `--autoplay=100` are accepted; the gallery option supports the same separated or `=` value forms. Counts must be between `1` and `100000`. Seeds are unsigned whole numbers and are only valid with autoplay. Help, autoplay, gallery capture, settings reset, and run abandonment are exclusive command modes; combining or repeating them is invalid.
 
 ## Semantics
 
@@ -46,12 +52,14 @@ When no seed is supplied, the generated session seed appears in the `SESSION` an
 
 `--reset-settings` writes the default fullscreen, faction-name, reduced-motion, outcome-advance, and tutorial values. `--abandon-run` deletes `user://autosave.json` and `user://autosave.json.tmp`. Both maintenance actions succeed when their target does not yet exist and exit without loading content or interactive scenes.
 
+`--capture-asset-gallery` loads the production gallery and current content catalog without creating a run or touching save data. It exports stable `1280x1200` PNG pages covering the complete vertical scroll range and writes a manifest containing asset coverage and section names. Run it with a graphical renderer. On display-less CI, place the command behind a virtual display such as `xvfb-run`; passing Godot's `--headless` flag intentionally fails with exit `2` because its dummy renderer cannot produce trustworthy pixels.
+
 ## Exit Codes
 
 | Code | Meaning |
 | --- | --- |
 | `0` | Command completed, event limit reached, valid game over reached, or help printed |
-| `2` | Runtime simulation or maintenance filesystem operation failed |
+| `2` | Runtime simulation, maintenance filesystem operation, or gallery rendering/export failed |
 | `64` | Invalid command-line arguments |
 
 These codes make autoplay and maintenance actions suitable for scripts and CI smoke tests.

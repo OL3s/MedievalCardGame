@@ -304,7 +304,7 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
 theme_override_font_sizes/font_size = 18
-text = "Reduce card motion"
+text = "Reduce motion"
 
 [node name="TapToAdvanceToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true

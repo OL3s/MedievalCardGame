@@ -25,6 +25,26 @@ public enum FactionMetric
     Power,
     Loyalty,
     Influence,
+    PowerBand,
+    LoyaltyBand,
+}
+
+public enum FactionPowerBand
+{
+    Frail,
+    Weak,
+    Established,
+    Strong,
+    Dominant,
+}
+
+public enum FactionLoyaltyBand
+{
+    Hostile,
+    Opposed,
+    Uncertain,
+    Supportive,
+    Devoted,
 }
 
 public enum ComparisonOperator

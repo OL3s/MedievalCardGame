@@ -74,6 +74,25 @@ public partial class Main : Node
 			return;
 		}
 
+		if (options.AssetGalleryOutput is not null)
+		{
+			GameLog.Configure(enabled: true, verbose: false);
+			if (AssetGalleryScene is null)
+			{
+				GameLog.Error("ASSET_GALLERY", "Asset gallery scene is not configured");
+				GetTree().Quit(2);
+				return;
+			}
+
+			AddChild(new AssetGalleryCaptureRunner
+			{
+				GalleryScene = AssetGalleryScene,
+				Catalog = DemoContent.CreateCatalog(),
+				OutputDirectory = options.AssetGalleryOutput,
+			});
+			return;
+		}
+
 		GameLog.Configure(enabled: OS.IsDebugBuild(), verbose: OS.IsDebugBuild());
 		GameLog.Info("APP", "Starting interactive game");
 
@@ -138,6 +157,7 @@ public partial class Main : Node
 		}
 
 		AssetGallery gallery = AssetGalleryScene.Instantiate<AssetGallery>();
+		gallery.Catalog = _catalog;
 		gallery.BackRequested += ShowDevMenu;
 		ReplaceScreen(gallery);
 	}

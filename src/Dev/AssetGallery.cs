@@ -1,53 +1,42 @@
 using Godot;
+using MedievalCardGame.Content;
+using MedievalCardGame.Data;
+using MedievalCardGame.Domain;
 using MedievalCardGame.UI;
 
 namespace MedievalCardGame.Dev;
 
 public partial class AssetGallery : Control
 {
-    private static readonly ResourceSpec[] Resources =
+    public ContentCatalog? Catalog { get; set; }
+
+    private static readonly int[] PowerBandValues =
     {
-        new(
-            "Food",
-            "res://assets/icons/resources/food.svg",
-            "res://assets/sprites/resources/food_sheet.svg",
-            new Color("8ea65b")),
-        new(
-            "Treasury",
-            "res://assets/icons/resources/treasury.svg",
-            "res://assets/sprites/resources/treasury_sheet.svg",
-            new Color("d5aa4e")),
+        KingdomState.MinimumFactionPower,
+        FactionBands.WeakPowerMinimum,
+        FactionBands.EstablishedPowerMinimum,
+        FactionBands.StrongPowerMinimum,
+        FactionBands.DominantPowerMinimum,
     };
 
-    private static readonly NamedAsset[] Factions =
+    private static readonly int[] LoyaltyValues =
     {
-        new("Military", "res://assets/icons/factions/military.svg", new Color("b65a4a")),
-        new("Nobility", "res://assets/icons/factions/nobility.svg", new Color("9d78b5")),
-        new("Church", "res://assets/icons/factions/church.svg", new Color("d1b56d")),
-        new("Peasantry", "res://assets/icons/factions/peasantry.svg", new Color("7fa260")),
+        KingdomState.MinimumFactionLoyalty,
+        FactionBands.OpposedLoyaltyMinimum,
+        FactionBands.UncertainLoyaltyMinimum,
+        FactionBands.SupportiveLoyaltyMinimum,
+        FactionBands.DevotedLoyaltyMinimum,
     };
 
-    private static readonly NamedPath[] Decks =
+    private static readonly ConsequenceSpec[] ConsequenceStates =
     {
-        new("Royal Court", "res://assets/icons/decks/default.svg"),
-        new("Peace", "res://assets/icons/decks/peace.svg"),
-        new("War", "res://assets/icons/decks/war.svg"),
-        new("Single", "res://assets/icons/decks/single.svg"),
-        new("Married", "res://assets/icons/decks/married.svg"),
-        new("Heir", "res://assets/icons/decks/heir.svg"),
-        new("Starvation", "res://assets/icons/decks/starvation.svg"),
+        new("Loss III", -20, 3),
+        new("Loss II", -10, 2),
+        new("Loss I", -5, 1),
+        new("Gain I", 5, 1),
+        new("Gain II", 10, 2),
+        new("Gain III", 20, 3),
     };
-
-    private static readonly NamedPath[] Loyalty =
-    {
-        new("Hostile", "res://assets/icons/loyalty/really-negative.svg"),
-        new("Opposed", "res://assets/icons/loyalty/negative.svg"),
-        new("Uncertain", "res://assets/icons/loyalty/neutral.svg"),
-        new("Supportive", "res://assets/icons/loyalty/positive.svg"),
-        new("Devoted", "res://assets/icons/loyalty/really-positive.svg"),
-    };
-
-    private static readonly int[] LoyaltyValues = { -61, -40, 0, 40, 60 };
 
     private static readonly NamedPath[] Changes =
     {
@@ -83,15 +72,48 @@ public partial class AssetGallery : Control
 
     public event Action? BackRequested;
 
+    public int MaximumExportScroll
+    {
+        get
+        {
+            VScrollBar scrollBar = _scroll.GetVScrollBar();
+            return Mathf.Max(0, Mathf.CeilToInt(scrollBar.MaxValue - scrollBar.Page));
+        }
+    }
+
+    public int ExportPageHeight => Mathf.Max(1, Mathf.FloorToInt(_scroll.Size.Y));
+
+    public IReadOnlyList<string> GetExportManifestLines()
+    {
+        List<string> lines = new()
+        {
+            $"image_assets={_presentedPaths.Count}/{_discoveredPaths.Count}",
+            $"sections={_sectionAnchors.Count}",
+        };
+        for (int index = 0; index < _categorySelect.ItemCount; index++)
+        {
+            lines.Add($"section_{index + 1:000}={_categorySelect.GetItemText(index)}");
+        }
+
+        return lines;
+    }
+
     public override void _Ready()
     {
         DiscoverAssets("res://assets", _discoveredPaths);
         _discoveredPaths.Sort(StringComparer.Ordinal);
         BuildShell();
         BuildResourceSheets();
+        BuildIndicatorFocusStates();
+        BuildResourceConsequences();
+        BuildResourceEndpointConsequences();
         BuildStandaloneResources();
         BuildFactions();
+        BuildPowerBands();
         BuildLoyalty();
+        BuildLoyaltyConsequences();
+        BuildPowerConsequences();
+        BuildPowerEndpointConsequences();
         BuildDecks();
         BuildChanges();
         BuildInputGlyphs();
@@ -116,6 +138,17 @@ public partial class AssetGallery : Control
 
         GetViewport().SetInputAsHandled();
         BackRequested?.Invoke();
+    }
+
+    public void PrepareExport()
+    {
+        SnapIndicatorTransitions(this);
+        _backButton.ReleaseFocus();
+    }
+
+    public void SetExportScroll(int value)
+    {
+        _scroll.ScrollVertical = Mathf.Clamp(value, 0, MaximumExportScroll);
     }
 
     private void BuildShell()
@@ -227,11 +260,14 @@ public partial class AssetGallery : Control
             "REALM RESOURCE SHEETS",
             "Native atlas strips plus all five frames through the production ResourceIndicator.");
 
-        foreach (ResourceSpec resource in Resources)
+        foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
         {
-            section.AddChild(DevUi.Label(resource.Name.ToUpperInvariant(), 19, resource.Color));
-            Texture2D? texture = LoadTexture(resource.SheetPath);
-            _presentedPaths.Add(resource.SheetPath);
+            string displayName = resourceId.ToString();
+            string sheetPath = HudAssets.GetResourceSheetPath(resourceId);
+            Color color = HudAssets.GetResourceColor(resourceId);
+            section.AddChild(DevUi.Label(displayName.ToUpperInvariant(), 19, color));
+            Texture2D? texture = LoadTexture(sheetPath);
+            _presentedPaths.Add(sheetPath);
 
             ScrollContainer stripScroll = new()
             {
@@ -240,7 +276,7 @@ public partial class AssetGallery : Control
                 VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
             };
             DevPreviewPanel stripPanel = CreatePreviewPanel(new Vector2(690.0f, 162.0f));
-            stripPanel.TooltipText = resource.SheetPath;
+            stripPanel.TooltipText = sheetPath;
             stripPanel.AddChild(CreateTexturePreview(texture, new Vector2(640.0f, 128.0f)));
             stripScroll.AddChild(stripPanel);
             section.AddChild(stripScroll);
@@ -250,13 +286,122 @@ public partial class AssetGallery : Control
             for (int index = 0; index < ResourceIndicator.FrameCount; index++)
             {
                 ResourceIndicator indicator = new();
-                indicator.Configure(resource.Name, texture, resource.Color);
+                indicator.Configure(displayName, texture, color);
                 indicator.SetValue(index * 20);
                 frames.AddChild(CreatePreviewCard(
                     ResourceTierNames[index],
                     indicator,
-                    resource.SheetPath,
+                    sheetPath,
                     new Vector2(154.0f, 154.0f)));
+            }
+        }
+    }
+
+    private void BuildResourceConsequences()
+    {
+        VBoxContainer section = CreateSection(
+            "RESOURCE CONSEQUENCE PREVIEWS",
+            "Every realm asset with the same directional one-third, two-thirds, and full-segment production previews used by factions.");
+
+        foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
+        {
+            string displayName = resourceId.ToString();
+            string sheetPath = HudAssets.GetResourceSheetPath(resourceId);
+            Color color = HudAssets.GetResourceColor(resourceId);
+            section.AddChild(DevUi.Label(displayName.ToUpperInvariant(), 19, color));
+            HFlowContainer flow = CreateFlow();
+            section.AddChild(flow);
+            Texture2D? texture = LoadTexture(sheetPath);
+
+            foreach (ConsequenceSpec consequence in ConsequenceStates)
+            {
+                ResourceIndicator indicator = new();
+                indicator.Configure(displayName, texture, color);
+                indicator.SetValue(50);
+                indicator.SetConsequencePreview(
+                    consequence.Delta,
+                    $"Expected: {consequence.Name}");
+                flow.AddChild(CreatePreviewCard(
+                    $"{consequence.Name} / {consequence.Magnitude}/3 segment",
+                    indicator,
+                    sheetPath,
+                    new Vector2(185.0f, 172.0f)));
+            }
+        }
+    }
+
+    private void BuildIndicatorFocusStates()
+    {
+        VBoxContainer section = CreateSection(
+            "INDICATOR FOCUS STATES",
+            "Default, focused, and unfocused production presentation for faction and resource indicators.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string factionPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        string resourcePath = HudAssets.GetResourceSheetPath(KingdomResourceId.Food);
+
+        foreach (ConsequenceFocusState state in Enum.GetValues<ConsequenceFocusState>())
+        {
+            FactionIndicator faction = new();
+            faction.Configure(
+                "Military",
+                LoadTexture(factionPath),
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            faction.SetState(50, 0);
+            faction.SetFocusState(state);
+            flow.AddChild(CreatePreviewCard(
+                $"Faction / {state}",
+                faction,
+                factionPath,
+                new Vector2(185.0f, 205.0f)));
+
+            ResourceIndicator resource = new();
+            resource.Configure(
+                "Food",
+                LoadTexture(resourcePath),
+                HudAssets.GetResourceColor(KingdomResourceId.Food));
+            resource.SetValue(50);
+            resource.SetFocusState(state);
+            flow.AddChild(CreatePreviewCard(
+                $"Resource / {state}",
+                resource,
+                resourcePath,
+                new Vector2(185.0f, 185.0f)));
+        }
+    }
+
+    private void BuildResourceEndpointConsequences()
+    {
+        VBoxContainer section = CreateSection(
+            "RESOURCE ENDPOINT PREVIEWS",
+            "Underflow at empty and overflow at full for all three production magnitudes.");
+
+        foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
+        {
+            string displayName = resourceId.ToString();
+            string sheetPath = HudAssets.GetResourceSheetPath(resourceId);
+            Color color = HudAssets.GetResourceColor(resourceId);
+            section.AddChild(DevUi.Label(displayName.ToUpperInvariant(), 19, color));
+            HFlowContainer flow = CreateFlow();
+            section.AddChild(flow);
+            Texture2D? texture = LoadTexture(sheetPath);
+
+            foreach (ConsequenceSpec consequence in ConsequenceStates)
+            {
+                bool increasing = consequence.Delta > 0;
+                ResourceIndicator indicator = new();
+                indicator.Configure(displayName, texture, color);
+                indicator.SetValue(increasing ? ResourceIndicator.MaximumDisplayValue : 0);
+                indicator.SetConsequencePreview(
+                    consequence.Delta,
+                    increasing ? "Expected overflow" : "Expected underflow");
+                flow.AddChild(CreatePreviewCard(
+                    $"{(increasing ? "Full" : "Empty")} {consequence.Name}",
+                    indicator,
+                    sheetPath,
+                    new Vector2(185.0f, 172.0f)));
             }
         }
     }
@@ -269,16 +414,17 @@ public partial class AssetGallery : Control
         HFlowContainer flow = CreateFlow();
         section.AddChild(flow);
 
-        foreach (ResourceSpec resource in Resources)
+        foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
         {
-            _presentedPaths.Add(resource.IconPath);
+            string iconPath = HudAssets.GetResourceIconPath(resourceId);
+            _presentedPaths.Add(iconPath);
             RichTextLabel preview = RichPreview(
-                $"[center][img=32x32]{resource.IconPath}[/img][/center]",
+                $"[center][img=32x32]{iconPath}[/img][/center]",
                 new Vector2(100.0f, 62.0f));
             flow.AddChild(CreatePreviewCard(
-                resource.Name,
+                resourceId.ToString(),
                 preview,
-                resource.IconPath,
+                iconPath,
                 new Vector2(170.0f, 130.0f)));
         }
     }
@@ -292,21 +438,51 @@ public partial class AssetGallery : Control
         section.AddChild(flow);
         Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
 
-        foreach (NamedAsset faction in Factions)
+        foreach (FactionId factionId in Enum.GetValues<FactionId>())
         {
-            _presentedPaths.Add(faction.Path);
+            string iconPath = HudAssets.GetFactionIconPath(factionId);
+            _presentedPaths.Add(iconPath);
             FactionIndicator indicator = new();
             indicator.Configure(
-                faction.Name,
-                LoadTexture(faction.Path),
-                faction.Color,
+                factionId.ToString(),
+                LoadTexture(iconPath),
+                HudAssets.GetFactionColor(factionId),
                 loyaltyTextures);
             indicator.SetState(50, 0);
             flow.AddChild(CreatePreviewCard(
-                faction.Name,
+                factionId.ToString(),
                 indicator,
-                faction.Path,
+                iconPath,
                 new Vector2(170.0f, 190.0f)));
+        }
+    }
+
+    private void BuildPowerBands()
+    {
+        VBoxContainer section = CreateSection(
+            "FACTION POWER BANDS",
+            "All five domain-authored Power bands at their exact lower boundaries through the production faction control.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
+
+        for (int index = 0; index < PowerBandValues.Length; index++)
+        {
+            int power = PowerBandValues[index];
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            indicator.SetState(power, 0);
+            flow.AddChild(CreatePreviewCard(
+                $"{FactionBands.GetPowerBand(power)} / {GetPowerRange(index)}",
+                indicator,
+                portraitPath,
+                new Vector2(190.0f, 190.0f)));
         }
     }
 
@@ -318,20 +494,123 @@ public partial class AssetGallery : Control
         HFlowContainer flow = CreateFlow();
         section.AddChild(flow);
         Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
-        Texture2D? portrait = LoadTexture(Factions[0].Path);
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
 
-        for (int index = 0; index < Loyalty.Length; index++)
+        for (int index = 0; index < HudAssets.LoyaltyStateCount; index++)
         {
-            NamedPath loyalty = Loyalty[index];
-            _presentedPaths.Add(loyalty.Path);
+            string loyaltyPath = HudAssets.GetLoyaltyIconPath(index);
+            _presentedPaths.Add(loyaltyPath);
             FactionIndicator indicator = new();
-            indicator.Configure("Military", portrait, Factions[0].Color, loyaltyTextures);
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
             indicator.SetState(50, LoyaltyValues[index]);
             flow.AddChild(CreatePreviewCard(
-                loyalty.Name,
+                $"{HudAssets.GetLoyaltyName(index)} / {GetLoyaltyRange(index)}",
                 indicator,
-                loyalty.Path,
+                loyaltyPath,
                 new Vector2(170.0f, 190.0f)));
+        }
+    }
+
+    private void BuildLoyaltyConsequences()
+    {
+        VBoxContainer section = CreateSection(
+            "LOYALTY CONSEQUENCE PREVIEWS",
+            "The current face with all three production gain and loss arrow magnitudes.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
+
+        foreach (ConsequenceSpec consequence in ConsequenceStates)
+        {
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            indicator.SetState(50, 0);
+            indicator.SetConsequencePreview(
+                null,
+                consequence.Delta,
+                $"Expected Loyalty: {consequence.Name}");
+            flow.AddChild(CreatePreviewCard(
+                $"{consequence.Name} / {consequence.Magnitude} arrow"
+                    + (consequence.Magnitude == 1 ? string.Empty : "s"),
+                indicator,
+                HudAssets.GetLoyaltyIconPath(2),
+                new Vector2(185.0f, 190.0f)));
+        }
+    }
+
+    private void BuildPowerConsequences()
+    {
+        VBoxContainer section = CreateSection(
+            "POWER CONSEQUENCE PREVIEWS",
+            "Directional one-third, two-thirds, and full-segment production previews for gains and losses.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
+
+        foreach (ConsequenceSpec consequence in ConsequenceStates)
+        {
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            indicator.SetState(50, 0);
+            indicator.SetConsequencePreview(
+                consequence.Delta,
+                null,
+                $"Expected Power: {consequence.Name}");
+            flow.AddChild(CreatePreviewCard(
+                $"{consequence.Name} / {consequence.Magnitude}/3 segment",
+                indicator,
+                portraitPath,
+                new Vector2(185.0f, 190.0f)));
+        }
+    }
+
+    private void BuildPowerEndpointConsequences()
+    {
+        VBoxContainer section = CreateSection(
+            "POWER ENDPOINT PREVIEWS",
+            "Underflow at empty and overflow at full for all three production magnitudes.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
+
+        foreach (ConsequenceSpec consequence in ConsequenceStates)
+        {
+            bool increasing = consequence.Delta > 0;
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            indicator.SetState(increasing ? 100 : 0, 0);
+            indicator.SetConsequencePreview(
+                consequence.Delta,
+                null,
+                increasing ? "Expected overflow" : "Expected underflow");
+            flow.AddChild(CreatePreviewCard(
+                $"{(increasing ? "Full" : "Empty")} {consequence.Name}",
+                indicator,
+                portraitPath,
+                new Vector2(185.0f, 190.0f)));
         }
     }
 
@@ -339,18 +618,26 @@ public partial class AssetGallery : Control
     {
         VBoxContainer section = CreateSection(
             "ACTIVE DECK ICONS",
-            "Production 34x34 symbols inside the shared active-deck badge.");
+            "Catalog-authored icons inside the same production DeckIconBadge used by gameplay.");
         HFlowContainer flow = CreateFlow();
         section.AddChild(flow);
 
-        foreach (NamedPath deck in Decks)
+        ContentCatalog catalog = Catalog ?? DemoContent.CreateCatalog();
+        foreach (DeckResource deck in catalog.Decks.Values.OrderBy(
+                     deck => deck.Id,
+                     StringComparer.Ordinal))
         {
-            _presentedPaths.Add(deck.Path);
-            PanelContainer badge = DeckIconBadge.Create(LoadTexture(deck.Path), deck.Name);
+            string iconPath = deck.Icon?.ResourcePath ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(iconPath))
+            {
+                _presentedPaths.Add(iconPath);
+            }
+
+            PanelContainer badge = DeckIconBadge.Create(deck.Icon, deck.DisplayName);
             flow.AddChild(CreatePreviewCard(
-                deck.Name,
+                deck.DisplayName,
                 badge,
-                deck.Path,
+                iconPath,
                 new Vector2(170.0f, 140.0f)));
         }
     }
@@ -366,8 +653,9 @@ public partial class AssetGallery : Control
         foreach (NamedPath change in Changes)
         {
             _presentedPaths.Add(change.Path);
+            string treasuryIconPath = HudAssets.GetResourceIconPath(KingdomResourceId.Treasury);
             RichTextLabel preview = RichPreview(
-                $"[center][img=32x32]{Resources[1].IconPath}[/img]"
+                $"[center][img=32x32]{treasuryIconPath}[/img]"
                     + $"[img=24x24]{change.Path}[/img][/center]",
                 new Vector2(115.0f, 62.0f));
             flow.AddChild(CreatePreviewCard(
@@ -568,12 +856,30 @@ public partial class AssetGallery : Control
         };
     }
 
+    private static string GetPowerRange(int index)
+    {
+        int minimum = PowerBandValues[index];
+        int maximum = index + 1 < PowerBandValues.Length
+            ? PowerBandValues[index + 1] - 1
+            : KingdomState.MaximumFactionPower;
+        return $"{minimum}..{maximum}";
+    }
+
+    private static string GetLoyaltyRange(int index)
+    {
+        int minimum = LoyaltyValues[index];
+        int maximum = index + 1 < LoyaltyValues.Length
+            ? LoyaltyValues[index + 1] - 1
+            : KingdomState.MaximumFactionLoyalty;
+        return $"{minimum}..{maximum}";
+    }
+
     private Texture2D?[] LoadLoyaltyTextures()
     {
-        Texture2D?[] textures = new Texture2D?[Loyalty.Length];
-        for (int index = 0; index < Loyalty.Length; index++)
+        Texture2D?[] textures = new Texture2D?[HudAssets.LoyaltyStateCount];
+        for (int index = 0; index < HudAssets.LoyaltyStateCount; index++)
         {
-            textures[index] = LoadTexture(Loyalty[index].Path);
+            textures[index] = LoadTexture(HudAssets.GetLoyaltyIconPath(index));
         }
 
         return textures;
@@ -588,6 +894,19 @@ public partial class AssetGallery : Control
         }
 
         return texture;
+    }
+
+    private static void SnapIndicatorTransitions(Node parent)
+    {
+        foreach (Node child in parent.GetChildren())
+        {
+            if (child is ConsequenceIndicator indicator)
+            {
+                indicator.SnapFocusTransition();
+            }
+
+            SnapIndicatorTransitions(child);
+        }
     }
 
     private void ToggleGround()
@@ -678,8 +997,7 @@ public partial class AssetGallery : Control
             : path;
     }
 
-    private sealed record ResourceSpec(string Name, string IconPath, string SheetPath, Color Color);
-    private sealed record NamedAsset(string Name, string Path, Color Color);
     private sealed record NamedPath(string Name, string Path);
+    private sealed record ConsequenceSpec(string Name, int Delta, int Magnitude);
     private sealed record InputAsset(string Name, string Path, string BbCode);
 }

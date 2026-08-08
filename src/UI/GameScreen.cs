@@ -26,12 +26,13 @@ public partial class GameScreen : Control
     private const float ChoiceHintHeight = 78.0f;
     private const float NarrowHorizontalBleed = 22.0f;
     private const float ChoiceHintGap = 14.0f;
-    private const int StrongChangeThreshold = 10;
+    private const int ModerateChangeThreshold = 10;
+    private const int MajorChangeThreshold = 20;
     private const float ResultDisplayDuration = 1.65f;
 
     private readonly Dictionary<FactionId, FactionIndicator> _factionViews = new();
     private readonly Dictionary<KingdomResourceId, ResourceIndicator> _resourceViews = new();
-    private readonly Texture2D?[] _loyaltyGlyphs = new Texture2D?[5];
+    private readonly Texture2D?[] _loyaltyGlyphs = new Texture2D?[HudAssets.LoyaltyStateCount];
     private readonly List<ChoiceHintView> _choiceHints = new();
 
     private HBoxContainer _factionBar = null!;
@@ -271,8 +272,8 @@ public partial class GameScreen : Control
             FactionIndicator indicator = new();
             indicator.Configure(
                 factionId.ToString(),
-                LoadTexture(GetFactionIconPath(factionId)),
-                GetFactionColor(factionId),
+                LoadTexture(HudAssets.GetFactionIconPath(factionId)),
+                HudAssets.GetFactionColor(factionId),
                 _loyaltyGlyphs);
             _factionBar.AddChild(indicator);
             _factionViews[factionId] = indicator;
@@ -286,8 +287,8 @@ public partial class GameScreen : Control
             ResourceIndicator indicator = new();
             indicator.Configure(
                 resourceId.ToString(),
-                LoadTexture(GetResourceSheetPath(resourceId)),
-                GetResourceColor(resourceId));
+                LoadTexture(HudAssets.GetResourceSheetPath(resourceId)),
+                HudAssets.GetResourceColor(resourceId));
             _resourceBar.AddChild(indicator);
             _resourceViews[resourceId] = indicator;
         }
@@ -550,6 +551,8 @@ public partial class GameScreen : Control
         EventChoice choice = _session.ActiveChoices[previewIndex];
         Dictionary<KingdomResourceId, int> projectedResources = new();
         Dictionary<(FactionId FactionId, FactionProperty Property), int> projectedFactions = new();
+        Dictionary<(FactionId FactionId, FactionProperty Property), long>
+            unboundedProjectedFactions = new();
 
         foreach (EffectAbstract effect in choice.Effects)
         {
@@ -570,9 +573,15 @@ public partial class GameScreen : Control
                     int factionValue = projectedFactions.GetValueOrDefault(
                         key,
                         _session.State.GetFactionValue(key.FactionId, key.Property));
+                    long unboundedFactionValue = unboundedProjectedFactions.GetValueOrDefault(
+                        key,
+                        _session.State.GetFactionValue(key.FactionId, key.Property));
                     long requestedValue = factionEffect.Operation == ValueOperation.Set
                         ? factionEffect.Value
                         : (long)factionValue + factionEffect.Value;
+                    unboundedProjectedFactions[key] = factionEffect.Operation == ValueOperation.Set
+                        ? factionEffect.Value
+                        : unboundedFactionValue + factionEffect.Value;
                     projectedFactions[key] = KingdomState.ClampFactionValue(
                         key.Property,
                         requestedValue);
@@ -600,6 +609,25 @@ public partial class GameScreen : Control
             }
 
             int delta = projectedValue - _session.State.GetFactionValue(factionId, property);
+            if (delta == 0)
+            {
+                long initialValue = _session.State.GetFactionValue(factionId, property);
+                long unboundedDelta = unboundedProjectedFactions[(factionId, property)]
+                    - initialValue;
+                long minimum = property == FactionProperty.Power
+                    ? KingdomState.MinimumFactionPower
+                    : KingdomState.MinimumFactionLoyalty;
+                long maximum = property == FactionProperty.Power
+                    ? KingdomState.MaximumFactionPower
+                    : KingdomState.MaximumFactionLoyalty;
+                bool pointsOutward = (initialValue == minimum && unboundedDelta < 0)
+                    || (initialValue == maximum && unboundedDelta > 0);
+                if (pointsOutward)
+                {
+                    delta = (int)Math.Clamp(unboundedDelta, int.MinValue, int.MaxValue);
+                }
+            }
+
             changes.Add((property, delta));
         }
 
@@ -630,6 +658,8 @@ public partial class GameScreen : Control
                 loyaltyDelta,
                 description);
         }
+
+        UnfocusIndicatorsWithoutConsequences();
     }
 
     private void ClearConsequencePreviews()
@@ -645,20 +675,30 @@ public partial class GameScreen : Control
         }
     }
 
+    private void UnfocusIndicatorsWithoutConsequences()
+    {
+        foreach (FactionIndicator indicator in _factionViews.Values)
+        {
+            if (indicator.FocusState != ConsequenceFocusState.Focused)
+            {
+                indicator.SetFocusState(ConsequenceFocusState.Unfocused);
+            }
+        }
+
+        foreach (ResourceIndicator indicator in _resourceViews.Values)
+        {
+            if (indicator.FocusState != ConsequenceFocusState.Focused)
+            {
+                indicator.SetFocusState(ConsequenceFocusState.Unfocused);
+            }
+        }
+    }
+
     private void LoadLoyaltyGlyphs()
     {
-        string[] names =
+        for (int index = 0; index < HudAssets.LoyaltyStateCount; index++)
         {
-            "really-negative",
-            "negative",
-            "neutral",
-            "positive",
-            "really-positive",
-        };
-        for (int index = 0; index < names.Length; index++)
-        {
-            _loyaltyGlyphs[index] = LoadTexture(
-                $"res://assets/icons/loyalty/{names[index]}.svg");
+            _loyaltyGlyphs[index] = LoadTexture(HudAssets.GetLoyaltyIconPath(index));
         }
     }
 
@@ -666,10 +706,12 @@ public partial class GameScreen : Control
     {
         return delta switch
         {
-            <= -StrongChangeThreshold => "falls sharply",
+            <= -MajorChangeThreshold => "falls dramatically",
+            <= -ModerateChangeThreshold => "falls sharply",
             < 0 => "falls",
             0 => "holds steady",
-            >= StrongChangeThreshold => "rises sharply",
+            >= MajorChangeThreshold => "rises dramatically",
+            >= ModerateChangeThreshold => "rises sharply",
             _ => "rises",
         };
     }
@@ -725,50 +767,6 @@ public partial class GameScreen : Control
         }
 
         return texture;
-    }
-
-    private static string GetFactionIconPath(FactionId factionId)
-    {
-        return factionId switch
-        {
-            FactionId.Military => "res://assets/icons/factions/military.svg",
-            FactionId.Nobility => "res://assets/icons/factions/nobility.svg",
-            FactionId.Church => "res://assets/icons/factions/church.svg",
-            FactionId.Peasantry => "res://assets/icons/factions/peasantry.svg",
-            _ => string.Empty,
-        };
-    }
-
-    private static string GetResourceSheetPath(KingdomResourceId resourceId)
-    {
-        return resourceId switch
-        {
-            KingdomResourceId.Food => "res://assets/sprites/resources/food_sheet.svg",
-            KingdomResourceId.Treasury => "res://assets/sprites/resources/treasury_sheet.svg",
-            _ => string.Empty,
-        };
-    }
-
-    private static Color GetFactionColor(FactionId factionId)
-    {
-        return factionId switch
-        {
-            FactionId.Military => new Color("b65a4a"),
-            FactionId.Nobility => new Color("9d78b5"),
-            FactionId.Church => new Color("d1b56d"),
-            FactionId.Peasantry => new Color("7fa260"),
-            _ => Colors.White,
-        };
-    }
-
-    private static Color GetResourceColor(KingdomResourceId resourceId)
-    {
-        return resourceId switch
-        {
-            KingdomResourceId.Food => new Color("8ea65b"),
-            KingdomResourceId.Treasury => new Color("d5aa4e"),
-            _ => Colors.White,
-        };
     }
 
     private sealed record ChoiceHintView(PanelContainer Panel, Label Label);

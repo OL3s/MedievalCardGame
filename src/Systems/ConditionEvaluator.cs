@@ -36,8 +36,8 @@ public static class ConditionEvaluator
                 + $"comparison={resource.Comparison} target={resource.Value}",
             FactionCondition faction =>
                 $"faction={faction.FactionId}.{faction.Metric} "
-                + $"actual={state.GetFactionMetric(faction.FactionId, faction.Metric)} "
-                + $"comparison={faction.Comparison} target={faction.Value}",
+                + $"actual={faction.GetCurrentValueDescription(state)} "
+                + $"comparison={faction.Comparison} target={faction.ComparisonValueDescription}",
             DeckCondition deck =>
                 $"deck={deck.DeckId} active={state.IsDeckActive(deck.DeckId)} "
                 + $"requiredActive={deck.MustBeActive}",

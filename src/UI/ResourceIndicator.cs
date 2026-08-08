@@ -2,7 +2,7 @@ using Godot;
 
 namespace MedievalCardGame.UI;
 
-public partial class ResourceIndicator : Control
+public partial class ResourceIndicator : ConsequenceIndicator
 {
     public const int FrameCount = 5;
     public const int SegmentCount = 4;
@@ -12,13 +12,6 @@ public partial class ResourceIndicator : Control
     private const int FrameSize = 128;
     private const float IconSize = 76.0f;
     private const float RingRadius = 42.0f;
-    private const float RingArcLength = Mathf.Pi * 1.5f;
-    private const float RingArcStart = Mathf.Pi * 0.75f;
-    private const float SegmentGap = 0.08f;
-    private const float EndpointMarkerGap = 0.07f;
-    private const float EndpointMarkerLength = 0.22f;
-    private const int StrongValueChangeThreshold = 10;
-
     private readonly AtlasTexture _frameTexture = new();
     private string _displayName = string.Empty;
     private string _consequenceText = string.Empty;
@@ -100,6 +93,7 @@ public partial class ResourceIndicator : Control
     {
         _consequenceDelta = delta;
         _consequenceText = description;
+        SetConsequenceActive(delta.GetValueOrDefault() != 0);
         UpdateTooltip();
         QueueRedraw();
     }
@@ -127,14 +121,7 @@ public partial class ResourceIndicator : Control
 
     public static float CalculatePreviewAlpha(int delta)
     {
-        if (delta == 0)
-        {
-            return 0.0f;
-        }
-
-        return delta <= -StrongValueChangeThreshold || delta >= StrongValueChangeThreshold
-            ? 0.72f
-            : 0.42f;
+        return CalculateConsequenceAlpha(delta);
     }
 
     private void UpdateFrameRegion()
@@ -171,16 +158,24 @@ public partial class ResourceIndicator : Control
 
         int delta = _consequenceDelta.Value;
         float alpha = CalculatePreviewAlpha(delta);
+        float segmentFraction = CalculateConsequenceFraction(delta);
         Color previewColor = delta > 0
-            ? new Color(0.88f, 0.86f, 0.82f, alpha)
-            : new Color(0.19f, 0.17f, 0.16f, alpha);
-        DrawRingSegment(center, CalculatePreviewSegment(_frameIndex, delta), previewColor, 11.0f);
+            ? WithAlpha(GainPreviewColor, alpha)
+            : WithAlpha(LossPreviewColor, alpha);
 
         bool increasing = delta > 0;
-        if ((increasing && _frameIndex == FrameCount - 1)
-            || (!increasing && _frameIndex == 0))
+        bool atEndpoint = (increasing && _frameIndex == FrameCount - 1)
+            || (!increasing && _frameIndex == 0);
+        DrawRingSegmentFraction(
+            center,
+            CalculatePreviewSegment(_frameIndex, delta),
+            previewColor,
+            11.0f,
+            segmentFraction,
+            atEndpoint ? !increasing : increasing);
+        if (atEndpoint)
         {
-            DrawEndpointMarker(center, increasing, alpha);
+            DrawEndpointMarker(center, increasing, alpha, segmentFraction);
         }
     }
 
@@ -190,26 +185,45 @@ public partial class ResourceIndicator : Control
         Color color,
         float width)
     {
-        float segmentLength = (RingArcLength - SegmentGap * (SegmentCount - 1)) / SegmentCount;
-        float segmentStart = RingArcStart + index * (segmentLength + SegmentGap);
+        Vector2 arc = CalculateSegmentArc(SegmentCount, index, 1.0f, increasing: true);
         DrawArc(
             center,
             RingRadius,
-            segmentStart,
-            segmentStart + segmentLength,
+            arc.X,
+            arc.Y,
             12,
             color,
             width,
             true);
     }
 
-    private void DrawEndpointMarker(Vector2 center, bool increasing, float alpha)
+    private void DrawRingSegmentFraction(
+        Vector2 center,
+        int index,
+        Color color,
+        float width,
+        float fraction,
+        bool increasing)
     {
-        float edge = increasing ? RingArcStart + RingArcLength : RingArcStart;
-        float markerStart = increasing
-            ? edge + EndpointMarkerGap
-            : edge - EndpointMarkerGap - EndpointMarkerLength;
-        float markerEnd = markerStart + EndpointMarkerLength;
+        Vector2 arc = CalculateSegmentArc(SegmentCount, index, fraction, increasing);
+        DrawArc(
+            center,
+            RingRadius,
+            arc.X,
+            arc.Y,
+            12,
+            color,
+            width,
+            true);
+    }
+
+    private void DrawEndpointMarker(
+        Vector2 center,
+        bool increasing,
+        float alpha,
+        float fraction)
+    {
+        Vector2 arc = CalculateEndpointArc(increasing, fraction);
         float markerAlpha = Mathf.Max(alpha, 0.65f);
 
         if (!increasing)
@@ -217,8 +231,8 @@ public partial class ResourceIndicator : Control
             DrawArc(
                 center,
                 RingRadius,
-                markerStart,
-                markerEnd,
+                arc.X,
+                arc.Y,
                 6,
                 new Color(0.56f, 0.53f, 0.49f, markerAlpha),
                 13.0f,
@@ -226,13 +240,13 @@ public partial class ResourceIndicator : Control
         }
 
         Color markerColor = increasing
-            ? new Color(0.88f, 0.86f, 0.82f, markerAlpha)
+            ? WithAlpha(GainPreviewColor, markerAlpha)
             : new Color(0.12f, 0.105f, 0.1f, 0.96f);
         DrawArc(
             center,
             RingRadius,
-            markerStart,
-            markerEnd,
+            arc.X,
+            arc.Y,
             6,
             markerColor,
             increasing ? 11.0f : 7.0f,

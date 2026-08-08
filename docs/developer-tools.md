@@ -20,14 +20,31 @@ The asset gallery recursively discovers SVG, PNG, JPEG, and WebP files under `re
 | Category | Gallery presentation |
 | --- | --- |
 | Resource sheets | Native `640x128` strip and five production `ResourceIndicator` states |
+| Indicator focus | Default, focused, and unfocused production states for a faction and resource |
+| Resource consequences | Every resource with one-third, two-thirds, and full-segment gains/losses |
+| Resource endpoints | Every resource with all three empty-underflow and full-overflow states |
 | Standalone resources | `RichTextLabel` at the production `32x32` prose size |
 | Factions | Production `FactionIndicator` with Strength ring and Loyalty badge |
+| Faction Power bands | Frail through Dominant with exact shared domain ranges |
 | Loyalty expressions | Each qualitative face in its live faction-badge position |
-| Decks | Shared production `DeckIconBadge` at `34x34` |
+| Loyalty consequences | Current face with one-, two-, and three-arrow gain and loss previews |
+| Power consequences | Directional one-third, two-thirds, and full-segment gain and loss previews |
+| Power endpoints | All three empty-underflow and full-overflow states |
+| Decks | Catalog-authored `DeckResource.Icon` through the shared production `DeckIconBadge` |
 | Change glyphs | `24x24` change beside a `32x32` resource identity |
 | Input glyphs | Existing `InputGlyphs` BBCode dimensions, including wide arrow keys |
 
 Unknown future assets remain visible under `UNCLASSIFIED ASSETS`; they do not silently disappear from coverage. Add a semantic presenter when an asset gains a production display contract.
+
+The gallery does not reimplement HUD rendering. `GameScreen` and `AssetGallery` share `HudAssets` for faction, resource, and Loyalty paths/colors; focus-state and consequence cards instantiate the production `FactionIndicator` or `ResourceIndicator`; deck cards consume the current content catalog. Persistent consequence cards therefore exercise the same three-tier arcs, endpoint marks, Loyalty arrows, and default/focused/unfocused presentation as an armed gameplay choice. The gallery labels all five Power and Loyalty states with the exact ranges from `FactionBands`. Reduced motion affects both contexts consistently.
+
+Capture the complete gallery for review with:
+
+```bash
+godot --path . -- --capture-asset-gallery captures/asset-gallery
+```
+
+The command renders the real gallery at `1280x1200`, snaps focus transitions to deterministic targets, scrolls through the complete content range, and writes `asset-gallery-001.png` onward plus `asset-gallery-manifest.txt`. The manifest records dimensions, page offsets, asset coverage, and every semantic section. A complete capture is staged before existing numbered pages are replaced, and the new manifest is published last as the validity marker. A graphical renderer is required; true Godot `--headless` mode uses the dummy renderer and exits `2` with guidance to run normally or through a virtual display such as `xvfb-run`.
 
 The header provides category jumping, dark/parchment preview grounds, and a grid overlay. Escape, controller cancel, and visible Back controls return to the developer hub.
 
@@ -35,6 +52,6 @@ The header provides category jumping, dark/parchment preview grounds, and a grid
 
 - Developer screens are presentation and authoring infrastructure, not gameplay state.
 - Tools must not create, alter, save, or delete a run unless a future tool explicitly owns a tested content workflow.
-- Reuse production controls or shared factories when previewing player-facing assets.
+- Reuse production controls and shared asset registries when previewing player-facing assets; do not recreate their paths, colors, or drawing behavior in developer code.
 - Keep file discovery generic, but keep display contracts semantic.
 - Do not infer runtime deck state or content state from gallery files.

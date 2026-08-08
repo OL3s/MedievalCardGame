@@ -1,9 +1,10 @@
 using Godot;
 using MedievalCardGame.Application;
+using MedievalCardGame.Domain;
 
 namespace MedievalCardGame.UI;
 
-public partial class FactionIndicator : Control
+public partial class FactionIndicator : ConsequenceIndicator
 {
     public const int StrengthSegmentCount = 4;
     public const float MinimumWidth = 116.0f;
@@ -13,12 +14,6 @@ public partial class FactionIndicator : Control
     private const float IconSize = 50.0f;
     private const float RingCenterY = 58.0f;
     private const float RingRadius = 45.0f;
-    private const float RingArcLength = Mathf.Pi * 1.5f;
-    private const float RingArcStart = Mathf.Pi * 0.75f;
-    private const float SegmentGap = 0.08f;
-    private const float EndpointMarkerGap = 0.07f;
-    private const float EndpointMarkerLength = 0.22f;
-    private const int StrongValueChangeThreshold = 10;
     private static readonly Color LabelColor = new("d8c8a0");
 
     private Texture2D? _iconTexture;
@@ -116,32 +111,21 @@ public partial class FactionIndicator : Control
         _strengthConsequenceDelta = strengthDelta;
         _loyaltyConsequenceDelta = loyaltyDelta;
         _consequenceText = description;
+        SetConsequenceActive(
+            strengthDelta.GetValueOrDefault() != 0
+            || loyaltyDelta.GetValueOrDefault() != 0);
         UpdateTooltip();
         QueueRedraw();
     }
 
     public static int CalculateStrengthLevel(int strength)
     {
-        return strength switch
-        {
-            < 20 => 0,
-            < 40 => 1,
-            < 60 => 2,
-            < 80 => 3,
-            _ => 4,
-        };
+        return (int)FactionBands.GetPowerBand(strength);
     }
 
     public static int CalculateLoyaltyLevel(int loyalty)
     {
-        return loyalty switch
-        {
-            < -60 => 0,
-            < -20 => 1,
-            < 20 => 2,
-            < 60 => 3,
-            _ => 4,
-        };
+        return (int)FactionBands.GetLoyaltyBand(loyalty);
     }
 
     public static int CalculateStrengthPreviewSegment(int strength, int delta)
@@ -157,14 +141,7 @@ public partial class FactionIndicator : Control
 
     public static float CalculateStrengthPreviewAlpha(int delta)
     {
-        if (delta == 0)
-        {
-            return 0.0f;
-        }
-
-        return delta <= -StrongValueChangeThreshold || delta >= StrongValueChangeThreshold
-            ? 0.72f
-            : 0.42f;
+        return CalculateConsequenceAlpha(delta);
     }
 
     private void OnMouseEntered()
@@ -215,8 +192,8 @@ public partial class FactionIndicator : Control
         string consequence = string.IsNullOrWhiteSpace(_consequenceText)
             ? string.Empty
             : $"\n{_consequenceText}";
-        TooltipText = $"{_displayName}\nStrength: {GetStrengthBand(CalculateStrengthLevel(_strength))}"
-            + $"\nLoyalty: {GetLoyaltyBand(CalculateLoyaltyLevel(_loyalty))}{consequence}";
+        TooltipText = $"{_displayName}\nStrength: {FactionBands.GetPowerBand(_strength)}"
+            + $"\nLoyalty: {FactionBands.GetLoyaltyBand(_loyalty)}{consequence}";
     }
 
     private void DrawStrengthConsequencePreview(Vector2 center, float ringRadius)
@@ -230,16 +207,25 @@ public partial class FactionIndicator : Control
         bool increasing = delta > 0;
         int previewSegment = CalculateStrengthPreviewSegment(_strength, delta);
         float alpha = CalculateStrengthPreviewAlpha(delta);
-        Color previewColor = increasing
-            ? new Color(0.88f, 0.86f, 0.82f, alpha)
-            : new Color(0.19f, 0.17f, 0.16f, alpha);
-        DrawRingSegment(center, ringRadius, previewSegment, previewColor, 11.0f);
-
+        float segmentFraction = CalculateConsequenceFraction(delta);
         int currentLevel = CalculateStrengthLevel(_strength);
-        if ((increasing && currentLevel == StrengthSegmentCount)
-            || (!increasing && currentLevel == 0))
+        bool atEndpoint = (increasing && currentLevel == StrengthSegmentCount)
+            || (!increasing && currentLevel == 0);
+        Color previewColor = increasing
+            ? WithAlpha(GainPreviewColor, alpha)
+            : WithAlpha(LossPreviewColor, alpha);
+        DrawRingSegmentFraction(
+            center,
+            ringRadius,
+            previewSegment,
+            previewColor,
+            11.0f,
+            segmentFraction,
+            atEndpoint ? !increasing : increasing);
+
+        if (atEndpoint)
         {
-            DrawEndpointMarker(center, ringRadius, increasing, alpha);
+            DrawEndpointMarker(center, ringRadius, increasing, alpha, segmentFraction);
         }
     }
 
@@ -255,7 +241,7 @@ public partial class FactionIndicator : Control
         }
 
         const float iconSize = 30.0f;
-        Vector2 center = indicatorCenter + new Vector2(38.0f, -36.0f);
+        Vector2 center = indicatorCenter + new Vector2(0.0f, 35.0f);
         DrawCircle(center, 18.0f, new Color(0.035f, 0.027f, 0.024f, 0.96f));
         DrawTextureRect(
             texture,
@@ -270,18 +256,19 @@ public partial class FactionIndicator : Control
 
     private void DrawLoyaltyConsequenceMarker(Vector2 expressionCenter, int delta)
     {
-        Vector2 markerCenter = expressionCenter + new Vector2(9.0f, 11.0f);
+        Vector2 markerCenter = expressionCenter + new Vector2(15.0f, 0.0f);
         DrawCircle(markerCenter, 9.0f, new Color(0.035f, 0.027f, 0.024f, 0.98f));
 
         bool increasing = delta > 0;
-        int arrowCount = Mathf.Abs(delta) >= StrongValueChangeThreshold ? 2 : 1;
+        int arrowCount = CalculateConsequenceMagnitude(delta);
         Color color = increasing
             ? new Color("68ad78")
             : new Color("d06a4f");
-        float firstY = markerCenter.Y - (arrowCount == 2 ? 3.0f : 0.0f);
+        float arrowGap = 5.0f;
+        float firstY = markerCenter.Y - (arrowCount - 1) * arrowGap / 2.0f;
         for (int index = 0; index < arrowCount; index++)
         {
-            float y = firstY + index * 6.0f;
+            float y = firstY + index * arrowGap;
             float tipY = y + (increasing ? -3.0f : 3.0f);
             float baseY = y + (increasing ? 2.0f : -2.0f);
             DrawColoredPolygon(
@@ -302,14 +289,37 @@ public partial class FactionIndicator : Control
         Color color,
         float width)
     {
-        float blockLength = (RingArcLength - SegmentGap * (StrengthSegmentCount - 1))
-            / StrengthSegmentCount;
-        float blockStart = RingArcStart + index * (blockLength + SegmentGap);
+        Vector2 arc = CalculateSegmentArc(StrengthSegmentCount, index, 1.0f, increasing: true);
         DrawArc(
             center,
             ringRadius,
-            blockStart,
-            blockStart + blockLength,
+            arc.X,
+            arc.Y,
+            12,
+            color,
+            width,
+            true);
+    }
+
+    private void DrawRingSegmentFraction(
+        Vector2 center,
+        float ringRadius,
+        int index,
+        Color color,
+        float width,
+        float fraction,
+        bool increasing)
+    {
+        Vector2 arc = CalculateSegmentArc(
+            StrengthSegmentCount,
+            index,
+            fraction,
+            increasing);
+        DrawArc(
+            center,
+            ringRadius,
+            arc.X,
+            arc.Y,
             12,
             color,
             width,
@@ -320,13 +330,10 @@ public partial class FactionIndicator : Control
         Vector2 center,
         float ringRadius,
         bool increasing,
-        float alpha)
+        float alpha,
+        float fraction)
     {
-        float edge = increasing ? RingArcStart + RingArcLength : RingArcStart;
-        float markerStart = increasing
-            ? edge + EndpointMarkerGap
-            : edge - EndpointMarkerGap - EndpointMarkerLength;
-        float markerEnd = markerStart + EndpointMarkerLength;
+        Vector2 arc = CalculateEndpointArc(increasing, fraction);
         float markerAlpha = Mathf.Max(alpha, 0.65f);
 
         if (!increasing)
@@ -334,8 +341,8 @@ public partial class FactionIndicator : Control
             DrawArc(
                 center,
                 ringRadius,
-                markerStart,
-                markerEnd,
+                arc.X,
+                arc.Y,
                 6,
                 new Color(0.56f, 0.53f, 0.49f, markerAlpha),
                 13.0f,
@@ -343,41 +350,17 @@ public partial class FactionIndicator : Control
         }
 
         Color markerColor = increasing
-            ? new Color(0.88f, 0.86f, 0.82f, markerAlpha)
+            ? WithAlpha(GainPreviewColor, markerAlpha)
             : new Color(0.12f, 0.105f, 0.1f, 0.96f);
         DrawArc(
             center,
             ringRadius,
-            markerStart,
-            markerEnd,
+            arc.X,
+            arc.Y,
             6,
             markerColor,
             increasing ? 11.0f : 7.0f,
             true);
-    }
-
-    private static string GetStrengthBand(int strengthLevel)
-    {
-        return strengthLevel switch
-        {
-            0 => "Frail",
-            1 => "Weak",
-            2 => "Established",
-            3 => "Strong",
-            _ => "Dominant",
-        };
-    }
-
-    private static string GetLoyaltyBand(int loyaltyLevel)
-    {
-        return loyaltyLevel switch
-        {
-            0 => "Hostile",
-            1 => "Opposed",
-            2 => "Uncertain",
-            3 => "Supportive",
-            _ => "Devoted",
-        };
     }
 
     private Color GetDisplayColor()

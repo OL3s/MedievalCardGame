@@ -45,7 +45,8 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [ ] Decide whether deck weights need data-authored modifiers in the MVP.
 - [ ] Add final deck icons and event illustrations with explicit import settings.
 - [x] Create a repeatable authoring and review workflow for narrative content.
-- [x] Add a debug-only developer hub and complete semantic asset gallery as the foundation for future authoring tools.
+- [x] Add a debug-only developer hub and complete semantic asset gallery, including production consequence states, as the foundation for future authoring tools.
+- [x] Add a paginated CLI capture for the complete production asset gallery and its semantic-state manifest.
 
 ## Phase 3: Persistence and Dynasty
 
@@ -71,12 +72,13 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Transform a committed event card into its result state before drawing the next event.
 - [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
 - [x] Map bounded faction Power to zero through four faction-colored Strength segments and Loyalty to five persistent expression states.
-- [x] Keep faction portraits full-size while using a tighter Strength aura and inset Loyalty badge.
+- [x] Keep faction portraits full-size while using a tighter Strength aura and a Loyalty badge centered between the portrait and faction name.
 - [x] Pair five-frame resource art with matching four-segment value rings.
-- [x] Preview Power/resource changes with neutral light/dark overlays and endpoint continuation marks, and Loyalty changes with direction-and-magnitude arrows over the current face.
+- [x] Preview Power/resource changes with shared directional one-third, two-thirds, or full neutral overlays and endpoint continuation marks, show Loyalty magnitude with one through three arrows, and interpolate between default, focused, and de-emphasized unfocused indicator states without a looping pulse.
+- [x] Centralize the five Power and Loyalty bands as named derived metrics shared by HUD presentation, conditions, and weight modifiers.
 - [x] Add a streamlined main menu with primary Continue, New Run, Options, and Exit Game actions.
 - [x] Add an in-game header button that returns to the main menu and Options.
-- [x] Persist fullscreen, faction-name visibility, reduced-card-motion, outcome-advance, and default-on tutorial options.
+- [x] Persist fullscreen, faction-name visibility, reduced-motion, outcome-advance, and default-on tutorial options.
 - [x] Add settings reset and confirmed run abandonment to Options, with matching CLI actions.
 - [ ] Implement tutorial presentation using the existing default-on preference.
 - [ ] Add card art, transitions, screen shake, sound, and haptics.

@@ -66,6 +66,8 @@ public sealed class KingdomState
             FactionMetric.Power => faction.X,
             FactionMetric.Loyalty => faction.Y,
             FactionMetric.Influence => (long)faction.X * faction.Y,
+            FactionMetric.PowerBand => (long)FactionBands.GetPowerBand(faction.X),
+            FactionMetric.LoyaltyBand => (long)FactionBands.GetLoyaltyBand(faction.Y),
             _ => 0,
         };
     }

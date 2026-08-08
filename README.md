@@ -11,6 +11,7 @@ The repository contains an early playable vertical slice:
 - Two kingdom resources: Food and Treasury.
 - Four political and social factions: Military, Nobility, Church, and Peasantry.
 - Faction Power is bounded to `0..100`; Loyalty is bounded to `-100..100`.
+- Named five-band Power and Loyalty metrics share exact domain thresholds with the HUD and can be selected directly by event conditions and weight modifiers.
 - Decks used as state, including Peace, War, Single, Married, Heir, and Starvation.
 - Condition-driven events and choices.
 - Resource, faction, deck, succession, queue, and game-over effects.
@@ -24,7 +25,7 @@ The repository contains an early playable vertical slice:
 - BBCode event descriptions with bold text and inline SVG icon support.
 - Five reusable qualitative arrow glyphs for icon-based consequence prose.
 - Auto-switching SVG control hints for the last meaningful pointer, touch, keyboard, or gamepad input.
-- Directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers.
+- Shared three-tier directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers and default/focused/unfocused realm-indicator states.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
 - Four fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
 - Five-frame, dark-outlined SVG realm sheets paired with four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
@@ -36,7 +37,7 @@ The repository contains an early playable vertical slice:
 - Versioned between-turn autosaves with stable content IDs and exact RNG continuation.
 - Structured terminal logs for selection, choices, effects, and state changes.
 - A deterministic headless autoplay command for simulation and smoke testing.
-- Standalone CLI actions for resetting settings and abandoning the current run.
+- Standalone CLI actions for resetting settings, abandoning the current run, and capturing the complete production asset gallery.
 
 Editor-authored content files, final art, audio, complete accessibility settings, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
 
@@ -89,6 +90,14 @@ Reset player settings or abandon the current autosave without opening the GUI:
 godot --headless --path . -- --reset-settings
 godot --headless --path . -- --abandon-run
 ```
+
+Capture the complete developer asset gallery as paginated PNGs and a manifest:
+
+```bash
+godot --path . -- --capture-asset-gallery captures/asset-gallery
+```
+
+Gallery capture requires a graphical renderer. On display-less CI, run the same command through a virtual display such as `xvfb-run`; true `--headless` uses Godot's dummy renderer and exits with an explanatory error rather than writing blank captures.
 
 The standalone `--` separates Godot engine arguments from game arguments. Run `godot --headless --path . -- --help` for the complete CLI contract. See [`docs/cli-testing.md`](docs/cli-testing.md) for behavior, logs, and exit codes.
 

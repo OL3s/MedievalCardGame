@@ -68,6 +68,8 @@ Y = Loyalty
 Power range: 0 to 100
 Loyalty range: -100 to 100
 
+The five player-facing Power bands are Frail `0..19`, Weak `20..39`, Established `40..59`, Strong `60..79`, and Dominant `80..100`. The five Loyalty bands are Hostile `-100..-61`, Opposed `-60..-21`, Uncertain `-20..19`, Supportive `20..59`, and Devoted `60..100`. These named bands and exact boundaries are shared domain definitions used by both the HUD and event conditions; they are derived from Power and Loyalty rather than stored as duplicate faction state.
+
 Derived faction Influence:
 
 Influence = Power × Loyalty
@@ -267,7 +269,7 @@ Player-facing consequence descriptions use five reusable SVG change icons:
 
 Pair an affected identity with a change icon in authored consequence prose instead of showing exact deltas.
 
-Live choice previews use the HUD channels directly. Affected resource and faction Power rings cover one segment with a neutral light or dark overlay. Each faction always shows an angry, sad, neutral, happy, or delighted expression for its current Loyalty band. An affected faction Loyalty temporarily replaces that state face with a sad/angry or happy/delighted consequence expression and adds a single/double directional marker, so a projected face matching the current face still reads as a change; a zero Loyalty change leaves the current face unchanged. Returning the held card to the neutral zone clears every estimate without changing kingdom state.
+Live choice previews use the HUD channels directly. Affected resource and faction Power rings fill one, two, or three thirds of the targeted segment forward for gains and backward for losses. Each faction always shows an angry, sad, neutral, happy, or delighted expression for its current Loyalty band. An affected faction Loyalty keeps that current face and adds one, two, or three directional markers using the same magnitude tiers; a zero Loyalty change leaves the current face unchanged. While a choice is armed, affected indicators interpolate once from their current size to the focused 120% size, while unaffected indicators interpolate to 80% and partial transparency. Returning the held card to the neutral zone interpolates every indicator back to its default 100% state and clears every estimate without changing kingdom state. Reduced motion applies each target immediately.
 
 Example:
 
@@ -912,11 +914,12 @@ Before an interactive run:
 - Show Exit Game
 - New Run replaces the old autosave
 - Exit Game closes the application without changing the autosave
-- Options include tutorial enablement, fullscreen, faction-name visibility, reduced card motion, and tap-to-continue outcomes
+- Options include tutorial enablement, fullscreen, faction-name visibility, reduced motion, and tap-to-continue outcomes
 - Tutorial enablement defaults on, but does not alter gameplay until the tutorial is implemented
 - Options can reset every preference to its default value
 - Options can abandon a valid saved run after confirmation
 - CLI actions can reset settings or abandon the autosave without opening the GUI
+- A CLI action can capture the complete production asset gallery as paginated PNGs for visual review
 - Escape returns from gameplay to the main menu; at the top-level main menu it exits the game
 - Escape closes the abandon confirmation or Options before exiting from the main menu
 - Timed outcome advancement is the default
@@ -937,7 +940,7 @@ Each faction indicator shows:
 - Faction color
 - A fixed 50x50 portrait inside a tighter 45-pixel-radius Strength aura
 - Strength represented by zero through four emphasized segments on a faction-colored four-part ring
-- Loyalty represented by a persistent expression badge at the ring's upper-right edge
+- Loyalty represented by a persistent expression badge centered below the portrait and above the faction name
 - An optional small faction name beneath the upward-offset ring
 - Qualitative tooltip text only
 
@@ -949,12 +952,13 @@ The HUD maps Loyalty to Hostile, Opposed, Uncertain, Supportive, or Devoted. Tho
 
 While previewing effects:
 
-- A faction Power gain covers the next Strength segment with a thicker neutral-light overlay.
-- A faction Power loss covers the current emphasized Strength segment with a thicker neutral-dark overlay.
-- A faction Loyalty change temporarily replaces its current state face with a sad/angry or happy/delighted consequence expression and adds a single/double directional marker; no change leaves the current face in place.
-- A resource change uses the same directional segment overlay as faction Power.
+- A faction Power gain fills the next Strength segment forward by one, two, or three thirds with a thicker neutral-light overlay.
+- A faction Power loss fills the current emphasized Strength segment backward by one, two, or three thirds with a thicker neutral-dark overlay.
+- A faction Loyalty change keeps its current state face and adds one, two, or three directional markers according to broad magnitude; no change leaves the current face unmarked.
+- A resource change uses the same one-third, two-thirds, or full-segment directional overlay as faction Power.
 - At maximum, a gain reuses the final segment and extends a light mark after the ring; at zero, a loss reuses the first dim segment and extends a dark outlined mark before the ring.
-- Segment opacity and Loyalty expression use the same weak/strong magnitude split as consequence arrows.
+- Faction Power segment length and Loyalty arrow count use the same three broad magnitude tiers.
+- Affected faction and resource indicators use the focused state; every unaffected realm indicator uses the smaller, partially transparent unfocused state.
 
 Do not show exact Power or Loyalty numbers in the player GUI.
 
@@ -1029,7 +1033,7 @@ Each resource displays:
 
 Each resource also has a dedicated standalone SVG icon for menus, effects, editor tooling and other future UI contexts.
 
-The frame index is calculated from the resource's percentage of its display maximum. The same index emphasizes zero through four ring segments, so both the image and the segmented line communicate the current broad value. Choice previews use the same neutral-light gain and neutral-dark loss overlays as faction Power.
+The frame index is calculated from the resource's percentage of its display maximum. The same index emphasizes zero through four ring segments, so both the image and the segmented line communicate the current broad value. Choice previews use the same three-tier neutral-light gain and neutral-dark loss overlays and focused/unfocused states as faction Power.
 
 Examples:
 
