@@ -44,9 +44,11 @@ Editor-authored content files, final art, audio, complete accessibility settings
 ## Requirements
 
 - Godot `4.6.x` Mono edition
-- .NET SDK capable of targeting `.NET 8`
+- .NET SDK capable of targeting `.NET 9`
 
 The project currently builds against `Godot.NET.Sdk/4.6.2`.
+
+The runnable Android debug preset uses the standard non-Gradle export path. Godot 4.6 requires the project to target `net9.0` and requires `MedievalCardGame.sln` beside the C# project when exporting.
 
 The logical portrait reference remains `675x1200` (`9:16`) for phone-shaped displays. Desktop opens at `1280x720` (`16:9`); `canvas_items` stretch with `expand` preserves the reference height and exposes additional horizontal room instead of changing the mobile layout contract.
 

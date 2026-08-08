@@ -2,6 +2,33 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-08: Non-Gradle Android Debug Export
+
+Scope:
+
+- Moved the Godot 4.6 C# project from `net8.0` to `net9.0`, matching the standard Android export template runtime.
+- Added the classic `MedievalCardGame.sln` required by Godot's C# export plugin.
+- Added a runnable arm64 Android debug preset using the standard non-Gradle export path.
+- Enabled ETC2/ASTC texture import support for Android.
+
+Decisions:
+
+- Android debug deployment uses Godot's standard export template rather than a project-local Gradle build template.
+- Desktop and Android share `net9.0` because Godot validates the project's default target before non-Gradle Android export.
+- The generated `android/` Gradle template and temporary `.csproj.old` backup are not retained.
+
+Validation completed:
+
+```text
+dotnet build MedievalCardGame.sln
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . --export-debug Android /tmp/opencode/medieval-card-game-debug.apk
+```
+
+The solution build, editor import, startup, seeded autoplay, and non-Gradle Android debug export returned success. Godot published .NET, built, signed, and verified an arm64 APK with the expected package metadata. Godot 4.6 emitted non-blocking headless diagnostics for the absent project icon and Android editor-setting shutdown path. A connected arm64 Android device was detected by one-click deploy; the initial attempt installed and connected over ADB before the missing solution file was corrected, but the device disconnected before a final post-fix launch check.
+
 ## 2026-08-08: Shared Faction Bands and Gallery Capture CLI
 
 Scope:

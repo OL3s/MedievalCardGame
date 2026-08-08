@@ -105,7 +105,9 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 
 ## Phase 6: Release Readiness
 
-- [ ] Configure Android and desktop export presets.
+- [x] Configure a runnable non-Gradle Android debug preset and verify APK export.
+- [ ] Verify one-click deployment and launch on a physical Android device.
+- [ ] Configure production Android and desktop release presets.
 - [ ] Add release build automation and smoke tests.
 - [ ] Profile startup, allocations, UI redraws, and mobile battery use.
 - [ ] Add crash reporting and privacy-conscious diagnostics if required.
