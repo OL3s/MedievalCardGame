@@ -10,7 +10,8 @@ namespace MedievalCardGame.Persistence;
 
 public sealed class SaveManager
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
+    private const int TreasuryResourceVersion = 2;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -215,7 +216,7 @@ public sealed class SaveManager
             return false;
         }
 
-        if (dto is null || dto.Version != CurrentVersion)
+        if (dto is null || (dto.Version != TreasuryResourceVersion && dto.Version != CurrentVersion))
         {
             error = "The saved run uses an unsupported version.";
             return false;
@@ -237,7 +238,11 @@ public sealed class SaveManager
 
         foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
         {
-            if (!dto.Resources.TryGetValue(resourceId.ToString(), out int value))
+            string savedResourceId = dto.Version == TreasuryResourceVersion
+                && resourceId == KingdomResourceId.Gold
+                ? "Treasury"
+                : resourceId.ToString();
+            if (!dto.Resources.TryGetValue(savedResourceId, out int value))
             {
                 error = $"The saved run is missing resource {resourceId}.";
                 return false;

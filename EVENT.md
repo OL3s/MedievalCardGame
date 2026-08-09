@@ -10,7 +10,7 @@ Choose the narrowest existing memory channel for every consequence:
 
 | Meaning | Store it in | Examples |
 | --- | --- | --- |
-| Numeric kingdom condition | Resources or faction values | Food, Treasury, Military Power, Church Loyalty |
+| Numeric kingdom condition | Resources or faction values | Food, Gold, Military Power, Church Loyalty |
 | Broad ongoing state | Active deck presence | War, Married, Heir, Starvation |
 | Immediate narrative continuity | `EventChoice.NextEvent` or the follow-up queue | A wedding directly follows accepting a marriage |
 
@@ -133,7 +133,7 @@ A single active choice may be an acknowledgement, the only affordable decree, or
 
 | Type | Fields | Use |
 | --- | --- | --- |
-| `ResourceCondition` | `ResourceId`, `Comparison`, `Value` | Compare Food or Treasury with an integer |
+| `ResourceCondition` | `ResourceId`, `Comparison`, `Value` | Compare Food or Gold with an integer |
 | `FactionCondition` | `FactionId`, `Metric`, `Comparison`, `Value`/named band | Compare raw Power/Loyalty, derived Influence, or the exact qualitative Power/Loyalty band shown by the HUD |
 | `DeckCondition` | `DeckId`, `MustBeActive` | Require a broad state to be active or inactive |
 
@@ -147,7 +147,7 @@ Use event conditions for reachability and choice conditions for availability. If
 
 | Type | Behavior | Authoring rule |
 | --- | --- | --- |
-| `ResourceEffect` | Add or set Food/Treasury | Prefer additive consequences; exact values stay backend-only |
+| `ResourceEffect` | Add or set Food/Gold | Prefer additive consequences; exact values stay backend-only |
 | `FactionEffect` | Add or set Power/Loyalty | Never target Influence; it is derived |
 | `DeckEffect` | Add, remove, or replace a deck | Use replace for exclusive pairs such as Peace/War |
 | `QueueEventEffect` | Enqueue an event at this point in effect order | Use only when `NextEvent` is insufficient |
@@ -196,7 +196,7 @@ Use Godot closing tags such as `[/b]`, never HTML such as `</b>`. The card suppl
 
 Current semantic icon paths are:
 
-- `assets/icons/resources/`: Food and Treasury identities.
+- `assets/icons/resources/`: Food and Gold identities.
 - `assets/icons/factions/`: Military, Nobility, Church, and Peasantry identities.
 - `assets/icons/decks/`: broad active-state identities.
 - `assets/icons/changes/`: `really-negative`, `negative`, `neutral`, `positive`, and `really-positive` qualitative changes.
@@ -308,7 +308,7 @@ capacityChoice.Conditions.Add(new FactionCondition
 });
 capacityChoice.Effects.Add(new ResourceEffect
 {
-    ResourceId = KingdomResourceId.Treasury,
+    ResourceId = KingdomResourceId.Gold,
     Operation = ValueOperation.Add,
     Value = -8,
 });
@@ -327,13 +327,13 @@ EventChoice fundedChoice = new()
 };
 fundedChoice.Conditions.Add(new ResourceCondition
 {
-    ResourceId = KingdomResourceId.Treasury,
+    ResourceId = KingdomResourceId.Gold,
     Comparison = ComparisonOperator.GreaterThanOrEqual,
     Value = 15,
 });
 fundedChoice.Effects.Add(new ResourceEffect
 {
-    ResourceId = KingdomResourceId.Treasury,
+    ResourceId = KingdomResourceId.Gold,
     Operation = ValueOperation.Add,
     Value = -15,
 });

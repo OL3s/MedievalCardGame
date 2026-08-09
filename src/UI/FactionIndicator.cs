@@ -31,7 +31,7 @@ public partial class FactionIndicator : ConsequenceIndicator
 
     public override void _Ready()
     {
-        _showName = GameSettings.ShowFactionNames;
+        _showName = GameSettings.ShowIndicatorNames;
         CustomMinimumSize = new Vector2(MinimumWidth, _showName ? NamedHeight : CompactHeight);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         MouseFilter = MouseFilterEnum.Stop;

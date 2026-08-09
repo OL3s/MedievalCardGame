@@ -1,4 +1,5 @@
 using Godot;
+using MedievalCardGame.Application;
 
 namespace MedievalCardGame.UI;
 
@@ -7,39 +8,47 @@ public partial class ResourceIndicator : ConsequenceIndicator
     public const int FrameCount = 5;
     public const int SegmentCount = 4;
     public const int MaximumDisplayValue = 100;
-    public const float MinimumWidth = 126.0f;
+    public const float MinimumWidth = DeckIconBadge.BadgeWidth;
+    public const float CompactHeight = DeckIconBadge.BadgeHeight;
+    public const float NamedHeight = 70.0f;
+    public const float FocusedNamedHeight = NamedHeight * 1.2f;
 
     private const int FrameSize = 128;
-    private const float IconSize = 76.0f;
-    private const float RingRadius = 42.0f;
+    private const float IconSize = 30.0f;
+    private const float RingRadius = 20.0f;
     private readonly AtlasTexture _frameTexture = new();
     private string _displayName = string.Empty;
     private string _consequenceText = string.Empty;
     private Color _accentColor = Colors.White;
     private int _frameIndex = 2;
     private int? _consequenceDelta;
+    private Label? _nameLabel;
+    private bool _showName;
     private bool _hovered;
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(MinimumWidth, 102.0f);
-        SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _showName = GameSettings.ShowIndicatorNames;
+        CustomMinimumSize = new Vector2(MinimumWidth, _showName ? NamedHeight : CompactHeight);
+        SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        SizeFlagsVertical = SizeFlags.ShrinkCenter;
         MouseFilter = MouseFilterEnum.Stop;
         MouseEntered += OnMouseEntered;
         MouseExited += OnMouseExited;
+        CreateNameLabel();
         UpdateTooltip();
     }
 
     public override void _Draw()
     {
-        Vector2 center = Size / 2.0f;
+        Vector2 center = new(Size.X / 2.0f, _showName ? CompactHeight / 2.0f : Size.Y / 2.0f);
         DrawCircle(
             center,
-            RingRadius + 7.0f,
+            RingRadius + 4.0f,
             WithAlpha(_accentColor, _hovered ? 0.18f : 0.08f));
         DrawCircle(
             center,
-            RingRadius + 2.0f,
+            RingRadius + 1.0f,
             new Color(0.025f, 0.02f, 0.018f, 0.78f));
         for (int index = 0; index < SegmentCount; index++)
         {
@@ -47,10 +56,10 @@ public partial class ResourceIndicator : ConsequenceIndicator
                 center,
                 index,
                 WithAlpha(_accentColor, 0.24f),
-                5.0f);
+                4.0f);
             if (index < _frameIndex)
             {
-                DrawRingSegment(center, index, _accentColor, 7.0f);
+                DrawRingSegment(center, index, _accentColor, 6.0f);
             }
         }
 
@@ -72,6 +81,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
         _frameTexture.Atlas = textureSheet;
         _frameTexture.FilterClip = true;
         UpdateFrameRegion();
+        UpdateNameLabel();
         UpdateTooltip();
         QueueRedraw();
     }
@@ -149,6 +159,35 @@ public partial class ResourceIndicator : ConsequenceIndicator
         TooltipText = $"{_displayName}: {GetLevelBand(_frameIndex)}{consequence}";
     }
 
+    private void CreateNameLabel()
+    {
+        _nameLabel = new Label
+        {
+            Name = "ResourceNameLabel",
+            AnchorRight = 1.0f,
+            OffsetTop = CompactHeight,
+            OffsetBottom = NamedHeight,
+            MouseFilter = MouseFilterEnum.Ignore,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _nameLabel.AddThemeFontSizeOverride("font_size", 10);
+        AddChild(_nameLabel);
+        UpdateNameLabel();
+    }
+
+    private void UpdateNameLabel()
+    {
+        if (_nameLabel is null)
+        {
+            return;
+        }
+
+        _nameLabel.Text = _displayName.ToUpperInvariant();
+        _nameLabel.Visible = _showName;
+        _nameLabel.AddThemeColorOverride("font_color", _accentColor.Lerp(Colors.White, 0.25f));
+    }
+
     private void DrawConsequencePreview(Vector2 center)
     {
         if (!_consequenceDelta.HasValue || _consequenceDelta.Value == 0)
@@ -170,7 +209,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
             center,
             CalculatePreviewSegment(_frameIndex, delta),
             previewColor,
-            11.0f,
+            9.0f,
             segmentFraction,
             atEndpoint ? !increasing : increasing);
         if (atEndpoint)
@@ -235,7 +274,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
                 arc.Y,
                 6,
                 new Color(0.56f, 0.53f, 0.49f, markerAlpha),
-                13.0f,
+                11.0f,
                 true);
         }
 
@@ -249,7 +288,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
             arc.Y,
             6,
             markerColor,
-            increasing ? 11.0f : 7.0f,
+            increasing ? 9.0f : 7.0f,
             true);
     }
 

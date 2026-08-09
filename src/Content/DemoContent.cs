@@ -54,11 +54,11 @@ public static class DemoContent
             8.0f,
             Choice(
                 "Open the royal granaries",
-                "Grain carts roll into the villages. The people cheer as the treasury pays the cost.",
+                "Grain carts roll into the villages. The people cheer as gold pays the cost.",
                 new EffectAbstract[]
                 {
                     Resource(KingdomResourceId.Food, 12),
-                    Resource(KingdomResourceId.Treasury, -8),
+                    Resource(KingdomResourceId.Gold, -8),
                     Faction(FactionId.Peasantry, FactionProperty.Loyalty, 8),
                 }),
             Choice(
@@ -75,16 +75,16 @@ public static class DemoContent
         defaultDeck.Events.Add(Event(
             "guild-charter",
             "The Guild's Petition",
-            "[img=32x32]res://assets/icons/resources/treasury.svg[/img]\n"
+            "[img=32x32]res://assets/icons/resources/gold.svg[/img]\n"
             + "[b]The merchants offer an immediate levy.[/b]\n"
             + "In exchange, they demand freedom from noble tolls.",
             7.0f,
             Choice(
                 "Grant the charter",
-                "Coin fills the treasury and guild banners rise above the market. The old houses take offense.",
+                "Gold fills the royal coffers and guild banners rise above the market. The old houses take offense.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, 12),
+                    Resource(KingdomResourceId.Gold, 12),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, -6),
                     Faction(FactionId.Nobility, FactionProperty.Power, -4),
                 }),
@@ -93,7 +93,7 @@ public static class DemoContent
                 "The lords praise tradition. Several caravans quietly choose roads beyond your border.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -5),
+                    Resource(KingdomResourceId.Gold, -5),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, 7),
                     Faction(FactionId.Nobility, FactionProperty.Power, 5),
                 }),
@@ -102,7 +102,7 @@ public static class DemoContent
         SingleEvent marketTownFounded = Event(
             "market-town-founded",
             "A Market Town Takes Root",
-            "[img=32x32]res://assets/icons/resources/treasury.svg[/img]\n"
+            "[img=32x32]res://assets/icons/resources/gold.svg[/img]\n"
             + "[b]A crossroads settlement has grown into a chartered market town.[/b]\n"
             + "Its guildhall is already collecting tolls in the crown's name.",
             3.5f,
@@ -112,7 +112,7 @@ public static class DemoContent
                 Array.Empty<EffectAbstract>()),
             cooldown: 4);
         marketTownFounded.MaximumAppearances = 3;
-        marketTownFounded.OnDrawEffects.Add(Resource(KingdomResourceId.Treasury, 4));
+        marketTownFounded.OnDrawEffects.Add(Resource(KingdomResourceId.Gold, 4));
         defaultDeck.Events.Add(marketTownFounded);
 
         defaultDeck.Events.Add(Event(
@@ -123,10 +123,10 @@ public static class DemoContent
             5.0f,
             Choice(
                 "Confirm the royal seizure",
-                "Royal agents take the estates. The treasury grows, but the nobles remember the insult.",
+                "Royal agents take the estates. Gold fills the coffers, but the nobles remember the insult.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, 10),
+                    Resource(KingdomResourceId.Gold, 10),
                     Faction(FactionId.Nobility, FactionProperty.Power, -10),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, -12),
                 }),
@@ -142,7 +142,7 @@ public static class DemoContent
                 "Silver settles the claim, and both houses renew their obligations to the crown.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -15),
+                    Resource(KingdomResourceId.Gold, -15),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, 12),
                     Faction(FactionId.Nobility, FactionProperty.Power, 4),
                 },
@@ -150,7 +150,7 @@ public static class DemoContent
                 {
                     new ResourceCondition
                     {
-                        ResourceId = KingdomResourceId.Treasury,
+                        ResourceId = KingdomResourceId.Gold,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
                         Value = 15,
                     },
@@ -168,7 +168,7 @@ public static class DemoContent
                 "The inquiry exposes the guilty clergy and restores confidence in the altar.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -6),
+                    Resource(KingdomResourceId.Gold, -6),
                     Faction(FactionId.Church, FactionProperty.Loyalty, 10),
                 }),
             Choice(
@@ -176,7 +176,7 @@ public static class DemoContent
                 "The crown takes its lands. Religious authority weakens, and the bishops denounce the decree.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, 12),
+                    Resource(KingdomResourceId.Gold, 12),
                     Faction(FactionId.Church, FactionProperty.Power, -10),
                     Faction(FactionId.Church, FactionProperty.Loyalty, -15),
                 }),
@@ -185,7 +185,7 @@ public static class DemoContent
                 "The abbey feeds the poor and rebuilds its reputation under royal supervision.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -12),
+                    Resource(KingdomResourceId.Gold, -12),
                     Faction(FactionId.Church, FactionProperty.Loyalty, 14),
                     Faction(FactionId.Peasantry, FactionProperty.Loyalty, 5),
                 },
@@ -193,7 +193,7 @@ public static class DemoContent
                 {
                     new ResourceCondition
                     {
-                        ResourceId = KingdomResourceId.Treasury,
+                        ResourceId = KingdomResourceId.Gold,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
                         Value = 12,
                     },
@@ -219,14 +219,14 @@ public static class DemoContent
                 "Paid crews complete the road while villages keep faith with the crown.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -14),
+                    Resource(KingdomResourceId.Gold, -14),
                     Faction(FactionId.Peasantry, FactionProperty.Loyalty, 10),
                 },
                 conditions: new ConditionAbstract[]
                 {
                     new ResourceCondition
                     {
-                        ResourceId = KingdomResourceId.Treasury,
+                        ResourceId = KingdomResourceId.Gold,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
                         Value = 14,
                     },
@@ -251,7 +251,7 @@ public static class DemoContent
                 "Fresh weapons and trained officers strengthen the garrisons.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -16),
+                    Resource(KingdomResourceId.Gold, -16),
                     Faction(FactionId.Military, FactionProperty.Power, 10),
                     Faction(FactionId.Military, FactionProperty.Loyalty, 6),
                 },
@@ -259,7 +259,7 @@ public static class DemoContent
                 {
                     new ResourceCondition
                     {
-                        ResourceId = KingdomResourceId.Treasury,
+                        ResourceId = KingdomResourceId.Gold,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
                         Value = 16,
                     },
@@ -274,7 +274,7 @@ public static class DemoContent
                 }),
             Choice(
                 "Keep the garrisons home",
-                "The musters are cancelled. Readiness fades, though the treasury remains closed.",
+                "The musters are cancelled. Readiness fades, though the gold remains untouched.",
                 new EffectAbstract[]
                 {
                     Faction(FactionId.Military, FactionProperty.Power, -5),
@@ -349,13 +349,13 @@ public static class DemoContent
                 "The riders take silver and hostages before turning back across the border.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -8),
+                    Resource(KingdomResourceId.Gold, -8),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, -6),
                     Faction(FactionId.Military, FactionProperty.Loyalty, -5),
                 }),
             Choice(
                 "Hire mercenaries",
-                "Paid companies drive the invaders back, but their contracts empty the treasury.",
+                "Paid companies drive the invaders back, but their contracts drain the gold.",
                 new EffectAbstract[]
                 {
                     new DeckEffect
@@ -364,14 +364,14 @@ public static class DemoContent
                         ReplacedOrRemovedDeckId = "peace",
                         Deck = warDeck,
                     },
-                    Resource(KingdomResourceId.Treasury, -25),
+                    Resource(KingdomResourceId.Gold, -25),
                     Faction(FactionId.Military, FactionProperty.Power, 6),
                 },
                 conditions: new ConditionAbstract[]
                 {
                     new ResourceCondition
                     {
-                        ResourceId = KingdomResourceId.Treasury,
+                        ResourceId = KingdomResourceId.Gold,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
                         Value = 25,
                     },
@@ -390,7 +390,7 @@ public static class DemoContent
                 "A disciplined garrison retakes the walls. The pass is guarded without drawing the realm into war.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -10),
+                    Resource(KingdomResourceId.Gold, -10),
                     Faction(FactionId.Military, FactionProperty.Loyalty, 6),
                 },
                 conditions: new ConditionAbstract[]
@@ -404,7 +404,7 @@ public static class DemoContent
                     },
                     new ResourceCondition
                     {
-                        ResourceId = KingdomResourceId.Treasury,
+                        ResourceId = KingdomResourceId.Gold,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
                         Value = 10,
                     },
@@ -435,10 +435,10 @@ public static class DemoContent
             8.0f,
             Choice(
                 "Buy supplies at any price",
-                "The army marches with full wagons while moneylenders crowd the treasury steps.",
+                "The army marches with full wagons while moneylenders count the remaining gold.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -15),
+                    Resource(KingdomResourceId.Gold, -15),
                     Faction(FactionId.Military, FactionProperty.Loyalty, 7),
                 }),
             Choice(
@@ -542,7 +542,7 @@ public static class DemoContent
                         ReplacedOrRemovedDeckId = "single",
                         Deck = marriedDeck,
                     },
-                    Resource(KingdomResourceId.Treasury, -10),
+                    Resource(KingdomResourceId.Gold, -10),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, 8),
                 },
                 nextEvent: weddingFeast),
@@ -592,7 +592,7 @@ public static class DemoContent
                 "Poets praise the season while clerks calculate its cost.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, -10),
+                    Resource(KingdomResourceId.Gold, -10),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, 5),
                 }),
             Choice(
@@ -600,7 +600,7 @@ public static class DemoContent
                 "The ledgers improve, though visiting nobles find little to celebrate.",
                 new EffectAbstract[]
                 {
-                    Resource(KingdomResourceId.Treasury, 7),
+                    Resource(KingdomResourceId.Gold, 7),
                     Faction(FactionId.Nobility, FactionProperty.Loyalty, -4),
                 }),
             cooldown: 2));
@@ -641,7 +641,7 @@ public static class DemoContent
                 new EffectAbstract[]
                 {
                     Resource(KingdomResourceId.Food, 22),
-                    Resource(KingdomResourceId.Treasury, -20),
+                    Resource(KingdomResourceId.Gold, -20),
                     new DeckEffect
                     {
                         Operation = DeckOperation.Remove,

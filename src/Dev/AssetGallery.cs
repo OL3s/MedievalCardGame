@@ -653,9 +653,9 @@ public partial class AssetGallery : Control
         foreach (NamedPath change in Changes)
         {
             _presentedPaths.Add(change.Path);
-            string treasuryIconPath = HudAssets.GetResourceIconPath(KingdomResourceId.Treasury);
+            string goldIconPath = HudAssets.GetResourceIconPath(KingdomResourceId.Gold);
             RichTextLabel preview = RichPreview(
-                $"[center][img=32x32]{treasuryIconPath}[/img]"
+                $"[center][img=32x32]{goldIconPath}[/img]"
                     + $"[img=24x24]{change.Path}[/img][/center]",
                 new Vector2(115.0f, 62.0f));
             flow.AddChild(CreatePreviewCard(

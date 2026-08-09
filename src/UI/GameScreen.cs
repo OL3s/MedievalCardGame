@@ -36,8 +36,11 @@ public partial class GameScreen : Control
     private readonly List<ChoiceHintView> _choiceHints = new();
 
     private HBoxContainer _factionBar = null!;
+    private HBoxContainer _deckRow = null!;
+    private VBoxContainer _deckSection = null!;
     private HBoxContainer _deckBar = null!;
     private HBoxContainer _resourceBar = null!;
+    private Label _deckHeading = null!;
     private Control _choiceHintLayer = null!;
     private EventCard _eventCard = null!;
     private Label _runLabel = null!;
@@ -55,8 +58,11 @@ public partial class GameScreen : Control
     public override void _Ready()
     {
         _factionBar = GetNode<HBoxContainer>("%FactionHBox");
+        _deckRow = GetNode<HBoxContainer>("%DeckRow");
+        _deckSection = GetNode<VBoxContainer>("%DeckSection");
         _deckBar = GetNode<HBoxContainer>("%ActiveDeckHBox");
         _resourceBar = GetNode<HBoxContainer>("%ResourceHBox");
+        _deckHeading = GetNode<Label>("%DeckHeading");
         _choiceHintLayer = GetNode<Control>("%ChoiceHintLayer");
         _eventCard = GetNode<EventCard>("%EventCard");
         _runLabel = GetNode<Label>("%RunLabel");
@@ -67,9 +73,20 @@ public partial class GameScreen : Control
 
         _factionBar.CustomMinimumSize = new Vector2(
             0.0f,
-            GameSettings.ShowFactionNames
+            GameSettings.ShowIndicatorNames
                 ? FactionIndicator.NamedHeight
                 : FactionIndicator.CompactHeight);
+        _deckRow.CustomMinimumSize = new Vector2(
+            0.0f,
+            GameSettings.ShowIndicatorNames
+                ? ResourceIndicator.FocusedNamedHeight
+                : 64.0f);
+        _deckSection.CustomMinimumSize = new Vector2(
+            0.0f,
+            GameSettings.ShowIndicatorNames
+                ? ResourceIndicator.NamedHeight
+                : DeckIconBadge.BadgeHeight);
+        _deckHeading.Visible = GameSettings.ShowIndicatorNames;
         LoadLoyaltyGlyphs();
         BuildFactionBar();
         BuildResourceBar();
@@ -78,12 +95,10 @@ public partial class GameScreen : Control
         _eventCard.ChoicePreviewChanged += OnChoicePreviewChanged;
         _eventCard.ResultAdvanceRequested += OnResultAdvanceRequested;
         _choiceHintLayer.Resized += ApplyResponsiveLayout;
-        _resourceBar.Resized += UpdateResourceSpacing;
         _menuButton.Pressed += () => MenuRequested?.Invoke();
         _restartButton.Pressed += () => NewRunRequested?.Invoke();
 
         ApplyResponsiveLayout();
-        UpdateResourceSpacing();
         SetProcess(false);
         StartSession();
     }
@@ -418,23 +433,6 @@ public partial class GameScreen : Control
             -8,
             2);
         _factionBar.AddThemeConstantOverride("separation", separation);
-    }
-
-    private void UpdateResourceSpacing()
-    {
-        int resourceCount = Enum.GetValues<KingdomResourceId>().Length;
-        if (resourceCount <= 1 || _resourceBar.Size.X <= 0.0f)
-        {
-            return;
-        }
-
-        int separation = Mathf.Clamp(
-            Mathf.FloorToInt(
-                (_resourceBar.Size.X - resourceCount * ResourceIndicator.MinimumWidth)
-                / (resourceCount - 1)),
-            4,
-            18);
-        _resourceBar.AddThemeConstantOverride("separation", separation);
     }
 
     internal static IReadOnlyList<Vector2> CalculateChoiceHintPositions(

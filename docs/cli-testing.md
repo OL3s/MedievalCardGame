@@ -50,7 +50,7 @@ The simulation stops when it reaches the requested count, reaches a legitimate g
 
 When no seed is supplied, the generated session seed appears in the `SESSION` and `AUTOPLAY_SUMMARY` lines. Pass that seed to reproduce the run. Reproduction assumes unchanged content ordering and random-call behavior.
 
-`--reset-settings` writes the default fullscreen, faction-name, reduced-motion, outcome-advance, and tutorial values. `--abandon-run` deletes `user://autosave.json` and `user://autosave.json.tmp`. Both maintenance actions succeed when their target does not yet exist and exit without loading content or interactive scenes.
+`--reset-settings` writes the default fullscreen, indicator-name, reduced-motion, outcome-advance, and tutorial values. `--abandon-run` deletes `user://autosave.json` and `user://autosave.json.tmp`. Both maintenance actions succeed when their target does not yet exist and exit without loading content or interactive scenes.
 
 `--capture-asset-gallery` loads the production gallery and current content catalog without creating a run or touching save data. It exports stable `1280x1200` PNG pages covering the complete vertical scroll range and writes a manifest containing asset coverage and section names. Run it with a graphical renderer. On display-less CI, place the command behind a virtual display such as `xvfb-run`; passing Godot's `--headless` flag intentionally fails with exit `2` because its dummy renderer cannot produce trustworthy pixels.
 
@@ -85,7 +85,7 @@ Example terminal trace:
 ```text
 [GAME][SELECT] pool=event selected=guild-charter weight=7 roll=9.885/15
 [GAME][AUTOPLAY] step=1/5 event=guild-charter randomChoice=0 preview="Grant the charter"
-[GAME][RESOURCE] Treasury: 50 -> 62 (+12)
+[GAME][RESOURCE] Gold: 50 -> 62 (+12)
 [GAME][FACTION] Nobility.Loyalty: 0 -> -6 (-6)
 [GAME][TURN] Advanced to 2
 [GAME][AUTOPLAY_SUMMARY] outcome=LimitReached requested=5 resolved=5 turn=6 reign=1 seed=42 reason="<empty>"

@@ -8,7 +8,7 @@ The complete product concept is preserved in [`gameidea.md`](gameidea.md). That 
 
 The repository contains an early playable vertical slice:
 
-- Two kingdom resources: Food and Treasury.
+- Two kingdom resources: Food and Gold.
 - Four political and social factions: Military, Nobility, Church, and Peasantry.
 - Faction Power is bounded to `0..100`; Loyalty is bounded to `-100..100`.
 - Named five-band Power and Loyalty metrics share exact domain thresholds with the HUD and can be selected directly by event conditions and weight modifiers.
@@ -27,9 +27,9 @@ The repository contains an early playable vertical slice:
 - Auto-switching SVG control hints for the last meaningful pointer, touch, keyboard, or gamepad input.
 - Shared three-tier directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers and default/focused/unfocused realm-indicator states.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
-- Four fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional compact faction names.
-- Five-frame, dark-outlined SVG realm sheets paired with four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
-- Seven SVG deck icons shown in the active-deck row without text labels.
+- Four fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional indicator names.
+- Five-frame, simplified SVG realm sheets paired with thick four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
+- Seven SVG deck icons shown as rounded square tiles without text labels, with compact Food and Gold indicators sharing their row and footprint.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
 - Derived faction Influence (`Power × Loyalty`) for consequences where sentiment matters in proportion to faction size.
 - A main menu with conditional Continue, New Run, Options, and Exit Game actions, including persisted preferences, settings reset, and confirmed run abandonment.
@@ -50,7 +50,7 @@ The project currently builds against `Godot.NET.Sdk/4.6.2`.
 
 The runnable Android debug preset uses the standard non-Gradle export path. Godot 4.6 requires the project to target `net9.0` and requires `MedievalCardGame.sln` beside the C# project when exporting.
 
-The logical portrait reference remains `675x1200` (`9:16`) for phone-shaped displays. Desktop opens at `1280x720` (`16:9`); `canvas_items` stretch with `expand` preserves the reference height and exposes additional horizontal room instead of changing the mobile layout contract.
+The logical portrait reference remains `675x1200` (`9:16`) for phone-shaped displays. Desktop opens at up to `1280x720` (`16:9`); preview windows that exceed the current screen's usable area scale down without changing their aspect. `canvas_items` stretch with `expand` preserves the portrait contract and exposes additional horizontal room instead of changing the mobile layout rules.
 
 ## Run
 

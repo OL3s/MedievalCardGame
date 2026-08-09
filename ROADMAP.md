@@ -30,7 +30,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Support one-choice upward flow for acknowledgements and mandatory outcomes.
 - [x] Add derived faction Influence using Power multiplied by Loyalty.
 - [x] Keep marriage and heir state in decks rather than a duplicate Family faction meter.
-- [x] Reduce kingdom state to Food/Treasury and Military/Nobility/Church/Peasantry, with bounded Power and Loyalty.
+- [x] Reduce kingdom state to Food/Gold and Military/Nobility/Church/Peasantry, with bounded Power and Loyalty.
 - [x] Hide unavailable choices and seed a conditional three-choice Border Invasion with an unconditional fallback.
 - [x] Expand prototype content with faction-specific Power requirements, capacity losses, gains, and Loyalty consequences.
 - [ ] Add automated tests for deterministic selection and resolution rules.
@@ -78,11 +78,11 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Centralize the five Power and Loyalty bands as named derived metrics shared by HUD presentation, conditions, and weight modifiers.
 - [x] Add a streamlined main menu with primary Continue, New Run, Options, and Exit Game actions.
 - [x] Add an in-game header button that returns to the main menu and Options.
-- [x] Persist fullscreen, faction-name visibility, reduced-motion, outcome-advance, and default-on tutorial options.
+- [x] Persist fullscreen, indicator-name visibility, reduced-motion, outcome-advance, and default-on tutorial options.
 - [x] Add settings reset and confirmed run abandonment to Options, with matching CLI actions.
 - [ ] Implement tutorial presentation using the existing default-on preference.
 - [ ] Add card art, transitions, screen shake, sound, and haptics.
-- [x] Add a narrow 9:16 portrait reference with responsive card/decree geometry and continuously expanding faction/resource rows.
+- [x] Add a narrow 9:16 portrait reference with responsive card/decree geometry and continuously expanding faction spacing.
 - [x] Open desktop builds in a standard 16:9 window while preserving the portrait mobile reference through expanded canvas stretching.
 - [ ] Improve layouts for tablets, mobile landscape, unusually narrow devices, and platform safe areas.
 - [x] Add two-step animated arrow-key swipes and context-sensitive Escape behavior.
@@ -92,7 +92,8 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Refine resource progression art to match the faction portraits' bold outlined visual style.
 - [x] Add the crowned ruler menu mark and simplify the mobile HUD's header and resource tray framing.
 - [x] Reserve the in-game header center safe area with a smaller title and icon-only menu control.
-- [x] Add persisted desktop and phone preview-resolution options.
+- [x] Add persisted desktop and phone preview-resolution options that fit the usable desktop while preserving aspect ratio.
+- [x] Consolidate active decks and compact Food/Gold indicators into one balanced state row with heading-free rounded-square deck tiles.
 - [ ] Add text-scale, contrast, and additional color-independent state options.
 - [ ] Add pause, settings, credits, and run-summary screens.
 

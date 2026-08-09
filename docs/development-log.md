@@ -2,6 +2,138 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-09: Expanded Active-Deck Tiles
+
+Scope:
+
+- Moved the `ACTIVE DECKS` heading beneath the deck icon row and made it conditional on `Show indicator names`.
+- Changed deck badge panels from `54x50` rounded rectangles to `54x54` square tiles.
+- Increased deck tile corner radii from `10` to `16` and enlarged the icon area from `34x34` to `36x36`.
+- Removed individual deck-name labels; the single heading aligns with the first deck tile while active deck icons remain tooltip-labeled.
+
+Decisions:
+
+- The active-deck container keeps its left-to-right expansion behavior and now receives the heading's horizontal space before reaching the fixed Food/Gold group.
+- Resource and deck sections share the `70px` named height and `84px` focused row height; hidden names retain the compact `54px` tile height.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include src/UI/DeckIconBadge.cs
+dotnet build MedievalCardGame.sln
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting, build, editor import, interactive startup, and seeded autoplay passed. The editor check emitted the known non-fatal Android EditorSettings shutdown diagnostic.
+
+## 2026-08-09: Screen-Fitted Preview Resizing
+
+Scope:
+
+- Fixed runtime preview changes that could resize Godot's render surface while the Linux window manager retained the old outer window, leaving clipped content and a black region until manual movement.
+- Changed preview resizing from the low-level `DisplayServer.WindowSetSize` call to the root `Window.Size` API recommended by Godot.
+- Fit desktop and phone preview windows proportionally within the current screen's usable area after accounting for window decorations, then recenter an actual resize.
+
+Decisions:
+
+- `675x1200` remains the phone layout reference and persisted selection. On a desktop too short for that decorated window, only the physical preview size is reduced; `canvas_items` stretching continues to present the complete 9:16 logical layout.
+- The existing deferred callback remains useful for leaving the Options signal callback, but it no longer sends an impossible raw size to the window manager.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include src/Application/GameSettings.cs
+dotnet build MedievalCardGame.sln
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+A temporary renderer-backed runtime smoke switched from the phone preview to the desktop preview without manual window interaction. It confirmed client/decorated sizes of `675x1200`/`675x1237` and `1280x720`/`1280x757`, respectively, and verified that the main menu filled the complete logical visible rectangle after each change (`675x1200` portrait and `2133x1200` expanded desktop). The temporary smoke files were removed after passing.
+
+## 2026-08-09: Gold Resource and Shared Indicator Labels
+
+Scope:
+
+- Renamed the second kingdom resource from Treasury to Gold across rules, content, player-facing labels, logs, assets, and documentation.
+- Renamed the resource SVG paths to `gold.svg` and `gold_sheet.svg`.
+- Added compact uppercase Food and Gold labels beneath their state-row icons.
+- Replaced `Show faction names` with `Show indicator names`; it now controls both faction and resource labels.
+- Bumped autosaves to version `3` while restoring version-2 `Treasury` values into the `Gold` resource.
+
+Decisions:
+
+- The icon remains `54x50`; only the named resource control adds space below it for a label, and the shared row expands enough for focused resource previews.
+- Existing `display/show_faction_names` settings remain a read fallback. New saves write `display/show_indicator_names`.
+- Version-2 autosaves are a concrete persisted compatibility boundary, so they are migrated rather than discarded.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+The build completed with zero warnings/errors. Editor import, interactive headless startup, and seeded autoplay completed successfully. The editor check emitted the known non-fatal Android EditorSettings shutdown diagnostic.
+
+## 2026-08-09: Reliable Desktop Preview Resizing
+
+Scope:
+
+- Stopped reapplying an already active window mode when changing the desktop preview resolution.
+- Deferred the window-size request until the current GUI callback completes, allowing Linux window-manager configure handling to finish without requiring manual window movement.
+
+Decisions:
+
+- The deferred callback reads the current persisted preview value and confirms the window is still windowed, so rapid selection changes and fullscreen transitions cannot apply a stale size.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+The build completed with zero warnings/errors. Editor import, interactive headless startup, and seeded autoplay completed successfully. The editor check emitted the known non-fatal Android EditorSettings shutdown diagnostic.
+
+## 2026-08-09: Compact Combined State Row
+
+Scope:
+
+- Moved Food and Treasury from the bottom of the game screen to the right edge of the active-deck row.
+- Gave deck badges and resource indicators one explicit `54x50` footprint and vertically centered them in a `64`-pixel row.
+- Reduced resource art to `30x30` inside a heavier `20`-pixel-radius segmented ring while preserving all five qualitative levels, tooltips, focus states, directional previews, and endpoint marks.
+- Rebuilt both five-frame resource sheets and standalone identities around coarse wheat and coin silhouettes that remain legible at the compact size.
+- Clarified Treasury progression as one split coin, one coin, two coins, three coins, and a coin bag; the standalone identity now matches the two-coin middle frame.
+- Removed the obsolete expanding resource spacing path; the active-deck container now absorbs available width and pins the fixed resource group to the right.
+
+Decisions:
+
+- Sharing a presentation row does not merge state ownership: Food and Treasury remain numeric resources, while active deck presence remains the only broad-state flag.
+- A `12`-pixel resource gap leaves both indicators clear when simultaneous consequences scale them to `120%`.
+- The state row is sized for the current five-active-deck maximum at the `675x1200` reference without hiding or shrinking any deck icon.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include src/UI/DeckIconBadge.cs src/UI/GameScreen.cs src/UI/ResourceIndicator.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --path . --audio-driver Dummy --rendering-method gl_compatibility -- --capture-asset-gallery /tmp/opencode/medieval-gallery-compact
+```
+
+Formatting passed, and the build completed with zero warnings/errors. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic; interactive startup and seeded autoplay succeeded. The production gallery captured six pages with `37/37` image assets represented. Temporary renderer-backed `675x1200` smokes captured three- and five-deck rows, asserted exact resource/deck bounds and right-edge containment, and verified simultaneous full-gain and empty-loss focused endpoint previews without overlap; temporary smoke files were removed.
+
+Next recommended task: verify the compact state row and tooltips on a physical Android device, including touch-held consequence previews.
+
 ## 2026-08-09: Crowned Menu Mark and Clearer Mobile HUD
 
 Scope:

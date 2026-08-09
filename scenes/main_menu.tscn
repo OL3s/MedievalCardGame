@@ -306,18 +306,18 @@ text = "Fullscreen"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-tooltip_text = "Choose the desktop preview window size"
+tooltip_text = "Choose the desktop preview aspect; oversized windows scale down to fit the screen"
 theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
 theme_override_font_sizes/font_size = 18
 
-[node name="ShowFactionNamesToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+[node name="ShowIndicatorNamesToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-tooltip_text = "Display faction names beneath their portraits"
+tooltip_text = "Display faction and resource names beneath their indicators"
 theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
 theme_override_font_sizes/font_size = 18
-text = "Show faction names"
+text = "Show indicator names"
 
 [node name="ReduceMotionToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true

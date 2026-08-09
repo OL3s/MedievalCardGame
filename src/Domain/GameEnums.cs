@@ -3,7 +3,7 @@ namespace MedievalCardGame.Domain;
 public enum KingdomResourceId
 {
     Food,
-    Treasury,
+    Gold,
 }
 
 public enum FactionId

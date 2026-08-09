@@ -15,7 +15,7 @@ Each faction uses a distinct person-based SVG portrait:
 
 Portrait source files are `128x128` SVGs under `assets/icons/factions/`.
 
-Faction names are shown by default in small uppercase accent-colored text beneath each portrait. The named layout uses a `136`-pixel indicator row and holds the ring center near the top, leaving the lower arc gap for the label without shrinking the portrait or ring. `Show faction names` in Options can hide the labels; hidden mode restores the compact `116`-pixel row and recenters the rings.
+Faction names are shown by default in small uppercase accent-colored text beneath each portrait. The named layout uses a `136`-pixel indicator row and holds the ring center near the top, leaving the lower arc gap for the label without shrinking the portrait or ring. `Show indicator names` in Options controls both faction and resource labels; hidden mode restores the compact faction row and recenters the rings.
 
 Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power is constrained to `0..100`. The portrait always renders at `50x50`; Strength changes the number of emphasized segments on a tighter `45`-pixel-radius four-part ring instead of changing portrait size.
 
@@ -67,7 +67,7 @@ Every current deck provides a `128x128` SVG through `DeckResource.Icon`:
 | Heir | Crowned child |
 | Starvation | Empty bowl and broken wheat |
 
-The active-deck row displays icon medallions only. `DisplayName` is available as a tooltip, but must not return as a permanent text chip. New decks must provide an SVG icon when authored.
+The shared state row displays active-deck rounded square tiles from the left and compact Food/Gold indicators at the right edge. Both icons use the same `54x54` footprint, with a `16`-pixel tile corner radius and a `36x36` deck icon area. When indicator names are visible, one uppercase `ACTIVE DECKS` label sits beneath the deck tiles, aligned with the first tile, while Food and Gold retain their individual labels. The deck and resource sections are each `70` pixels tall and the row expands to accommodate focused previews. `DisplayName` remains available as a tooltip when the heading is hidden. New decks must provide an SVG icon when authored.
 
 ## Realm Values
 
@@ -75,25 +75,26 @@ Each realm value has one horizontal `640x128` SVG texture sheet containing five 
 
 | Resource | Frame progression |
 | --- | --- |
-| Food | Dry bent wheat, sparse stalks, tied sheaf, full sheaf, abundant sheaf with apple accent |
-| Treasury | Broken coin, worn crown-stamped coin, small stack, multiple stores, crown-stamped coin bag |
+| Food | Dry bent wheat, sparse ear, tied pair, full sheaf, broad sheaf |
+| Gold | Split coin, single coin, two coins, three coins, coin bag |
 
-`ResourceIndicator.CalculateFrameIndex` normalizes against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; underflow and overflow use the outer frames. The current thresholds are `0`, `20`, `40`, `60`, and `80`, with `100` remaining on frame `4`. A matching four-segment ring emphasizes exactly `frame index` blocks in the resource's accent color, including zero emphasized segments for the first frame. This deliberately repeats the same broad value through both the changing image and the segmented line.
+`ResourceIndicator.CalculateFrameIndex` normalizes against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; underflow and overflow use the outer frames. The current thresholds are `0`, `20`, `40`, `60`, and `80`, with `100` remaining on frame `4`. A matching four-segment ring emphasizes exactly `frame index` blocks in the resource's accent color, including zero emphasized segments for the first frame. This deliberately repeats the same broad value through both the changing image and the segmented line. The compact control is `54x54`, matching a deck tile; a `30x30` frame sits inside a heavy `20`-pixel-radius ring so state remains readable in the shared row.
 
 Tooltips identify the resource and use Depleted, Scarce, Steady, Abundant, or Overflowing. Do not expose the underlying integer in the regular HUD.
 
-Each resource also has a standalone `128x128` identity icon under `assets/icons/resources/`. These use the representative middle-tier tied sheaf and small coin stack. Future menus, effect previews, editor tooling, and accessibility views should use the standalone icon instead of cropping a state frame from the sheet.
+Each resource also has a standalone `128x128` identity icon under `assets/icons/resources/`. These use the representative middle-tier tied sheaf and two coins. Future menus, effect previews, editor tooling, and accessibility views should use the standalone icon instead of cropping a state frame from the sheet.
 
-Resource sheets and standalone identities follow the faction portraits' illustrative treatment: broad dark contours establish one connected silhouette, flat midtones establish material, and sparse bright inset strokes preserve depth at HUD scale. Each progression keeps a persistent visual anchor across all five frames: wheat stalks or a crown-stamped coin. The broken coin uses two substantial outward-tilted halves with a bold zigzag center gap; thin crack lines are not sufficient for the depleted state. Coin rims and wheat kernels may add identity, but each frame must remain recognizable before those details are visible. The standalone identity shares its geometry and palette with frame two rather than becoming a separate interpretation.
+Resource sheets and standalone identities use broad dark contours, flat midtones, and coarse silhouettes that survive a `30x30` HUD render. Each progression keeps a persistent visual anchor across all five frames: a jagged wheat ear or a round coin. The broken coin uses two substantial halves with a bold center gap; thin crack lines are not sufficient for the depleted state. Small crown stamps, individual kernels, fruit accents, and other inset detail are omitted from the compact family. The standalone identity shares its geometry and palette with frame two rather than becoming a separate interpretation.
 
 ## Asset Rules
 
 - Keep faction SVG view boxes at `128x128`.
-- Keep deck SVG view boxes at `128x128` and readable at roughly `34x34` screen pixels.
+- Keep deck SVG view boxes at `128x128` and readable at roughly `36x36` screen pixels.
 - Keep standalone resource SVG view boxes at `128x128` and visually consistent with their sheets.
 - Keep Loyalty expression SVG view boxes at `128x128` and readable at roughly `30x30` screen pixels.
 - Keep resource sheets horizontal with exactly five `128x128` frames.
 - Preserve transparent backgrounds so controls can provide hover and state auras.
+- Keep compact resource frames readable at roughly `30x30` screen pixels.
 - Use strong silhouettes and dark outlines that survive mobile scaling.
 - Never encode gameplay state into filenames or separate UI booleans.
 - Update this document and `ResourceIndicator` together if frame count or display range changes.
@@ -124,10 +125,10 @@ Five standalone SVGs under `assets/icons/changes/` describe qualitative directio
 | Positive | `positive.svg` | Green up arrow |
 | Really positive | `really-positive.svg` | Double green up arrow |
 
-Pair a change glyph with a resource, faction, or deck identity icon. A substantial Treasury gain can be rendered as:
+Pair a change glyph with a resource, faction, or deck identity icon. A substantial Gold gain can be rendered as:
 
 ```text
-[img=32x32]res://assets/icons/resources/treasury.svg[/img][img=24x24]res://assets/icons/changes/positive.svg[/img]
+[img=32x32]res://assets/icons/resources/gold.svg[/img][img=24x24]res://assets/icons/changes/positive.svg[/img]
 ```
 
 The arrow set remains available for concise authored consequence prose, but the live HUD uses the indicator channels directly. While a drag is armed, the UI projects `ResourceEffect` and `FactionEffect` operations in authored order without applying or storing projected state. Resource and faction Power gains target the next ring segment with a thicker neutral-light overlay; losses target the current emphasized segment with a thicker neutral-dark overlay. Both communicate magnitude through directional length: absolute deltas below `10` fill one third, deltas from `10` through `19` fill two thirds, and deltas of `20` or more fill the complete segment. Gains fill forward from the segment start and losses fill backward from its end. At maximum, a gain anchors its partial fill against the final segment's end and adds a connected proportional light continuation stroke after the ring. At zero, a loss anchors against the first segment's start and adds a connected proportional dark continuation stroke with a neutral outline before the ring. The extra strokes sit in the open bottom gap and make continued overflow/underflow visible. Bounded faction state remains clamped; an authored outward effect at exactly zero or maximum retains its attempted direction only in this endpoint visualization. Larger changes also use stronger opacity, and zero draws no overlay. Neutral brightness preserves the underlying identity accent.
@@ -162,7 +163,7 @@ The small drag/swipe instruction sits directly beneath the main card prompt with
 
 The event card and radial choice-hint layout share the same event-area center. Hint distance accounts for both the card and panel rectangles, so diagonal layouts from three through nine choices clear the card while remaining within the event area. At the `675x1200` portrait reference, the card narrows to `364` pixels and decree panels to `175` pixels. Left/Right panels can extend `22` pixels into the SafeArea margin and tuck about `20` pixels beneath the card; the card remains above them while most of each panel stays readable. Wider event areas interpolate toward the previous `460`-pixel card and `205`-pixel panels. Desktop opens at `1280x720`, while expanded canvas stretching retains the portrait reference for phone-shaped displays. Authors must keep `PreviewText` concise enough to fit.
 
-The four faction indicators keep full-size portraits, rings, and Loyalty badges at narrow widths. Like resources, they remain equal `ExpandFill` controls and naturally share the available row width above a `116`-pixel minimum. The two resource indicators similarly retain their ring geometry while using a `126`-pixel minimum and responsive gaps.
+The four faction indicators keep full-size portraits, rings, and Loyalty badges at narrow widths. They remain equal `ExpandFill` controls and naturally share the available row width above a `116`-pixel minimum. Food and Gold instead retain fixed `54x54` icon controls at the right edge of the shared state row, adding a label beneath when indicator names are enabled and leaving the expanding active-deck container to absorb width changes. Active decks no longer spend horizontal space on a permanent heading; their rounded square tiles can therefore fill more of the row before reaching the resources.
 
 The drag must also align with the assigned direction. For any single active choice, the direction is Up, the neutral prompt says `SWIPE UP`, and sideways/downward movement does not arm the choice. The choice panel itself distinguishes an acknowledgement from a mandatory decree or outcome.
 
@@ -172,4 +173,4 @@ The `Feudal Simulator` menu uses the same near-black, dark timber, and aged-gold
 
 The initial primary action receives a visible gold focus outline. An auto-switching text-plus-glyph legend identifies the current pointer/touch selection action or keyboard/gamepad navigation, select, and back controls beneath the action panel. Arrow keys or D-pad move through the main actions and Options; opening Options or the abandonment overlay transfers focus into that layer, and closing it restores focus to its opener. Escape/controller cancel closes the abandonment overlay first, then Options, and exits only from the top-level menu. Gameplay cancel returns to this menu through the same path as the header Menu button when no card drag is active.
 
-Options replaces the action stack in the same framed panel. Tutorial enablement, fullscreen, faction-name visibility, reduced motion, and tap-to-continue outcomes persist in `user://settings.cfg`; tutorial enablement is visible and defaults on but has no behavior yet. Reset Settings to Defaults updates every toggle immediately and writes one default configuration. Abandon Run appears only when Continue is available and opens a dark, blocking confirmation overlay before deletion. Faction names default to visible. Reduced motion removes card return, keyboard-choice tweens, and focus-state interpolation while retaining each static target. Timed outcomes remain the default; enabling tap-to-continue removes the automatic result delay and requires a deliberate card tap, Enter, or Space.
+Options replaces the action stack in the same framed panel. Tutorial enablement, fullscreen, indicator-name visibility, reduced motion, and tap-to-continue outcomes persist in `user://settings.cfg`; tutorial enablement is visible and defaults on but has no behavior yet. Reset Settings to Defaults updates every toggle immediately and writes one default configuration. Abandon Run appears only when Continue is available and opens a dark, blocking confirmation overlay before deletion. Faction and resource names default to visible. Reduced motion removes card return, keyboard-choice tweens, and focus-state interpolation while retaining each static target. Timed outcomes remain the default; enabling tap-to-continue removes the automatic result delay and requires a deliberate card tap, Enter, or Space.

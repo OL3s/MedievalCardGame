@@ -54,7 +54,7 @@ public static class HudAssets
         return resourceId switch
         {
             KingdomResourceId.Food => "res://assets/sprites/resources/food_sheet.svg",
-            KingdomResourceId.Treasury => "res://assets/sprites/resources/treasury_sheet.svg",
+            KingdomResourceId.Gold => "res://assets/sprites/resources/gold_sheet.svg",
             _ => string.Empty,
         };
     }
@@ -64,7 +64,7 @@ public static class HudAssets
         return resourceId switch
         {
             KingdomResourceId.Food => "res://assets/icons/resources/food.svg",
-            KingdomResourceId.Treasury => "res://assets/icons/resources/treasury.svg",
+            KingdomResourceId.Gold => "res://assets/icons/resources/gold.svg",
             _ => string.Empty,
         };
     }
@@ -74,7 +74,7 @@ public static class HudAssets
         return resourceId switch
         {
             KingdomResourceId.Food => new Color("8ea65b"),
-            KingdomResourceId.Treasury => new Color("d5aa4e"),
+            KingdomResourceId.Gold => new Color("d5aa4e"),
             _ => Colors.White,
         };
     }

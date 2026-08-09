@@ -42,7 +42,7 @@ KINGDOM STATE
 
 Resources:
 - Food
-- Treasury
+- Gold
 
 Factions:
 - Military
@@ -273,7 +273,7 @@ Live choice previews use the HUD channels directly. Affected resource and factio
 
 Example:
 
-- Treasury +50 is displayed as Treasury icon + Really positive icon
+- Gold +50 is displayed as Gold icon + Really positive icon
 
 Exact values remain available only to backend rules and developer diagnostics.
 
@@ -373,7 +373,7 @@ Examples:
 
 Food < 20
 
-Treasury >= 50
+Gold >= 50
 
 Military.Power > 60
 
@@ -549,7 +549,7 @@ Examples:
 
 Food +20
 
-Treasury -30
+Gold -30
 
 
 FACTION EFFECT
@@ -740,7 +740,7 @@ CHOICE SYSTEM
 
 Every event uses one dynamic Choices[] list.
 
-Unavailable choices are hidden. A Border Invasion can therefore show Attack only when Military Power is at least 30, Hire mercenaries only when Treasury is at least 25, and its unconditional Accept their demands fallback in every state. Strong and wealthy rulers see all three choices; weak and poor rulers see only the fallback.
+Unavailable choices are hidden. A Border Invasion can therefore show Attack only when Military Power is at least 30, Hire mercenaries only when Gold is at least 25, and its unconditional Accept their demands fallback in every state. Strong and wealthy rulers see all three choices; weak and poor rulers see only the fallback.
 
 Every event must retain at least one valid choice in every state where it can appear. Prefer an unconditional fallback. When one choice replaces another, use opposite conditions so both cannot appear together.
 
@@ -769,7 +769,7 @@ Three choices:
 Four choices:
 - Ask the Church
 - Send the Military
-- Pay from Treasury
+- Pay with Gold
 - Ignore the issue
 
 The meaning is defined through:
@@ -900,7 +900,7 @@ Desktop arrow input for one through four choices uses the same alignment and com
 
 GUI STRUCTURE
 
-The portrait reference canvas is 675 x 1200. Desktop opens in a 1280 x 720 window while expanded canvas stretching preserves that portrait contract on phone-shaped displays. The event card, decree panels, faction spacing, and resource spacing compress at narrow widths and interpolate back toward the roomier desktop geometry. Side decree panels may extend into the horizontal safe margin and sit no more than a small edge beneath the centered card; their readable content must remain exposed.
+The portrait reference canvas is 675 x 1200. Desktop opens in a 1280 x 720 window while expanded canvas stretching preserves that portrait contract on phone-shaped displays. The event card, decree panels, and faction spacing compress at narrow widths and interpolate back toward the roomier desktop geometry. Side decree panels may extend into the horizontal safe margin and sit no more than a small edge beneath the centered card; their readable content must remain exposed.
 
 Control prompts pair concise text with reusable SVG input glyphs and show only the last meaningfully used touch, pointer, keyboard, or gamepad category. Mobile defaults to touch; desktop defaults to gamepad when a controller is connected and keyboard otherwise. They switch immediately when another category is used or a controller is connected, and fall back when the active controller disconnects. Keyboard directions use the familiar Up-over-Left/Down/Right PC key cluster, while gamepad directions use a separate generic pad. Icons supplement text rather than replacing action names, and gamepad glyphs avoid assuming one controller brand.
 
@@ -914,7 +914,7 @@ Before an interactive run:
 - Show Exit Game
 - New Run replaces the old autosave
 - Exit Game closes the application without changing the autosave
-- Options include tutorial enablement, fullscreen, faction-name visibility, reduced motion, and tap-to-continue outcomes
+- Options include tutorial enablement, fullscreen, indicator-name visibility, reduced motion, and tap-to-continue outcomes
 - Tutorial enablement defaults on, but does not alter gameplay until the tutorial is implemented
 - Options can reset every preference to its default value
 - Options can abandon a valid saved run after confirmation
@@ -964,16 +964,18 @@ Do not show exact Power or Loyalty numbers in the player GUI.
 
 Higher Power emphasizes more ring segments; lower Power emphasizes fewer. The portrait, indicator bounds, background, and 45-pixel ring radius remain fixed.
 
-Faction names are visible by default. Hiding them in Options restores the original compact row and recenters the same ring geometry.
+Faction and resource names are visible by default. Hiding them in Options restores the original compact faction row, removes the resource labels, and recenters the same ring geometry.
 
 
-ACTIVE DECK BAR
+COMBINED STATE BAR
 
 Directly below the factions:
 
 - Left-to-right HBoxContainer
-- Displays every active deck
+- Displays every active deck from the left
 - Includes Default
+- Places Food and Gold at the right edge of the same row
+- Uses one compact visual footprint for deck and resource indicators
 - Icons only
 
 Example:
@@ -989,6 +991,8 @@ When a deck is removed:
 Each deck must provide an SVG icon through DeckResource.Icon.
 
 The active deck bar shows icons rather than permanent text labels. DisplayName may appear as a qualitative tooltip.
+
+Food and Gold remain numeric resources rather than decks. Their position in the same presentation row does not change state ownership.
 
 
 CENTRE EVENT AREA
@@ -1018,27 +1022,30 @@ After release:
 - Continue to NextEvent or normal selection
 
 
-BOTTOM RESOURCE BAR
+COMPACT RESOURCE INDICATORS
 
-A bottom HBoxContainer displays:
+The right side of the active-deck row displays:
 
 - Food
-- Treasury
+- Gold
 
 Each resource displays:
 
-- One frame from a five-frame SVG texture sheet
-- A four-segment ring matching the image's qualitative value level, including zero emphasized segments
+- One simplified frame from a five-frame SVG texture sheet
+- A thick four-segment ring matching the image's qualitative value level, including zero emphasized segments
+- The same 54x54 footprint as an active-deck tile
 - A qualitative tooltip when useful
+
+When indicator names are enabled, one `ACTIVE DECKS` label appears in uppercase beneath the deck tiles, aligned with the first tile and using the same named height as Food and Gold.
 
 Each resource also has a dedicated standalone SVG icon for menus, effects, editor tooling and other future UI contexts.
 
-The frame index is calculated from the resource's percentage of its display maximum. The same index emphasizes zero through four ring segments, so both the image and the segmented line communicate the current broad value. Choice previews use the same three-tier neutral-light gain and neutral-dark loss overlays and focused/unfocused states as faction Power.
+The frame index is calculated from the resource's percentage of its display maximum. The same index emphasizes zero through four ring segments, so both the simplified image and the segmented line communicate the current broad value. Choice previews use the same three-tier neutral-light gain and neutral-dark loss overlays and focused/unfocused states as faction Power.
 
 Examples:
 
-- Food progresses from dry bent wheat to a full golden sheaf with a small apple accent
-- Treasury progresses from a broken coin to a large coin bag
+- Food progresses from dry bent wheat to a broad golden sheaf
+- Gold progresses from a broken coin to a coin bag
 
 Do not show exact resource numbers or continuous progress bars in the player GUI.
 
@@ -1046,17 +1053,16 @@ Do not show exact resource numbers or continuous progress bars in the player GUI
 GODOT SCENE STRUCTURE
 
 GameScreen
-└── MainVBox
-    ├── FactionBarCenter
-    │   └── FactionHBox
-    ├── ActiveDeckBar
-    │   └── ActiveDeckHBox
-    ├── EventArea
-    │   └── EventCard
-    └── ResourceBar
-        └── ResourceHBox
+└── SafeArea
+    └── MainVBox
+        ├── FactionHBox
+        ├── DeckRow
+        │   ├── ActiveDeckHBox
+        │   └── ResourceHBox
+        └── EventArea
+            └── EventCard
 
-Persistent GUI bars render above EventArea. The dragged event card must pass beneath the header, faction bar, active deck bar, run-end panel and resource bar so state UI is always visible.
+Persistent GUI bars render above EventArea. The dragged event card must pass beneath the header, faction bar, combined state bar, and run-end panel so state UI is always visible.
 
 
 RUNTIME SYSTEMS
@@ -1107,7 +1113,7 @@ MINIMAL SAVE DATA
 Resources:
 
 - Food
-- Treasury
+- Gold
 
 Factions:
 

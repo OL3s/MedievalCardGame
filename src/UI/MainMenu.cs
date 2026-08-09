@@ -31,7 +31,7 @@ public partial class MainMenu : Control
     private CheckButton _tutorialToggle = null!;
     private CheckButton _fullscreenToggle = null!;
     private OptionButton _previewResolutionOption = null!;
-    private CheckButton _showFactionNamesToggle = null!;
+    private CheckButton _showIndicatorNamesToggle = null!;
     private CheckButton _reduceMotionToggle = null!;
     private CheckButton _tapToAdvanceToggle = null!;
     private Control _abandonRunConfirmation = null!;
@@ -56,7 +56,7 @@ public partial class MainMenu : Control
         _tutorialToggle = GetNode<CheckButton>("%TutorialToggle");
         _fullscreenToggle = GetNode<CheckButton>("%FullscreenToggle");
         _previewResolutionOption = GetNode<OptionButton>("%PreviewResolutionOption");
-        _showFactionNamesToggle = GetNode<CheckButton>("%ShowFactionNamesToggle");
+        _showIndicatorNamesToggle = GetNode<CheckButton>("%ShowIndicatorNamesToggle");
         _reduceMotionToggle = GetNode<CheckButton>("%ReduceMotionToggle");
         _tapToAdvanceToggle = GetNode<CheckButton>("%TapToAdvanceToggle");
         _abandonRunConfirmation = GetNode<Control>("%AbandonRunConfirmation");
@@ -67,7 +67,7 @@ public partial class MainMenu : Control
             _tutorialToggle,
             _fullscreenToggle,
             _previewResolutionOption,
-            _showFactionNamesToggle,
+            _showIndicatorNamesToggle,
             _reduceMotionToggle,
             _tapToAdvanceToggle,
             _resetSettingsButton,
@@ -99,7 +99,7 @@ public partial class MainMenu : Control
         _confirmAbandonButton.Pressed += ConfirmAbandonRun;
         _tutorialToggle.Toggled += GameSettings.SetEnableTutorial;
         _fullscreenToggle.Toggled += GameSettings.SetFullscreen;
-        _showFactionNamesToggle.Toggled += GameSettings.SetShowFactionNames;
+        _showIndicatorNamesToggle.Toggled += GameSettings.SetShowIndicatorNames;
         _reduceMotionToggle.Toggled += GameSettings.SetReduceMotion;
         _tapToAdvanceToggle.Toggled += GameSettings.SetTapToAdvanceResults;
         _previewResolutionOption.ItemSelected += OnPreviewResolutionSelected;
@@ -151,7 +151,7 @@ public partial class MainMenu : Control
         _previewResolutionOption.AddItem("Desktop (1280 x 720)", (int)PreviewResolution.Desktop);
         _previewResolutionOption.AddItem("Phone (675 x 1200)", (int)PreviewResolution.Phone);
         _previewResolutionOption.Select((int)GameSettings.CurrentPreviewResolution);
-        _showFactionNamesToggle.SetPressedNoSignal(GameSettings.ShowFactionNames);
+        _showIndicatorNamesToggle.SetPressedNoSignal(GameSettings.ShowIndicatorNames);
         _reduceMotionToggle.SetPressedNoSignal(GameSettings.ReduceMotion);
         _tapToAdvanceToggle.SetPressedNoSignal(GameSettings.TapToAdvanceResults);
     }

@@ -4,11 +4,15 @@ namespace MedievalCardGame.UI;
 
 public static class DeckIconBadge
 {
+    public const float BadgeWidth = 54.0f;
+    public const float BadgeHeight = 54.0f;
+
     public static PanelContainer Create(Texture2D? texture, string tooltip)
     {
         PanelContainer badge = new()
         {
-            CustomMinimumSize = new Vector2(44.0f, 40.0f),
+            CustomMinimumSize = new Vector2(BadgeWidth, BadgeHeight),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
             MouseFilter = Control.MouseFilterEnum.Stop,
             TooltipText = tooltip,
         };
@@ -20,20 +24,20 @@ public static class DeckIconBadge
             BorderWidthTop = 1,
             BorderWidthRight = 1,
             BorderWidthBottom = 1,
-            CornerRadiusTopLeft = 10,
-            CornerRadiusTopRight = 10,
-            CornerRadiusBottomRight = 10,
-            CornerRadiusBottomLeft = 10,
-            ContentMarginLeft = 10.0f,
-            ContentMarginTop = 8.0f,
-            ContentMarginRight = 10.0f,
-            ContentMarginBottom = 8.0f,
+            CornerRadiusTopLeft = 16,
+            CornerRadiusTopRight = 16,
+            CornerRadiusBottomRight = 16,
+            CornerRadiusBottomLeft = 16,
+            ContentMarginLeft = 9.0f,
+            ContentMarginTop = 9.0f,
+            ContentMarginRight = 9.0f,
+            ContentMarginBottom = 9.0f,
         });
 
         badge.AddChild(new TextureRect
         {
             Texture = texture,
-            CustomMinimumSize = new Vector2(34.0f, 34.0f),
+            CustomMinimumSize = new Vector2(36.0f, 36.0f),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore,
