@@ -1,6 +1,7 @@
 # Godot-generated imports and editor state.
 .godot/
 .import/
+*.import
 
 # C# and IDE build artifacts.
 .mono/

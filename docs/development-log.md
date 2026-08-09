@@ -2,6 +2,29 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-09: Ignore Godot Import Metadata
+
+Scope:
+
+- Added `*.import` to `.gitignore` so Godot-generated SVG import metadata does not dirty the worktree after asset scans.
+- Removed legacy tracked SVG import metadata from version control; Godot recreates it locally when needed.
+
+Decisions:
+
+- Source SVGs remain tracked and are the canonical asset inputs. Import settings use Godot defaults until explicit per-asset settings are required.
+- The generated `.godot/` cache and all generated `*.import` sidecars remain local-only.
+
+Validation completed:
+
+```text
+dotnet build MedievalCardGame.sln
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Build, editor import, interactive startup, and seeded autoplay passed. Re-running Godot import recreated local SVG metadata without producing Git status entries because all `*.import` files are now ignored. The editor check emitted the known non-fatal Android EditorSettings shutdown diagnostic.
+
 ## 2026-08-09: Expanded Active-Deck Tiles
 
 Scope:
