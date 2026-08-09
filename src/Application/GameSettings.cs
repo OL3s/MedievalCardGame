@@ -3,6 +3,12 @@ using MedievalCardGame.Diagnostics;
 
 namespace MedievalCardGame.Application;
 
+public enum PreviewResolution
+{
+    Desktop,
+    Phone,
+}
+
 public static class GameSettings
 {
     private const string SettingsPath = "user://settings.cfg";
@@ -11,12 +17,16 @@ public static class GameSettings
     private const bool DefaultReduceMotion = false;
     private const bool DefaultTapToAdvanceResults = false;
     private const bool DefaultEnableTutorial = true;
+    private const PreviewResolution DefaultPreviewResolution = PreviewResolution.Desktop;
+    private static readonly Vector2I DesktopWindowSize = new(1280, 720);
+    private static readonly Vector2I PhoneWindowSize = new(675, 1200);
 
     public static bool Fullscreen { get; private set; } = DefaultFullscreen;
     public static bool ShowFactionNames { get; private set; } = DefaultShowFactionNames;
     public static bool ReduceMotion { get; private set; } = DefaultReduceMotion;
     public static bool TapToAdvanceResults { get; private set; } = DefaultTapToAdvanceResults;
     public static bool EnableTutorial { get; private set; } = DefaultEnableTutorial;
+    public static PreviewResolution CurrentPreviewResolution { get; private set; } = DefaultPreviewResolution;
 
     public static void Load()
     {
@@ -40,15 +50,28 @@ public static class GameSettings
             EnableTutorial = config
                 .GetValue("gameplay", "enable_tutorial", DefaultEnableTutorial)
                 .AsBool();
+            int savedResolution = config
+                .GetValue("display", "preview_resolution", (int)DefaultPreviewResolution)
+                .AsInt32();
+            CurrentPreviewResolution = Enum.IsDefined((PreviewResolution)savedResolution)
+                ? (PreviewResolution)savedResolution
+                : DefaultPreviewResolution;
         }
 
-        ApplyFullscreen();
+        ApplyDisplaySettings();
     }
 
     public static void SetFullscreen(bool enabled)
     {
         Fullscreen = enabled;
-        ApplyFullscreen();
+        ApplyDisplaySettings();
+        Save();
+    }
+
+    public static void SetPreviewResolution(PreviewResolution resolution)
+    {
+        CurrentPreviewResolution = resolution;
+        ApplyDisplaySettings();
         Save();
     }
 
@@ -79,13 +102,13 @@ public static class GameSettings
     public static bool ResetToDefaults(out string error)
     {
         SetDefaults();
-        ApplyFullscreen();
+        ApplyDisplaySettings();
         return TrySave(out error);
     }
 
-    private static void ApplyFullscreen()
+    private static void ApplyDisplaySettings()
     {
-        if (DisplayServer.GetName() == "headless")
+        if (DisplayServer.GetName() == "headless" || OS.HasFeature("mobile"))
         {
             return;
         }
@@ -94,6 +117,13 @@ public static class GameSettings
             Fullscreen
                 ? DisplayServer.WindowMode.Fullscreen
                 : DisplayServer.WindowMode.Windowed);
+        if (!Fullscreen)
+        {
+            DisplayServer.WindowSetSize(
+                CurrentPreviewResolution == PreviewResolution.Phone
+                    ? PhoneWindowSize
+                    : DesktopWindowSize);
+        }
     }
 
     private static void SetDefaults()
@@ -103,6 +133,7 @@ public static class GameSettings
         ReduceMotion = DefaultReduceMotion;
         TapToAdvanceResults = DefaultTapToAdvanceResults;
         EnableTutorial = DefaultEnableTutorial;
+        CurrentPreviewResolution = DefaultPreviewResolution;
     }
 
     private static void Save()
@@ -117,6 +148,7 @@ public static class GameSettings
     {
         ConfigFile config = new();
         config.SetValue("display", "fullscreen", Fullscreen);
+        config.SetValue("display", "preview_resolution", (int)CurrentPreviewResolution);
         config.SetValue("display", "show_faction_names", ShowFactionNames);
         config.SetValue("accessibility", "reduce_motion", ReduceMotion);
         config.SetValue("accessibility", "tap_to_advance_results", TapToAdvanceResults);

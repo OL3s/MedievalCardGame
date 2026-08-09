@@ -90,6 +90,9 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add focused menu navigation and analog-stick card dragging with explicit controller release/cancel actions.
 - [x] Pair controls with reusable text-plus-SVG hints that detect connected controllers and auto-switch to the last meaningful pointer, touch, keyboard, or gamepad input.
 - [x] Refine resource progression art to match the faction portraits' bold outlined visual style.
+- [x] Add the crowned ruler menu mark and simplify the mobile HUD's header and resource tray framing.
+- [x] Reserve the in-game header center safe area with a smaller title and icon-only menu control.
+- [x] Add persisted desktop and phone preview-resolution options.
 - [ ] Add text-scale, contrast, and additional color-independent state options.
 - [ ] Add pause, settings, credits, and run-summary screens.
 

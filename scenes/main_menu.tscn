@@ -1,6 +1,7 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/UI/MainMenu.cs" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/icons/factions/ruler.svg" id="2_ruler"]
 
 [sub_resource type="StyleBoxFlat" id="Style_menu_panel"]
 bg_color = Color(0.09, 0.066, 0.052, 0.98)
@@ -155,13 +156,25 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="TopSpacer" type="Control" parent="SafeArea/MainColumn"]
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Title" type="Label" parent="SafeArea/MainColumn"]
+[node name="Branding" type="VBoxContainer" parent="SafeArea/MainColumn"]
+layout_mode = 2
+theme_override_constants/separation = -14
+
+[node name="RulerMark" type="TextureRect" parent="SafeArea/MainColumn/Branding"]
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+texture = ExtResource("2_ruler")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="SafeArea/MainColumn/Branding"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.81, 0.55, 1)
+theme_override_constants/line_spacing = -16
 theme_override_font_sizes/font_size = 54
 text = "FEUDAL\nSIMULATOR"
 horizontal_alignment = 1
@@ -288,6 +301,14 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
 theme_override_font_sizes/font_size = 18
 text = "Fullscreen"
+
+[node name="PreviewResolutionOption" type="OptionButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+tooltip_text = "Choose the desktop preview window size"
+theme_override_colors/font_color = Color(0.82, 0.75, 0.63, 1)
+theme_override_font_sizes/font_size = 18
 
 [node name="ShowFactionNamesToggle" type="CheckButton" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true

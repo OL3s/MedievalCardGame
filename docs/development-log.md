@@ -2,6 +2,33 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-09: Crowned Menu Mark and Clearer Mobile HUD
+
+Scope:
+
+- Added the supplied crowned ruler SVG as the main-menu mark above the Feudal Simulator title.
+- Replaced the framed in-game header with a borderless, square-cornered color band spanning the full top edge.
+- Removed the bottom resource panel wrapper while preserving its resource indicators and responsive spacing.
+- Reduced the in-game title and replaced the text menu action with a compact SVG icon so the header center remains open around phone camera cutouts.
+- Added a persisted desktop-preview choice between `1280x720` and `675x1200`; mobile platforms retain their physical display size.
+- Tightened the main-menu ruler mark, title, and title-line spacing without compressing the menu controls; the crest now slightly overlaps the title lockup.
+
+Decisions:
+
+- The menu mark lives beside the faction avatars in `assets/icons/factions/` because it uses the same 128px avatar construction and palette.
+- Resources remain a persistent HUD row; only their decorative container was removed.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+The build completed with zero warnings/errors. Editor import, interactive headless startup, and seeded autoplay completed successfully. The preview-resolution setting remains inert in headless mode by design.
+
 ## 2026-08-08: Non-Gradle Android Debug Export
 
 Scope:

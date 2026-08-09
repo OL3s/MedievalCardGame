@@ -141,7 +141,7 @@ State mutation logs are emitted where the mutation is owned: resource, faction, 
 
 Current event, active choices, calculated directions, drag state, result presentation, derived Influence, and live Godot resources are never saved. See [`persistence.md`](persistence.md).
 
-Fullscreen, faction-name visibility, reduced motion, tap-to-advance, and tutorial enablement are player preferences in `user://settings.cfg`, separate from run persistence. Faction names and tutorial enablement default to visible/on; timed outcome advancement remains the default. Reduced motion disables card tweens and focus-state interpolation without removing the static 120%-focused, 80%-unfocused, direction, or magnitude cues. Tutorial enablement has no gameplay consumer yet. `GameSettings.ResetToDefaults` restores and writes every default in one operation for both Options and CLI.
+Fullscreen, desktop preview resolution, faction-name visibility, reduced motion, tap-to-advance, and tutorial enablement are player preferences in `user://settings.cfg`, separate from run persistence. Desktop preview resolution defaults to `1280x720` and can switch to `675x1200`; it resizes only windowed non-mobile builds. Faction names and tutorial enablement default to visible/on; timed outcome advancement remains the default. Reduced motion disables card tweens and focus-state interpolation without removing the static 120%-focused, 80%-unfocused, direction, or magnitude cues. Tutorial enablement has no gameplay consumer yet. `GameSettings.ResetToDefaults` restores and writes every default in one operation for both Options and CLI.
 
 ## Autoplay Flow
 

@@ -41,7 +41,7 @@ public partial class GameScreen : Control
     private Control _choiceHintLayer = null!;
     private EventCard _eventCard = null!;
     private Label _runLabel = null!;
-    private Button _menuButton = null!;
+    private TextureButton _menuButton = null!;
     private PanelContainer _resultPanel = null!;
     private Label _resultLabel = null!;
     private Button _restartButton = null!;
@@ -60,7 +60,7 @@ public partial class GameScreen : Control
         _choiceHintLayer = GetNode<Control>("%ChoiceHintLayer");
         _eventCard = GetNode<EventCard>("%EventCard");
         _runLabel = GetNode<Label>("%RunLabel");
-        _menuButton = GetNode<Button>("%MenuButton");
+        _menuButton = GetNode<TextureButton>("%MenuButton");
         _resultPanel = GetNode<PanelContainer>("%ResultPanel");
         _resultLabel = GetNode<Label>("%ResultLabel");
         _restartButton = GetNode<Button>("%RestartButton");
