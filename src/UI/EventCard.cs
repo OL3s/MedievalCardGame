@@ -306,6 +306,7 @@ public partial class EventCard : PanelContainer
     {
         _choices = Array.Empty<EventChoice>();
         _directions = Array.Empty<Vector2>();
+        _previewIndex = -1;
         _interactionEnabled = false;
         IsResultTapEnabled = tapToAdvance;
         ResultProgress = tapToAdvance ? -1.0f : 0.0f;
@@ -618,7 +619,6 @@ public partial class EventCard : PanelContainer
 
         _interactionEnabled = false;
         ClearKeyboardHold();
-        SetPreview(-1);
         ReturnToRest();
         CompleteChoiceCommit(index);
     }
@@ -627,7 +627,6 @@ public partial class EventCard : PanelContainer
     {
         ClearKeyboardHold();
         _keyboardAnimating = false;
-        SetPreview(-1);
         ChoiceCommitted?.Invoke(index);
     }
 

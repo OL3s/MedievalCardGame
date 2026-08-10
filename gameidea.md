@@ -1010,7 +1010,7 @@ While dragging:
 - Remain neutral until the commit threshold is crossed
 - Highlight the closest choice only beyond the threshold
 - Replace the card body with PreviewText
-- Show qualitative expected effects on affected faction and resource indicators
+- Show qualitative expected effects on affected faction and resource indicators, plus transparent added/removed deck tiles
 - Restore the event body and clear effects when returned to neutral
 
 After release:

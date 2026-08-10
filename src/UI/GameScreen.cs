@@ -32,6 +32,7 @@ public partial class GameScreen : Control
 
     private readonly Dictionary<FactionId, FactionIndicator> _factionViews = new();
     private readonly Dictionary<KingdomResourceId, ResourceIndicator> _resourceViews = new();
+    private readonly Dictionary<string, DeckIconBadge> _deckViews = new(StringComparer.Ordinal);
     private readonly Texture2D?[] _loyaltyGlyphs = new Texture2D?[HudAssets.LoyaltyStateCount];
     private readonly List<ChoiceHintView> _choiceHints = new();
 
@@ -39,6 +40,7 @@ public partial class GameScreen : Control
     private HBoxContainer _deckRow = null!;
     private VBoxContainer _deckSection = null!;
     private HBoxContainer _deckBar = null!;
+    private Control _deckPreviewLayer = null!;
     private HBoxContainer _resourceBar = null!;
     private Label _deckHeading = null!;
     private Control _choiceHintLayer = null!;
@@ -61,6 +63,7 @@ public partial class GameScreen : Control
         _deckRow = GetNode<HBoxContainer>("%DeckRow");
         _deckSection = GetNode<VBoxContainer>("%DeckSection");
         _deckBar = GetNode<HBoxContainer>("%ActiveDeckHBox");
+        _deckPreviewLayer = GetNode<Control>("%DeckPreviewLayer");
         _resourceBar = GetNode<HBoxContainer>("%ResourceHBox");
         _deckHeading = GetNode<Label>("%DeckHeading");
         _choiceHintLayer = GetNode<Control>("%ChoiceHintLayer");
@@ -330,12 +333,44 @@ public partial class GameScreen : Control
 
     private void RebuildDeckBar()
     {
-        ClearChildren(_deckBar);
+        HashSet<string> activeDeckIds = _session.State.ActiveDecks
+            .Select(deck => deck.Id)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (string deckId in _deckViews.Keys.ToArray())
+        {
+            if (activeDeckIds.Contains(deckId))
+            {
+                continue;
+            }
+
+            FadeOutPreviewAddition(_deckViews[deckId]);
+            _deckViews.Remove(deckId);
+        }
 
         foreach (DeckResource deck in _session.State.ActiveDecks)
         {
-            _deckBar.AddChild(DeckIconBadge.Create(deck.Icon, deck.DisplayName));
+            if (_deckViews.TryGetValue(deck.Id, out DeckIconBadge? badge))
+            {
+                badge.SetPreviewState(DeckPreviewState.Default);
+            }
+            else
+            {
+                AddDeckBadge(deck);
+            }
         }
+
+        for (int index = 0; index < _session.State.ActiveDecks.Count; index++)
+        {
+            _deckBar.MoveChild(_deckViews[_session.State.ActiveDecks[index].Id], index);
+        }
+    }
+
+    private void AddDeckBadge(DeckResource deck)
+    {
+        DeckIconBadge badge = DeckIconBadge.Create(deck.Icon, deck.DisplayName);
+        _deckBar.AddChild(badge);
+        _deckViews[deck.Id] = badge;
     }
 
     private void BuildChoiceHints(IReadOnlyList<EventChoice> choices)
@@ -539,6 +574,7 @@ public partial class GameScreen : Control
     private void ClearChoiceHints()
     {
         ClearConsequencePreviews();
+        ClearDeckPreviews();
         _choiceHints.Clear();
         _choiceDirections = Array.Empty<Vector2>();
         ClearChildren(_choiceHintLayer);
@@ -549,6 +585,7 @@ public partial class GameScreen : Control
         ClearConsequencePreviews();
         if (previewIndex < 0 || previewIndex >= _session.ActiveChoices.Count)
         {
+            ClearDeckPreviews();
             return;
         }
 
@@ -592,6 +629,8 @@ public partial class GameScreen : Control
                     break;
             }
         }
+
+        UpdateDeckPreviews(choice);
 
         foreach ((KingdomResourceId resourceId, int projectedValue) in projectedResources)
         {
@@ -677,6 +716,165 @@ public partial class GameScreen : Control
         {
             indicator.SetConsequencePreview(null, string.Empty);
         }
+    }
+
+    private void UpdateDeckPreviews(EventChoice choice)
+    {
+        Dictionary<string, DeckPreviewState> previewStates = new(StringComparer.Ordinal);
+        List<DeckResource> additions = new();
+
+        foreach (EffectAbstract effect in choice.Effects)
+        {
+            if (effect is SuccessionEffect successionEffect)
+            {
+                RemovePreviewDeck("heir", previewStates, additions);
+                foreach (string deckId in successionEffect.RulerSpecificDeckIds)
+                {
+                    RemovePreviewDeck(deckId, previewStates, additions);
+                }
+
+                if (successionEffect.NewRelationshipDeck is not null)
+                {
+                    RemovePreviewDeck("single", previewStates, additions);
+                    RemovePreviewDeck("married", previewStates, additions);
+                    AddPreviewDeck(successionEffect.NewRelationshipDeck, previewStates, additions);
+                }
+
+                continue;
+            }
+
+            if (effect is not DeckEffect deckEffect)
+            {
+                continue;
+            }
+
+            string targetId = string.IsNullOrWhiteSpace(deckEffect.ReplacedOrRemovedDeckId)
+                ? deckEffect.Deck?.Id ?? string.Empty
+                : deckEffect.ReplacedOrRemovedDeckId;
+            switch (deckEffect.Operation)
+            {
+                case DeckOperation.Add when deckEffect.Deck is not null:
+                    AddPreviewDeck(deckEffect.Deck, previewStates, additions);
+                    break;
+
+                case DeckOperation.Remove:
+                    RemovePreviewDeck(targetId, previewStates, additions);
+                    break;
+
+                case DeckOperation.Replace when deckEffect.Deck is not null:
+                    RemovePreviewDeck(targetId, previewStates, additions);
+                    AddPreviewDeck(deckEffect.Deck, previewStates, additions);
+                    break;
+            }
+
+        }
+
+        if (previewStates.Count == 0)
+        {
+            ClearDeckPreviews();
+            return;
+        }
+
+        foreach (DeckResource deck in _session.State.ActiveDecks)
+        {
+            _deckViews[deck.Id].SetPreviewState(
+                previewStates.GetValueOrDefault(deck.Id, DeckPreviewState.Unfocused));
+        }
+
+        foreach (DeckResource deck in additions)
+        {
+            if (!_deckViews.TryGetValue(deck.Id, out DeckIconBadge? badge))
+            {
+                AddDeckBadge(deck);
+                _deckViews[deck.Id].ShowAsAddedPreview();
+            }
+            else
+            {
+                badge.SetPreviewState(DeckPreviewState.Added);
+            }
+        }
+
+        foreach (string deckId in _deckViews.Keys.ToArray())
+        {
+            if (!_session.State.ActiveDecks.Any(deck => deck.Id == deckId)
+                && !additions.Any(deck => deck.Id == deckId))
+            {
+                FadeOutPreviewAddition(_deckViews[deckId]);
+                _deckViews.Remove(deckId);
+            }
+        }
+    }
+
+    private void AddPreviewDeck(
+        DeckResource deck,
+        Dictionary<string, DeckPreviewState> previewStates,
+        List<DeckResource> additions)
+    {
+        if (_session.State.ActiveDecks.Any(activeDeck => activeDeck.Id == deck.Id))
+        {
+            if (previewStates.GetValueOrDefault(deck.Id) == DeckPreviewState.Removed)
+            {
+                previewStates.Remove(deck.Id);
+            }
+
+            return;
+        }
+
+        if (additions.Any(addedDeck => addedDeck.Id == deck.Id))
+        {
+            return;
+        }
+
+        previewStates[deck.Id] = DeckPreviewState.Added;
+        additions.Add(deck);
+    }
+
+    private void RemovePreviewDeck(
+        string deckId,
+        Dictionary<string, DeckPreviewState> previewStates,
+        List<DeckResource> additions)
+    {
+        if (string.IsNullOrWhiteSpace(deckId))
+        {
+            return;
+        }
+
+        int additionIndex = additions.FindIndex(deck => deck.Id == deckId);
+        if (additionIndex >= 0)
+        {
+            additions.RemoveAt(additionIndex);
+            previewStates.Remove(deckId);
+        }
+        else if (_session.State.ActiveDecks.Any(deck => deck.Id == deckId))
+        {
+            previewStates[deckId] = DeckPreviewState.Removed;
+        }
+    }
+
+    private void ClearDeckPreviews()
+    {
+        foreach (DeckResource deck in _session.State.ActiveDecks)
+        {
+            if (_deckViews.TryGetValue(deck.Id, out DeckIconBadge? badge))
+            {
+                badge.SetPreviewState(DeckPreviewState.Default);
+            }
+        }
+
+        foreach (string deckId in _deckViews.Keys.ToArray())
+        {
+            if (!_session.State.ActiveDecks.Any(deck => deck.Id == deckId))
+            {
+                FadeOutPreviewAddition(_deckViews[deckId]);
+                _deckViews.Remove(deckId);
+            }
+        }
+    }
+
+    private void FadeOutPreviewAddition(DeckIconBadge badge)
+    {
+        badge.Reparent(_deckPreviewLayer, true);
+        badge.FadeOutAndQueueFree();
     }
 
     private void UnfocusIndicatorsWithoutConsequences()

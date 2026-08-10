@@ -633,7 +633,7 @@ public partial class AssetGallery : Control
                 _presentedPaths.Add(iconPath);
             }
 
-            PanelContainer badge = DeckIconBadge.Create(deck.Icon, deck.DisplayName);
+            DeckIconBadge badge = DeckIconBadge.Create(deck.Icon, deck.DisplayName);
             flow.AddChild(CreatePreviewCard(
                 deck.DisplayName,
                 badge,

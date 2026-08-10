@@ -25,7 +25,7 @@ The repository contains an early playable vertical slice:
 - BBCode event descriptions with bold text and inline SVG icon support.
 - Five reusable qualitative arrow glyphs for icon-based consequence prose.
 - Auto-switching SVG control hints for the last meaningful pointer, touch, keyboard, or gamepad input.
-- Shared three-tier directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, plus persistent Loyalty expressions with direction-and-magnitude arrow markers and default/focused/unfocused realm-indicator states.
+- Shared three-tier directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, persistent Loyalty expressions with direction-and-magnitude arrow markers, and animated transient deck-addition/removal previews.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
 - Four fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional indicator names.
 - Five-frame, simplified SVG realm sheets paired with thick four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
@@ -111,7 +111,7 @@ Release builds keep interactive logging disabled by default. Autoplay always ena
 
 ## Controls
 
-Press or touch the event card, then drag it toward one of the surrounding decrees. The card remains neutral until it crosses the commit threshold. Beyond that threshold, the card body shows the decree and affected faction/resource indicators show qualitative expected changes. Dragging back to the center restores the event and clears every preview.
+Press or touch the event card, then drag it toward one of the surrounding decrees. The card remains neutral until it crosses the commit threshold. Beyond that threshold, the card body shows the decree, affected faction/resource indicators show qualitative expected changes, and deck changes appear as transient tiles in the active-deck row. Dragging back to the center restores the event and clears every preview.
 
 Release beyond the threshold to commit the highlighted decree, or release near the center to cancel. A committed card returns to the center and shows its result while a circular line fills toward the next event. Options can replace this default timer with a deliberate tap, Enter, or Space on the result card.
 

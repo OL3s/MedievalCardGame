@@ -69,6 +69,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Keep the draggable card beneath persistent HUD components.
 - [ ] Replace prototype SVG art with final production iconography.
 - [x] Show qualitative faction/resource consequence previews without revealing exact values.
+- [x] Preview deck additions and removals as animated transient active-deck tiles with smooth commit and cancellation transitions.
 - [x] Transform a committed event card into its result state before drawing the next event.
 - [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
 - [x] Map bounded faction Power to zero through four faction-colored Strength segments and Loyalty to five persistent expression states.

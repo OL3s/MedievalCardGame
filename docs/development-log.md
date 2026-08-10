@@ -2,6 +2,41 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-10: Transient Deck Consequence Previews
+
+Scope:
+
+- Added animated choice-preview states to active-deck tiles.
+- Showed newly added decks as transparent tiles and retained removed decks while a choice is armed.
+- Simulated ordered add, remove, and replace deck effects without mutating the active-deck state until commitment.
+- Added succession cleanup and relationship-deck changes to the same preview projection.
+- Changed removal previews to full-opacity enlarged tiles so the outgoing deck is as prominent as the incoming effect.
+- Made every deck tile transition reversible from its current visual state, including owned tiles returning from focused or unfocused preview states to neutral.
+- Reconciled active deck IDs on result refresh instead of rebuilding the HBox, preserving in-progress reverse transitions through commitment.
+- Fixed commitment clearing the armed preview before effects resolved, which discarded the projected addition and recreated it in the default state.
+- Moved scale and opacity animation to an inner visual so HBox layout sorting cannot reset a tile's scale during the return transition.
+
+Decisions:
+
+- Added deck tiles grow into the row; returning to neutral moves them to a non-layout layer, where they fade out without allowing rapid preview changes to accumulate HBox layout slots. Removed tiles shrink and fade, while unaffected deck tiles use the existing unfocused treatment.
+- Replacements and succession retain outgoing tiles and display incoming tiles together; green `+` and rust `-` markers distinguish additions and removals.
+- Deck preview state is transient UI only and is not added to kingdom state, event content, or saves.
+- Commitment is not a neutral cancellation: the armed projection remains available until resolved state reconciles the row.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include src/UI/DeckIconBadge.cs src/UI/GameScreen.cs src/UI/EventCard.cs src/Dev/AssetGallery.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting, build, editor import, interactive startup, and seeded autoplay passed. The editor check emitted the known non-fatal Android EditorSettings shutdown diagnostic.
+
+A temporary renderer-backed capture restored the current autosave and exercised `marriage-proposal` through the real `EventCard` commit path without writing the save. Frame diagnostics confirmed one retained incoming badge interpolating from translucent `120%` to opaque `100%`, unchanged badges interpolating from `80%` to `100%`, and the outgoing badge fading independently. The temporary capture scene and script were removed; verified review evidence remains outside the repository at `/tmp/opencode/deck-transition-fixed.gif`. The earlier `/tmp/opencode/deck-transition.gif` was discarded as evidence because its readable frame was black.
+
 ## 2026-08-09: Centered Three-Choice Side Decrees
 
 Scope:
