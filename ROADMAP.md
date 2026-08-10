@@ -86,6 +86,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Open desktop builds in a standard 16:9 window while preserving the portrait mobile reference through expanded canvas stretching.
 - [ ] Improve layouts for tablets, mobile landscape, unusually narrow devices, and platform safe areas.
 - [x] Add two-step animated arrow-key swipes and context-sensitive Escape behavior.
+- [x] Center the side decree panels for three-choice events without changing their diagonal input directions.
 - [x] Validate card-aware radial hints for one through nine choices and add numbered keyboard selection above four.
 - [x] Add focused menu navigation and analog-stick card dragging with explicit controller release/cancel actions.
 - [x] Pair controls with reusable text-plus-SVG hints that detect connected controllers and auto-switch to the last meaningful pointer, touch, keyboard, or gamepad input.

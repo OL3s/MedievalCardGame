@@ -475,6 +475,12 @@ public partial class GameScreen : Control
                 baseDistance,
                 Mathf.Min(horizontalClearance, verticalClearance));
             Vector2 position = layerCenter + direction * distance - hintHalfSize;
+            if (directions.Count == 3 && index > 0)
+            {
+                // Keep the diagonal input directions while making the side decrees easier to scan.
+                position.Y = layerCenter.Y - hintHalfSize.Y;
+            }
+
             position.X = Mathf.Clamp(
                 position.X,
                 -horizontalBleed,

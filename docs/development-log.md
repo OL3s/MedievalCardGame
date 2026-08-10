@@ -2,6 +2,29 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-09: Centered Three-Choice Side Decrees
+
+Scope:
+
+- Positioned the Left and Right decree panels on the event card's vertical center for exactly three active choices.
+- Kept the underlying lower-diagonal runtime directions unchanged for pointer, keyboard, and controller selection.
+
+Decisions:
+
+- This is a presentation-only adjustment: choice order, calculated directions, alignment thresholds, and saved state remain unchanged.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include src/UI/GameScreen.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+```
+
+Formatting, build, editor import, interactive startup, and seeded autoplay passed. The editor check emitted the known non-fatal Android EditorSettings shutdown diagnostic.
+
 ## 2026-08-09: Ignore Godot Import Metadata
 
 Scope:
