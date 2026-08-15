@@ -75,15 +75,6 @@ public partial class AssetGallery : Control
         new("Really positive", "res://assets/icons/changes/really-positive.svg"),
     };
 
-    private static readonly string[] ResourceTierNames =
-    {
-        "Depleted",
-        "Scarce",
-        "Steady",
-        "Abundant",
-        "Overflowing",
-    };
-
     private readonly HashSet<string> _presentedPaths = new(StringComparer.Ordinal);
     private readonly List<DevPreviewPanel> _previewPanels = new();
     private readonly List<string> _discoveredPaths = new();
@@ -313,13 +304,13 @@ public partial class AssetGallery : Control
 
             HFlowContainer frames = CreateFlow();
             section.AddChild(frames);
-            for (int index = 0; index < ResourceIndicator.FrameCount; index++)
+            foreach (ResourceBand band in Enum.GetValues<ResourceBand>())
             {
                 ResourceIndicator indicator = new();
                 indicator.Configure(displayName, texture, color);
-                indicator.SetValue(index * 20);
+                indicator.SetValue(ResourceBands.GetMinimum(band));
                 frames.AddChild(CreatePreviewCard(
-                    ResourceTierNames[index],
+                    band.ToString(),
                     indicator,
                     sheetPath,
                     new Vector2(154.0f, 154.0f)));
@@ -732,7 +723,22 @@ public partial class AssetGallery : Control
         HFlowContainer flow = CreateFlow();
         section.AddChild(flow);
 
-        ContentCatalog catalog = Catalog ?? DemoContent.CreateCatalog();
+        ContentCatalog? catalog = Catalog;
+        if (catalog is null)
+        {
+            if (!ContentCatalogLoader.TryLoad(
+                    ContentCatalogLoader.DefaultManifestPath,
+                    out ContentCatalog? loadedCatalog,
+                    out string error)
+                || loadedCatalog is null)
+            {
+                section.AddChild(DevUi.Label(error, 16, DevUi.MutedText));
+                return;
+            }
+
+            catalog = loadedCatalog;
+        }
+
         foreach (DeckResource deck in catalog.Decks.Values.OrderBy(
                      deck => deck.Id,
                      StringComparer.Ordinal))

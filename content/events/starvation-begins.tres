@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_k42jn"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_ecf3s"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_b5mim"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="4_x27bs"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_hl3g0"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="6_w5etv"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="7_8lix8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_7ux75"]
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="9_jkwk3"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10_teopd"]
+
+[sub_resource type="Resource" id="Resource_2c8k5"]
+script = ExtResource("4_x27bs")
+DeckId = "starvation"
+
+[sub_resource type="Resource" id="Resource_0yaht"]
+script = ExtResource("5_hl3g0")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_mpafs"]
+script = ExtResource("1_k42jn")
+PreviewText = "Order strict rationing"
+ResultText = "Ration seals appear on every market stall. Starvation now shapes every decision."
+Effects = Array[ExtResource("3_b5mim")]([SubResource("Resource_2c8k5"), SubResource("Resource_0yaht")])
+
+[sub_resource type="Resource" id="Resource_iyxb4"]
+script = ExtResource("6_w5etv")
+Comparison = 1
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_ui8ge"]
+script = ExtResource("7_8lix8")
+DeckId = "starvation"
+MustBeActive = false
+
+[sub_resource type="Resource" id="Resource_oc7hv"]
+script = ExtResource("9_jkwk3")
+Comparison = 2
+WeightChange = 100.0
+
+[resource]
+script = ExtResource("10_teopd")
+Id = "starvation-begins"
+Title = "The Last Sacks of Grain"
+Description = "[img=32x32]res://assets/icons/decks/starvation.svg[/img]
+Storehouse ledgers reveal a truth the court can no longer hide: the kingdom is starving."
+BaseWeight = 2.0
+Conditions = Array[ExtResource("2_ecf3s")]([SubResource("Resource_iyxb4"), SubResource("Resource_ui8ge")])
+WeightModifiers = Array[ExtResource("8_7ux75")]([SubResource("Resource_oc7hv")])
+Choices = Array[ExtResource("1_k42jn")]([SubResource("Resource_mpafs")])

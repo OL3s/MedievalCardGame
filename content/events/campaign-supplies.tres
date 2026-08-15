@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_jyax6"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_ytiaq"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_7a68l"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_i5rx2"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_u2rlh"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_k5mnx"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_yx0uw"]
+
+[sub_resource type="Resource" id="Resource_v8nul"]
+script = ExtResource("4_i5rx2")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_458qr"]
+script = ExtResource("5_u2rlh")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_8f7p8"]
+script = ExtResource("1_jyax6")
+PreviewText = "Buy supplies at any price"
+ResultText = "The army marches with full wagons while moneylenders count the remaining gold."
+Effects = Array[ExtResource("3_7a68l")]([SubResource("Resource_v8nul"), SubResource("Resource_458qr")])
+
+[sub_resource type="Resource" id="Resource_tu3oj"]
+script = ExtResource("4_i5rx2")
+Change = 2
+
+[sub_resource type="Resource" id="Resource_aapxp"]
+script = ExtResource("5_u2rlh")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_85wcu"]
+script = ExtResource("5_u2rlh")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_0ngyi"]
+script = ExtResource("1_jyax6")
+PreviewText = "Requisition village stores"
+ResultText = "The soldiers eat. The villages remember who emptied their barns."
+Effects = Array[ExtResource("3_7a68l")]([SubResource("Resource_tu3oj"), SubResource("Resource_aapxp"), SubResource("Resource_85wcu")])
+
+[resource]
+script = ExtResource("7_yx0uw")
+Id = "campaign-supplies"
+Title = "The Cost of Campaign"
+Description = "[img=32x32]res://assets/icons/decks/war.svg[/img]
+The marshal warns that the army has three days of supplies. Someone must bear the burden."
+BaseWeight = 8.0
+Choices = Array[ExtResource("1_jyax6")]([SubResource("Resource_8f7p8"), SubResource("Resource_0ngyi")])

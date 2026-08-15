@@ -6,7 +6,14 @@ namespace MedievalCardGame.Data.Effects;
 [GlobalClass]
 public partial class QueueEventEffect : EffectAbstract
 {
-    [Export] public EventAbstract? Event { get; set; }
+    [Export] public string EventId { get; set; } = string.Empty;
+
+    public EventAbstract? Event { get; private set; }
+
+    internal void BindEvent(EventAbstract eventResource)
+    {
+        Event = eventResource;
+    }
 
     public override void Apply(GameSession session)
     {

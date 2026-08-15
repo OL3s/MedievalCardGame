@@ -11,10 +11,10 @@ The repository contains an early playable vertical slice:
 - Two kingdom resources: Food and Gold.
 - Four political and social factions: Military, Nobility, Church, and Peasantry.
 - Resources, faction Power, and faction Loyalty accumulate debt below `0` and overcharge above `100`; both faction values use a normal `0..100` scale and start at `50`.
-- Named five-band Power and Loyalty metrics share exact domain thresholds with the HUD; event and choice availability must use these tags instead of raw faction thresholds.
+- Named five-band resource, Power, and Loyalty metrics share exact domain thresholds with the HUD; event and choice availability uses these tags instead of raw thresholds.
 - Decks used as state, including Peace, War, Single, Married, Heir, and Starvation.
 - Condition-driven events and choices.
-- Resource, faction, deck, succession, queue, and game-over effects.
+- Six consistent signed change tags for additive resource and faction effects, plus deck, succession, queue, and game-over effects.
 - Separate weighted selection of a deck and then an event.
 - Follow-up event priority, cooldowns, appearance limits, and deck suppression.
 - Runtime-generated radial directions for one through nine valid choices.
@@ -44,7 +44,7 @@ The repository contains an early playable vertical slice:
 - A derived lifetime level using 35-percent compounding XP costs, with live projected progress and an animated terminal award.
 - Deterministic progression assertions for succession, scoring, levels, saves, profiles, and heir-safe game over.
 
-Editor-authored content files, final art, audio, complete accessibility settings, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
+The current event and deck graph is editor-authored through standalone `.tres` resources and one stable manifest. Final art, audio, complete accessibility settings, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
 
 ## Requirements
 
@@ -156,7 +156,8 @@ The gameplay header shows the current turn and reign above projected dynasty XP 
 | `src/Domain/` | Runtime kingdom state and shared enums |
 | `src/Data/` | Data-driven event, deck, condition, modifier, and effect resources |
 | `src/Systems/` | Selection, resolution, deck, layout, and session rules |
-| `src/Content/` | Temporary code-authored prototype content |
+| `src/Content/` | Manifest loading, stable-ID binding, and content validation |
+| `content/` | Production deck/event `.tres` resources and stable manifest |
 | `src/Application/` | Interactive/CLI startup dispatch |
 | `src/Cli/` | Argument parsing and autoplay simulation |
 | `src/Diagnostics/` | Structured terminal logging |
@@ -164,6 +165,7 @@ The gameplay header shows the current turn and reign above projected dynasty XP 
 | `src/UI/` | Card interaction and game-screen presentation |
 | `src/Dev/` | Debug-only preview and future authoring tools |
 | `docs/` | Architecture, authoring, status, and contributor context |
+| `docs/planned-events.md` | Foundation targets, faction programs, revolt slots, and prototype review |
 | `ROADMAP.md` | Prioritized implementation plan |
 | `AGENTS.md` | Short operating guide for future coding agents |
 

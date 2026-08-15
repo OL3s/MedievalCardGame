@@ -6,6 +6,15 @@ public enum KingdomResourceId
     Gold,
 }
 
+public enum ResourceBand
+{
+    Depleted,
+    Scarce,
+    Steady,
+    Abundant,
+    Overflowing,
+}
+
 public enum FactionId
 {
     Military,
@@ -57,10 +66,15 @@ public enum ComparisonOperator
     GreaterThan,
 }
 
-public enum ValueOperation
+public enum ValueChange
 {
-    Add,
-    Set,
+    Unspecified,
+    MinorLoss,
+    ModerateLoss,
+    MajorLoss,
+    MinorGain,
+    ModerateGain,
+    MajorGain,
 }
 
 public enum DeckOperation

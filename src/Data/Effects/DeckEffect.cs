@@ -9,7 +9,14 @@ public partial class DeckEffect : EffectAbstract
 {
     [Export] public DeckOperation Operation { get; set; }
     [Export] public string ReplacedOrRemovedDeckId { get; set; } = string.Empty;
-    [Export] public DeckResource? Deck { get; set; }
+    [Export] public string DeckId { get; set; } = string.Empty;
+
+    public DeckResource? Deck { get; private set; }
+
+    internal void BindDeck(DeckResource? deck)
+    {
+        Deck = deck;
+    }
 
     public override void Apply(GameSession session)
     {

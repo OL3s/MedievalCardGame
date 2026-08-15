@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DeckResource" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_wg8aw"]
+[ext_resource type="Resource" path="res://content/events/child-born.tres" id="2_0bmqr"]
+[ext_resource type="Resource" path="res://content/events/household-accounts.tres" id="3_nx3np"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/married.svg" id="4_c2gtt"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="5_ijbgi"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="6_5ocfu"]
+
+[resource]
+script = ExtResource("6_5ocfu")
+Id = "married"
+DisplayName = "Royal Household"
+Icon = ExtResource("4_c2gtt")
+BaseWeight = 2.0
+Events = Array[ExtResource("1_wg8aw")]([ExtResource("2_0bmqr"), ExtResource("3_nx3np")])
+SuppressedDeckIds = PackedStringArray("single")

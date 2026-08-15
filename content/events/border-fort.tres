@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_86iva"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_ed46x"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_cge0a"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="4_cmgbl"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_n61op"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_xtrfo"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7_0xl3y"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_k0h22"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_7cf0t"]
+
+[sub_resource type="Resource" id="Resource_o0i0c"]
+script = ExtResource("3_cge0a")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="Resource_d6kx3"]
+script = ExtResource("4_cmgbl")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_ybyke"]
+script = ExtResource("6_xtrfo")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_k7qld"]
+script = ExtResource("7_0xl3y")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_ior0u"]
+script = ExtResource("1_86iva")
+PreviewText = "Garrison the fort"
+ResultText = "A disciplined garrison retakes the walls. The pass is guarded without drawing the realm into war."
+Conditions = Array[ExtResource("2_ed46x")]([SubResource("Resource_o0i0c"), SubResource("Resource_d6kx3")])
+Effects = Array[ExtResource("5_n61op")]([SubResource("Resource_ybyke"), SubResource("Resource_k7qld")])
+
+[sub_resource type="Resource" id="Resource_1s2v0"]
+script = ExtResource("7_0xl3y")
+FactionId = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_iolie"]
+script = ExtResource("7_0xl3y")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_7e2y4"]
+script = ExtResource("7_0xl3y")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_7hk12"]
+script = ExtResource("1_86iva")
+PreviewText = "Lease it to a noble house"
+ResultText = "A border lord takes the keys and expands his private retinue in the crown's name."
+Effects = Array[ExtResource("5_n61op")]([SubResource("Resource_1s2v0"), SubResource("Resource_iolie"), SubResource("Resource_7e2y4")])
+
+[sub_resource type="Resource" id="Resource_oij5d"]
+script = ExtResource("7_0xl3y")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_u5fba"]
+script = ExtResource("1_86iva")
+PreviewText = "Leave the pass open"
+ResultText = "The ruin stands empty. Traders pass freely, but raiders now test the frontier."
+Effects = Array[ExtResource("5_n61op")]([SubResource("Resource_oij5d")])
+
+[resource]
+script = ExtResource("9_7cf0t")
+Id = "border-fort"
+Title = "The Border Fort"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]
+[b]A ruined fort commands the only pass through the northern hills.[/b] The marshal asks for men and stone."
+BaseWeight = 4.0
+Choices = Array[ExtResource("1_86iva")]([SubResource("Resource_ior0u"), SubResource("Resource_7hk12"), SubResource("Resource_u5fba")])
+Cooldown = 3

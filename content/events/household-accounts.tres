@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_15eby"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_k7303"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_w0lj7"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_tthu3"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_ycn7c"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_k07y8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_qxlql"]
+
+[sub_resource type="Resource" id="Resource_5uvf2"]
+script = ExtResource("4_tthu3")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_mh45k"]
+script = ExtResource("5_ycn7c")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_6b2mx"]
+script = ExtResource("1_15eby")
+PreviewText = "Host a splendid court"
+ResultText = "Poets praise the season while clerks calculate its cost."
+Effects = Array[ExtResource("3_w0lj7")]([SubResource("Resource_5uvf2"), SubResource("Resource_mh45k")])
+
+[sub_resource type="Resource" id="Resource_gyedq"]
+script = ExtResource("4_tthu3")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_3qm08"]
+script = ExtResource("5_ycn7c")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_3t1l7"]
+script = ExtResource("1_15eby")
+PreviewText = "Keep a modest household"
+ResultText = "The ledgers improve, though visiting nobles find little to celebrate."
+Effects = Array[ExtResource("3_w0lj7")]([SubResource("Resource_gyedq"), SubResource("Resource_3qm08")])
+
+[resource]
+script = ExtResource("7_qxlql")
+Id = "household-accounts"
+Title = "The Royal Household"
+Description = "[img=32x32]res://assets/icons/decks/married.svg[/img]
+Your consort asks whether the royal household should favor splendor or careful accounts this season."
+BaseWeight = 4.0
+Choices = Array[ExtResource("1_15eby")]([SubResource("Resource_6b2mx"), SubResource("Resource_3t1l7")])
+Cooldown = 2

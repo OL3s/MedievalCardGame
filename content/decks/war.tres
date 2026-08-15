@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DeckResource" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_q45yr"]
+[ext_resource type="Resource" path="res://content/events/campaign-supplies.tres" id="2_em866"]
+[ext_resource type="Resource" path="res://content/events/bloody-battle.tres" id="3_t0euq"]
+[ext_resource type="Resource" path="res://content/events/peace-envoy.tres" id="4_jrty1"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/war.svg" id="5_ll40r"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_w35vh"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="7_7p56w"]
+
+[resource]
+script = ExtResource("7_7p56w")
+Id = "war"
+DisplayName = "War"
+Icon = ExtResource("5_ll40r")
+BaseWeight = 5.0
+Events = Array[ExtResource("1_q45yr")]([ExtResource("2_em866"), ExtResource("3_t0euq"), ExtResource("4_jrty1")])
+SuppressedDeckIds = PackedStringArray("peace")

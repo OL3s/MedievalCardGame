@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DeckResource" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_1qtdo"]
+[ext_resource type="Resource" path="res://content/events/empty-markets.tres" id="2_jjftr"]
+[ext_resource type="Resource" path="res://content/events/famine-labor.tres" id="3_amvg4"]
+[ext_resource type="Resource" path="res://content/events/bread-riot-death.tres" id="4_ru6bi"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/starvation.svg" id="5_3nwq4"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_c5pa4"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="7_n0x2t"]
+
+[resource]
+script = ExtResource("7_n0x2t")
+Id = "starvation"
+DisplayName = "Starvation"
+Icon = ExtResource("5_3nwq4")
+BaseWeight = 8.0
+Events = Array[ExtResource("1_1qtdo")]([ExtResource("2_jjftr"), ExtResource("3_amvg4"), ExtResource("4_ru6bi")])

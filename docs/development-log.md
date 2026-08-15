@@ -2,6 +2,47 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Tagged Event Schema and `.tres` Content Pipeline
+
+Scope:
+
+- Added shared Depleted-through-Overflowing resource bands and changed resource conditions and weight modifiers from raw thresholds to visible tags.
+- Replaced 23 arbitrary resource/faction delta values with six signed `ValueChange` tags resolving consistently to `-20`, `-10`, `-5`, `+5`, `+10`, and `+20`.
+- Removed unused absolute Set operations from ordinary resource and faction effects.
+- Added ordered `EffectProjection` and `FactionPowerScaledResourceEffect`; faction Power bands resolve at `50%`, `75%`, `100%`, `150%`, and `200%` with deterministic rounding.
+- Added deck-level weight modifiers and verified the planned revolt danger curve of weights `2`, `4`, `6`, `8`, and `10` across Power bands.
+- Replaced live cross-content authoring references with stable deck/event IDs resolved and validated against one canonical catalog graph.
+- Added `ContentManifest` and `ContentCatalogLoader`, migrated all seven decks and twenty-two events to standalone `.tres` resources, switched interactive startup, autoplay, tests, and developer tools to the manifest, and removed `DemoContent.cs`.
+- Expanded catalog validation for resource tags, value-change tags, null entries/effects/modifiers, raw faction weighting, suppression IDs, deck conditions and weight modifiers, deck transitions, queues, follow-ups, and succession references. Deck events must be the canonical instances explicitly registered by the manifest.
+- Corrected selection to choose a deck before evaluating that deck's event weights, so random event modifiers in unselected decks cannot perturb deck selection.
+- Kept the Asset Gallery directly runnable by loading the production manifest when a parent scene has not injected its catalog.
+- Expanded `docs/content-authoring.md` into the onboarding manual for deciding when to add decks, events, choices, conditions, and follow-ups.
+- Added `docs/planned-events.md` with the 125-event foundation, 380-event long-term target, faction identity matrix, high/low Power and high-Loyalty slots, four ten-event revolt decks, onset rules, and migrated prototype review.
+
+Decisions:
+
+- Requirements and consequences are independent: a Scarce resource requirement may expose a MajorLoss choice that enters debt.
+- Most decision events should provide two unconditional responses and one gated special response.
+- Faction Power represents capacity and may scale outcome magnitude; Loyalty controls willingness and access.
+- Hostile Loyalty enables an authored revolt-onset event. The resulting revolt deck persists until an authored resolution, may coexist with other revolts, and becomes both more frequent and more severe at higher Power.
+- Stable IDs remain gameplay and save identity; `.tres` paths are loading metadata.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+git diff --check
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. Interactive startup and seeded autoplay loaded the production manifest and exercised deck-first selection, resource-band conditions, tagged effects, deck replacement, and the stable-ID wedding follow-up. All twelve deterministic checks passed, including resource boundaries, tag resolution, ordered Power scaling, deck weight bands, manifest serialization and registry enforcement, standalone production resources, canonical stable-ID binding, saves, progression, and UI binding.
+
+Next recommended task: author the four revolt deck resources and their first vertical-slice onset, pressure, and resolution events from the slots in `docs/planned-events.md`.
+
 ## 2026-08-15: Thin Overflow Overlays and Undecorated Loyalty
 
 Scope:

@@ -703,41 +703,12 @@ public partial class GameScreen : Control
         }
 
         EventChoice choice = _session.ActiveChoices[previewIndex];
-        Dictionary<KingdomResourceId, int> projectedResources = new();
-        Dictionary<(FactionId FactionId, FactionProperty Property), int> projectedFactions = new();
-
-        foreach (EffectAbstract effect in choice.Effects)
-        {
-            switch (effect)
-            {
-                case ResourceEffect resourceEffect:
-                    int resourceValue = projectedResources.GetValueOrDefault(
-                        resourceEffect.ResourceId,
-                        _session.State.GetResource(resourceEffect.ResourceId));
-                    projectedResources[resourceEffect.ResourceId] = resourceEffect.Operation == ValueOperation.Set
-                        ? resourceEffect.Value
-                        : KingdomState.BoundInteger((long)resourceValue + resourceEffect.Value);
-                    break;
-
-                case FactionEffect factionEffect:
-                    (FactionId FactionId, FactionProperty Property) key =
-                        (factionEffect.FactionId, factionEffect.Property);
-                    int factionValue = projectedFactions.GetValueOrDefault(
-                        key,
-                        _session.State.GetFactionValue(key.FactionId, key.Property));
-                    long requestedValue = factionEffect.Operation == ValueOperation.Set
-                        ? factionEffect.Value
-                        : (long)factionValue + factionEffect.Value;
-                    projectedFactions[key] = KingdomState.BoundFactionValue(
-                        key.Property,
-                        requestedValue);
-                    break;
-            }
-        }
+        EffectProjection projection = new(_session.State);
+        projection.Apply(choice.Effects);
 
         UpdateDeckPreviews(choice);
 
-        foreach ((KingdomResourceId resourceId, int projectedValue) in projectedResources)
+        foreach ((KingdomResourceId resourceId, int projectedValue) in projection.Resources)
         {
             int delta = KingdomState.BoundInteger(
                 (long)projectedValue - _session.State.GetResource(resourceId));
@@ -748,7 +719,7 @@ public partial class GameScreen : Control
         }
 
         Dictionary<FactionId, List<(FactionProperty Property, int Delta)>> factionChanges = new();
-        foreach (((FactionId factionId, FactionProperty property), int projectedValue) in projectedFactions)
+        foreach (((FactionId factionId, FactionProperty property), int projectedValue) in projection.Factions)
         {
             if (!factionChanges.TryGetValue(
                     factionId,
@@ -776,7 +747,7 @@ public partial class GameScreen : Control
                 if (property == FactionProperty.Power)
                 {
                     strengthDelta = delta;
-                    projectedStrength = projectedFactions[(factionId, property)];
+                    projectedStrength = projection.Factions[(factionId, property)];
                 }
                 else
                 {

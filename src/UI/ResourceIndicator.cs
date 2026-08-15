@@ -1,5 +1,6 @@
 using Godot;
 using MedievalCardGame.Application;
+using MedievalCardGame.Domain;
 
 namespace MedievalCardGame.UI;
 
@@ -123,15 +124,9 @@ public partial class ResourceIndicator : ConsequenceIndicator
         QueueRedraw();
     }
 
-    public static int CalculateFrameIndex(int value, int maximumValue = MaximumDisplayValue)
+    public static int CalculateFrameIndex(int value)
     {
-        if (maximumValue <= 0)
-        {
-            return 0;
-        }
-
-        float ratio = Mathf.Clamp(value / (float)maximumValue, 0.0f, 1.0f);
-        return Mathf.Min(Mathf.FloorToInt(ratio * FrameCount), FrameCount - 1);
+        return (int)ResourceBands.GetBand(value);
     }
 
     public static int CalculatePreviewSegment(int currentLevel, int delta)
@@ -177,7 +172,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
             > MaximumDisplayValue => " (Overcharged)",
             _ => string.Empty,
         };
-        TooltipText = $"{_displayName}: {GetLevelBand(_frameIndex)}{overflow}{consequence}";
+        TooltipText = $"{_displayName}: {ResourceBands.GetBand(_value)}{overflow}{consequence}";
     }
 
     private void CreateNameLabel()
@@ -296,18 +291,6 @@ public partial class ResourceIndicator : ConsequenceIndicator
             color,
             width,
             true);
-    }
-
-    private static string GetLevelBand(int frameIndex)
-    {
-        return frameIndex switch
-        {
-            0 => "Depleted",
-            1 => "Scarce",
-            2 => "Steady",
-            3 => "Abundant",
-            _ => "Overflowing",
-        };
     }
 
     private static Color WithAlpha(Color color, float alpha)

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_oy3io"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_vlg46"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_6afre"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_nudgy"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_rhlgx"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_orvxy"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_tdxq3"]
+
+[sub_resource type="Resource" id="Resource_ickx7"]
+script = ExtResource("4_nudgy")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_8d4n3"]
+script = ExtResource("5_rhlgx")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_birln"]
+script = ExtResource("5_rhlgx")
+FactionId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_dp5jn"]
+script = ExtResource("1_oy3io")
+PreviewText = "Grant the charter"
+ResultText = "Gold fills the royal coffers and guild banners rise above the market. The old houses take offense."
+Effects = Array[ExtResource("3_6afre")]([SubResource("Resource_ickx7"), SubResource("Resource_8d4n3"), SubResource("Resource_birln")])
+
+[sub_resource type="Resource" id="Resource_jxata"]
+script = ExtResource("4_nudgy")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_bhh2b"]
+script = ExtResource("5_rhlgx")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_xmvfv"]
+script = ExtResource("5_rhlgx")
+FactionId = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_236g3"]
+script = ExtResource("1_oy3io")
+PreviewText = "Uphold the noble tolls"
+ResultText = "The lords praise tradition. Several caravans quietly choose roads beyond your border."
+Effects = Array[ExtResource("3_6afre")]([SubResource("Resource_jxata"), SubResource("Resource_bhh2b"), SubResource("Resource_xmvfv")])
+
+[resource]
+script = ExtResource("7_tdxq3")
+Id = "guild-charter"
+Title = "The Guild's Petition"
+Description = "[img=32x32]res://assets/icons/resources/gold.svg[/img]
+[b]The merchants offer an immediate levy.[/b]
+In exchange, they demand freedom from noble tolls."
+BaseWeight = 7.0
+Choices = Array[ExtResource("1_oy3io")]([SubResource("Resource_dp5jn"), SubResource("Resource_236g3")])
+Cooldown = 2

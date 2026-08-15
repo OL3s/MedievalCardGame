@@ -10,7 +10,8 @@ The original concept in [`../gameidea.md`](../gameidea.md) remains the product s
 | [`../EVENT.md`](../EVENT.md) | Canonical event/choice rules, templates, and review contract |
 | [`../ROADMAP.md`](../ROADMAP.md) | Priorities, completed work, and MVP exit criteria |
 | [`architecture.md`](architecture.md) | Runtime layers, state ownership, and event flow |
-| [`content-authoring.md`](content-authoring.md) | Current C# catalog workflow and planned `.tres` boundary |
+| [`content-authoring.md`](content-authoring.md) | Onboarding manual for decks, events, choices, tags, manifest registration, and `.tres` authoring |
+| [`planned-events.md`](planned-events.md) | Foundation and long-term event portfolio, faction programs, revolt slots, and migrated prototype review |
 | [`persistence.md`](persistence.md) | Autosave boundary, schema, validation, and resume behavior |
 | [`cli-testing.md`](cli-testing.md) | Headless autoplay, deterministic seeds, logs, and exit codes |
 | [`ui-visual-language.md`](ui-visual-language.md) | Segmented indicators, resource sheets, preview glyphs, and asset conventions |

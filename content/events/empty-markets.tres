@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_oalws"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_vefbf"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_aerpt"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_m36qm"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="5_ptfpp"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_hl232"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_y715b"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_o36wh"]
+
+[sub_resource type="Resource" id="Resource_1i53p"]
+script = ExtResource("4_m36qm")
+Change = 6
+
+[sub_resource type="Resource" id="Resource_mljft"]
+script = ExtResource("4_m36qm")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="Resource_yod16"]
+script = ExtResource("5_ptfpp")
+Operation = 1
+ReplacedOrRemovedDeckId = "starvation"
+
+[sub_resource type="Resource" id="Resource_2q4vg"]
+script = ExtResource("1_oalws")
+PreviewText = "Purchase foreign grain"
+ResultText = "Ships unload beneath armed guard. For now, the markets fill and starvation recedes."
+Effects = Array[ExtResource("3_aerpt")]([SubResource("Resource_1i53p"), SubResource("Resource_mljft"), SubResource("Resource_yod16")])
+
+[sub_resource type="Resource" id="Resource_l2iqi"]
+script = ExtResource("4_m36qm")
+Change = 4
+
+[sub_resource type="Resource" id="Resource_up7op"]
+script = ExtResource("6_hl232")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_ir2xk"]
+script = ExtResource("1_oalws")
+PreviewText = "Stretch the remaining flour"
+ResultText = "Thin loaves postpone disaster, but hunger remains in every street."
+Effects = Array[ExtResource("3_aerpt")]([SubResource("Resource_l2iqi"), SubResource("Resource_up7op")])
+
+[resource]
+script = ExtResource("8_o36wh")
+Id = "empty-markets"
+Title = "Empty Market Stalls"
+Description = "[img=32x32]res://assets/icons/decks/starvation.svg[/img]
+The capital wakes to bare tables. Grain can still be found abroad, but only at a punishing price."
+BaseWeight = 8.0
+Choices = Array[ExtResource("1_oalws")]([SubResource("Resource_2q4vg"), SubResource("Resource_ir2xk")])

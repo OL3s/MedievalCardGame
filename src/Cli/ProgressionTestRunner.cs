@@ -4,6 +4,7 @@ using MedievalCardGame.Content;
 using MedievalCardGame.Data;
 using MedievalCardGame.Data.Conditions;
 using MedievalCardGame.Data.Effects;
+using MedievalCardGame.Data.Weights;
 using MedievalCardGame.Diagnostics;
 using MedievalCardGame.Domain;
 using MedievalCardGame.Persistence;
@@ -25,7 +26,9 @@ public static class ProgressionTestRunner
             ("heir-safe game over", TestHeirSafeGameOver),
             ("terminal content validation", TestTerminalContentValidation),
             ("unbounded faction values and overflow bands", TestUnboundedFactionValuesAndOverflowBands),
+            ("resource bands and value changes", TestResourceBandsAndValueChanges),
             ("availability requires faction bands", TestAvailabilityRequiresFactionBands),
+            ("content manifest round trip", TestContentManifestRoundTrip),
             ("active save round trip", TestSaveRoundTrip),
             ("profile award idempotency", TestProfileAwardIdempotency),
             ("progression UI binding", () => TestProgressionUi(mainMenuScene, gameScreenScene)),
@@ -79,7 +82,7 @@ public static class ProgressionTestRunner
 
     private static void TestDynastyLifecycle()
     {
-        ContentCatalog catalog = DemoContent.CreateCatalog();
+        ContentCatalog catalog = LoadProductionCatalog();
         KingdomState state = catalog.CreateInitialState();
         Dictionary<FactionId, Godot.Vector2I> initialFactions = Enum.GetValues<FactionId>()
             .ToDictionary(factionId => factionId, state.GetFaction);
@@ -112,7 +115,7 @@ public static class ProgressionTestRunner
 
     private static void TestHeirSafeGameOver()
     {
-        ContentCatalog catalog = DemoContent.CreateCatalog();
+        ContentCatalog catalog = LoadProductionCatalog();
         KingdomState state = catalog.CreateInitialState();
         AddHeir(catalog, state);
         GameSession session = new(state, randomSeed: 42);
@@ -137,7 +140,7 @@ public static class ProgressionTestRunner
         try
         {
             string savePath = System.IO.Path.Combine(directory, "autosave.json");
-            ContentCatalog catalog = DemoContent.CreateCatalog();
+            ContentCatalog catalog = LoadProductionCatalog();
             KingdomState state = catalog.CreateInitialState();
             GameSession session = new(state, randomSeed: 42);
             state.SetResource(KingdomResourceId.Food, -150);
@@ -318,6 +321,204 @@ public static class ProgressionTestRunner
         AssertRawAvailabilityRejected(onChoice: true);
         AssertInvalidBandRejected(powerBand: true);
         AssertInvalidBandRejected(powerBand: false);
+        AssertInvalidResourceBandRejected();
+        AssertInvalidResourceBandWeightRejected();
+        AssertInvalidValueChangeRejected();
+    }
+
+    private static void TestResourceBandsAndValueChanges()
+    {
+        AssertEqual(ResourceBand.Depleted, ResourceBands.GetBand(int.MinValue), "minimum resource band");
+        AssertEqual(ResourceBand.Depleted, ResourceBands.GetBand(19), "Depleted upper boundary");
+        AssertEqual(ResourceBand.Scarce, ResourceBands.GetBand(20), "Scarce lower boundary");
+        AssertEqual(ResourceBand.Scarce, ResourceBands.GetBand(39), "Scarce upper boundary");
+        AssertEqual(ResourceBand.Steady, ResourceBands.GetBand(40), "Steady lower boundary");
+        AssertEqual(ResourceBand.Steady, ResourceBands.GetBand(59), "Steady upper boundary");
+        AssertEqual(ResourceBand.Abundant, ResourceBands.GetBand(60), "Abundant lower boundary");
+        AssertEqual(ResourceBand.Abundant, ResourceBands.GetBand(79), "Abundant upper boundary");
+        AssertEqual(ResourceBand.Overflowing, ResourceBands.GetBand(80), "Overflowing lower boundary");
+        AssertEqual(ResourceBand.Overflowing, ResourceBands.GetBand(int.MaxValue), "maximum resource band");
+
+        AssertEqual(-5, ValueChanges.GetDelta(ValueChange.MinorLoss), "minor loss");
+        AssertEqual(-10, ValueChanges.GetDelta(ValueChange.ModerateLoss), "moderate loss");
+        AssertEqual(-20, ValueChanges.GetDelta(ValueChange.MajorLoss), "major loss");
+        AssertEqual(5, ValueChanges.GetDelta(ValueChange.MinorGain), "minor gain");
+        AssertEqual(10, ValueChanges.GetDelta(ValueChange.ModerateGain), "moderate gain");
+        AssertEqual(20, ValueChanges.GetDelta(ValueChange.MajorGain), "major gain");
+        AssertEqual(50, FactionPowerScaling.GetPercentage(FactionPowerBand.Frail), "Frail multiplier");
+        AssertEqual(75, FactionPowerScaling.GetPercentage(FactionPowerBand.Weak), "Weak multiplier");
+        AssertEqual(100, FactionPowerScaling.GetPercentage(FactionPowerBand.Established), "Established multiplier");
+        AssertEqual(150, FactionPowerScaling.GetPercentage(FactionPowerBand.Strong), "Strong multiplier");
+        AssertEqual(200, FactionPowerScaling.GetPercentage(FactionPowerBand.Dominant), "Dominant multiplier");
+        AssertEqual(3, FactionPowerScaling.ResolveDelta(ValueChange.MinorGain, FactionPowerBand.Frail), "rounded Frail minor gain");
+        AssertEqual(8, FactionPowerScaling.ResolveDelta(ValueChange.ModerateGain, FactionPowerBand.Weak), "rounded Weak moderate gain");
+        AssertEqual(-40, FactionPowerScaling.ResolveDelta(ValueChange.MajorLoss, FactionPowerBand.Dominant), "Dominant major loss");
+
+        KingdomState state = new();
+        state.SetResource(KingdomResourceId.Gold, 20);
+        ResourceCondition scarceGold = new()
+        {
+            ResourceId = KingdomResourceId.Gold,
+            Comparison = ComparisonOperator.GreaterThanOrEqual,
+            BandValue = ResourceBand.Scarce,
+        };
+        Assert(scarceGold.IsMet(state), "Scarce Gold did not satisfy the visible-band requirement.");
+        state.SetResource(KingdomResourceId.Gold, 19);
+        Assert(!scarceGold.IsMet(state), "Depleted Gold satisfied a Scarce requirement.");
+        ResourceWeightModifier depletedPressure = new()
+        {
+            ResourceId = KingdomResourceId.Gold,
+            Comparison = ComparisonOperator.Equal,
+            BandValue = ResourceBand.Depleted,
+            WeightChange = 25.0f,
+        };
+        AssertEqual(
+            25.0f,
+            depletedPressure.GetAdjustment(state, new RandomNumberGenerator()),
+            "resource-band weight modifier");
+
+        GameSession session = new(state, randomSeed: 42);
+        new ResourceEffect
+        {
+            ResourceId = KingdomResourceId.Gold,
+            Change = ValueChange.MajorLoss,
+        }.Apply(session);
+        AssertEqual(-1, state.GetResource(KingdomResourceId.Gold), "tagged resource effect");
+        new FactionEffect
+        {
+            FactionId = FactionId.Peasantry,
+            Property = FactionProperty.Loyalty,
+            Change = ValueChange.ModerateGain,
+        }.Apply(session);
+        AssertEqual(60, state.GetFactionValue(FactionId.Peasantry, FactionProperty.Loyalty), "tagged faction effect");
+
+        state.SetFactionValue(FactionId.Peasantry, FactionProperty.Power, 59);
+        EffectAbstract[] orderedEffects =
+        {
+            new FactionEffect
+            {
+                FactionId = FactionId.Peasantry,
+                Property = FactionProperty.Power,
+                Change = ValueChange.ModerateGain,
+            },
+            new FactionPowerScaledResourceEffect
+            {
+                ResourceId = KingdomResourceId.Food,
+                ScalingFactionId = FactionId.Peasantry,
+                BaseChange = ValueChange.ModerateGain,
+            },
+        };
+        EffectProjection projection = new(state);
+        projection.Apply(orderedEffects);
+        AssertEqual(69, projection.Factions[(FactionId.Peasantry, FactionProperty.Power)], "projected ordered Power");
+        AssertEqual(65, projection.Resources[KingdomResourceId.Food], "projected Strong-scaled Food");
+        foreach (EffectAbstract effect in orderedEffects)
+        {
+            effect.Apply(session);
+        }
+
+        AssertEqual(69, state.GetFactionValue(FactionId.Peasantry, FactionProperty.Power), "resolved ordered Power");
+        AssertEqual(65, state.GetResource(KingdomResourceId.Food), "resolved Strong-scaled Food");
+
+        DeckResource revoltDeck = new() { Id = "peasant-revolt", BaseWeight = 2.0f };
+        foreach (FactionPowerBand band in new[]
+                 {
+                     FactionPowerBand.Weak,
+                     FactionPowerBand.Established,
+                     FactionPowerBand.Strong,
+                     FactionPowerBand.Dominant,
+                 })
+        {
+            revoltDeck.WeightModifiers.Add(new FactionWeightModifier
+            {
+                FactionId = FactionId.Peasantry,
+                Metric = FactionMetric.PowerBand,
+                Comparison = ComparisonOperator.GreaterThanOrEqual,
+                PowerBandValue = band,
+                WeightChange = 2.0f,
+            });
+        }
+
+        EventSelector selector = new(new RandomNumberGenerator(), new EventResolver());
+        foreach ((int power, float expectedWeight) in new[]
+                 {
+                     (19, 2.0f),
+                     (20, 4.0f),
+                     (40, 6.0f),
+                     (60, 8.0f),
+                     (80, 10.0f),
+                 })
+        {
+            state.SetFactionValue(FactionId.Peasantry, FactionProperty.Power, power);
+            AssertEqual(expectedWeight, selector.CalculateDeckWeight(revoltDeck, state), $"revolt weight at {power} Power");
+        }
+    }
+
+    private static void AssertInvalidResourceBandRejected()
+    {
+        DeckResource deck = CreateValidationDeck("invalid-resource-band", out SingleEvent eventResource);
+        eventResource.Conditions.Add(new ResourceCondition
+        {
+            ResourceId = KingdomResourceId.Food,
+            BandValue = (ResourceBand)5,
+        });
+        AssertCatalogRejected(deck, "The catalog accepted an invalid resource-band tag.");
+    }
+
+    private static void AssertInvalidValueChangeRejected()
+    {
+        DeckResource deck = CreateValidationDeck("invalid-value-change", out SingleEvent eventResource);
+        eventResource.Choices[0].Effects.Add(new ResourceEffect
+        {
+            ResourceId = KingdomResourceId.Food,
+            Change = ValueChange.Unspecified,
+        });
+        AssertCatalogRejected(deck, "The catalog accepted an unspecified value-change tag.");
+    }
+
+    private static void AssertInvalidResourceBandWeightRejected()
+    {
+        DeckResource deck = CreateValidationDeck("invalid-resource-weight-band", out SingleEvent eventResource);
+        eventResource.WeightModifiers.Add(new ResourceWeightModifier
+        {
+            ResourceId = KingdomResourceId.Food,
+            BandValue = (ResourceBand)(-1),
+            WeightChange = 10.0f,
+        });
+        AssertCatalogRejected(deck, "The catalog accepted an invalid resource-band weight tag.");
+    }
+
+    private static DeckResource CreateValidationDeck(string eventId, out SingleEvent eventResource)
+    {
+        DeckResource deck = new() { Id = "default", DisplayName = "Default" };
+        eventResource = new SingleEvent
+        {
+            Id = eventId,
+            Title = "Invalid Content",
+            Description = "This content must be rejected.",
+        };
+        eventResource.Choices.Add(new EventChoice
+        {
+            PreviewText = "Continue",
+            ResultText = "Continued.",
+        });
+        deck.Events.Add(eventResource);
+        return deck;
+    }
+
+    private static void AssertCatalogRejected(DeckResource deck, string message)
+    {
+        bool threw = false;
+        try
+        {
+            _ = new ContentCatalog(new[] { deck }, deck.Events, new[] { "default" });
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+
+        Assert(threw, message);
     }
 
     private static void AssertInvalidBandRejected(bool powerBand)
@@ -346,7 +547,7 @@ public static class ProgressionTestRunner
         bool threw = false;
         try
         {
-            _ = new ContentCatalog(new[] { deck }, Array.Empty<EventAbstract>(), new[] { "default" });
+            _ = new ContentCatalog(new[] { deck }, deck.Events, new[] { "default" });
         }
         catch (InvalidOperationException)
         {
@@ -391,7 +592,7 @@ public static class ProgressionTestRunner
         bool threw = false;
         try
         {
-            _ = new ContentCatalog(new[] { deck }, Array.Empty<EventAbstract>(), new[] { "default" });
+            _ = new ContentCatalog(new[] { deck }, deck.Events, new[] { "default" });
         }
         catch (InvalidOperationException)
         {
@@ -430,7 +631,7 @@ public static class ProgressionTestRunner
         bool threw = false;
         try
         {
-            _ = new ContentCatalog(new[] { deck }, Array.Empty<EventAbstract>(), new[] { "default" });
+            _ = new ContentCatalog(new[] { deck }, deck.Events, new[] { "default" });
         }
         catch (InvalidOperationException)
         {
@@ -467,7 +668,7 @@ public static class ProgressionTestRunner
         {
             _ = new ContentCatalog(
                 new[] { onDrawDeck },
-                Array.Empty<EventAbstract>(),
+                onDrawDeck.Events,
                 new[] { "default" });
         }
         catch (InvalidOperationException)
@@ -476,6 +677,117 @@ public static class ProgressionTestRunner
         }
 
         Assert(threw, "The catalog accepted an on-draw game-over effect.");
+    }
+
+    private static void TestContentManifestRoundTrip()
+    {
+        ContentCatalog production = LoadProductionCatalog();
+        AssertEqual(7, production.Decks.Count, "production deck count");
+        AssertEqual(22, production.Events.Count, "production event count");
+        Assert(
+            production.Events.Values.All(eventResource =>
+                eventResource.ResourcePath.StartsWith("res://content/events/", StringComparison.Ordinal)),
+            "A production event is not a standalone content resource.");
+        Assert(production.TryGetEvent("marriage-proposal", out EventAbstract? marriage), "Missing marriage event.");
+        Assert(production.TryGetEvent("wedding-feast", out EventAbstract? wedding), "Missing wedding follow-up.");
+        Assert(
+            ReferenceEquals(marriage!.Choices[0].NextEvent, wedding),
+            "NextEventId did not bind to the canonical follow-up.");
+        DeckEffect marriageTransition = marriage.Choices[0].Effects.OfType<DeckEffect>().Single();
+        Assert(production.TryGetDeck("married", out DeckResource? married), "Missing married deck.");
+        Assert(
+            ReferenceEquals(marriageTransition.Deck, married),
+            "DeckEffect.DeckId did not bind to the canonical deck.");
+
+        DeckResource omittedEventDeck = CreateValidationDeck("omitted-event", out _);
+        AssertCatalogRejected(
+            omittedEventDeck,
+            Array.Empty<EventAbstract>(),
+            "The catalog accepted a deck event omitted from the manifest event registry.");
+
+        DeckResource invalidModifierDeck = CreateValidationDeck("invalid-deck-modifier", out _);
+        invalidModifierDeck.WeightModifiers.Add(new DeckWeightModifier
+        {
+            DeckId = "missing-deck",
+            MustBeActive = true,
+            WeightChange = 1.0f,
+        });
+        AssertCatalogRejected(
+            invalidModifierDeck,
+            invalidModifierDeck.Events,
+            "The catalog accepted a deck weight modifier with an unknown deck ID.");
+
+        string resourcePath = $"user://content-manifest-{Guid.NewGuid():N}.tres";
+        string absolutePath = ProjectSettings.GlobalizePath(resourcePath);
+        try
+        {
+            DeckResource deck = new()
+            {
+                Id = "default",
+                DisplayName = "Default",
+                BaseWeight = 1.0f,
+            };
+            SingleEvent eventResource = new()
+            {
+                Id = "manifest-event",
+                Title = "Manifest Event",
+                Description = "A serialized event is ready for review.",
+            };
+            EventChoice choice = new()
+            {
+                PreviewText = "Continue",
+                ResultText = "The manifest remains intact.",
+            };
+            choice.Effects.Add(new ResourceEffect
+            {
+                ResourceId = KingdomResourceId.Gold,
+                Change = ValueChange.MinorGain,
+            });
+            eventResource.Choices.Add(choice);
+            deck.Events.Add(eventResource);
+
+            ContentManifest manifest = new()
+            {
+                InitialDeckIds = new[] { "default" },
+            };
+            manifest.Decks.Add(deck);
+            manifest.Events.Add(eventResource);
+            AssertEqual(Error.Ok, ResourceSaver.Save(manifest, resourcePath), "manifest save");
+            Assert(
+                ContentCatalogLoader.TryLoad(resourcePath, out ContentCatalog? catalog, out string error),
+                error);
+            Assert(catalog is not null, "The loaded content catalog was null.");
+            Assert(catalog!.TryGetDeck("default", out _), "The loaded manifest omitted its deck.");
+            Assert(catalog.TryGetEvent("manifest-event", out _), "The loaded manifest omitted its event.");
+            Assert(
+                !ContentCatalogLoader.TryLoad(resourcePath + ".missing", out _, out _),
+                "The loader accepted a missing manifest path.");
+        }
+        finally
+        {
+            if (System.IO.File.Exists(absolutePath))
+            {
+                System.IO.File.Delete(absolutePath);
+            }
+        }
+    }
+
+    private static void AssertCatalogRejected(
+        DeckResource deck,
+        IEnumerable<EventAbstract> events,
+        string message)
+    {
+        bool threw = false;
+        try
+        {
+            _ = new ContentCatalog(new[] { deck }, events, new[] { "default" });
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+
+        Assert(threw, message);
     }
 
     private static void TestProfileAwardIdempotency()
@@ -543,7 +855,7 @@ public static class ProgressionTestRunner
 
         GameScreen gameScreen = gameScreenScene!.Instantiate<GameScreen>();
         gameScreen.Profile = profile;
-        gameScreen.Session = new GameSession(DemoContent.CreateInitialState(), randomSeed: 42);
+        gameScreen.Session = new GameSession(LoadProductionCatalog().CreateInitialState(), randomSeed: 42);
         tree.Root.AddChild(gameScreen);
         AssertEqual("LV 3", gameScreen.GetNode<Label>("%LevelLabel").Text, "game level label");
         AssertEqual("TURN 1  ·  REIGN 1", gameScreen.GetNode<Label>("%RunLabel").Text, "game run label");
@@ -621,5 +933,17 @@ public static class ProgressionTestRunner
         {
             throw new InvalidOperationException(message);
         }
+    }
+
+    private static ContentCatalog LoadProductionCatalog()
+    {
+        Assert(
+            ContentCatalogLoader.TryLoad(
+                ContentCatalogLoader.DefaultManifestPath,
+                out ContentCatalog? catalog,
+                out string error),
+            error);
+        Assert(catalog is not null, "The production content catalog was null.");
+        return catalog!;
     }
 }

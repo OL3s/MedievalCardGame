@@ -11,14 +11,17 @@ public static class AutoplayRunner
 {
     private const ulong ChoiceSeedOffset = 0x9E3779B97F4A7C15UL;
 
-    public static AutoplayResult Run(int requestedEvents, ulong? requestedSeed)
+    public static AutoplayResult Run(
+        ContentCatalog catalog,
+        int requestedEvents,
+        ulong? requestedSeed)
     {
         GameLog.Info(
             "AUTOPLAY",
             $"Starting requested={requestedEvents} requestedSeed="
             + (requestedSeed?.ToString() ?? "random"));
 
-        GameSession session = new(DemoContent.CreateInitialState(), requestedSeed);
+        GameSession session = new(catalog.CreateInitialState(), requestedSeed);
         RandomNumberGenerator choiceRandom = new()
         {
             Seed = session.RandomSeed ^ ChoiceSeedOffset,

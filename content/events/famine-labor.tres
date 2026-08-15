@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_kttno"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_vbmro"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3_rc7t0"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_kp1ln"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_0ngud"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_d7ogo"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="7_rsk5y"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_uub4r"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_c5nbv"]
+
+[sub_resource type="Resource" id="Resource_gr2wj"]
+script = ExtResource("3_rc7t0")
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_qqkhf"]
+script = ExtResource("5_0ngud")
+Change = 1
+
+[sub_resource type="Resource" id="Resource_87xud"]
+script = ExtResource("6_d7ogo")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_iepw0"]
+script = ExtResource("1_kttno")
+PreviewText = "Release grain for seed"
+ResultText = "Families sow what they can. The next harvest has a chance, though the royal stores run low."
+Conditions = Array[ExtResource("2_vbmro")]([SubResource("Resource_gr2wj")])
+Effects = Array[ExtResource("4_kp1ln")]([SubResource("Resource_qqkhf"), SubResource("Resource_87xud")])
+
+[sub_resource type="Resource" id="Resource_la1yu"]
+script = ExtResource("6_d7ogo")
+FactionId = 3
+Change = 2
+
+[sub_resource type="Resource" id="Resource_cgnld"]
+script = ExtResource("6_d7ogo")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_dxmyd"]
+script = ExtResource("5_0ngud")
+Change = 4
+
+[sub_resource type="Resource" id="Resource_t43lu"]
+script = ExtResource("1_kttno")
+PreviewText = "Draft the able-bodied"
+ResultText = "Royal work gangs gather the harvest, but weakened villages lose more of their hands."
+Effects = Array[ExtResource("4_kp1ln")]([SubResource("Resource_la1yu"), SubResource("Resource_cgnld"), SubResource("Resource_dxmyd")])
+
+[sub_resource type="Resource" id="Resource_b0jk1"]
+script = ExtResource("7_rsk5y")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="Resource_bkt4k"]
+script = ExtResource("6_d7ogo")
+FactionId = 2
+Change = 4
+
+[sub_resource type="Resource" id="Resource_w1v81"]
+script = ExtResource("6_d7ogo")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_bklyy"]
+script = ExtResource("6_d7ogo")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_0qojs"]
+script = ExtResource("1_kttno")
+PreviewText = "Ask the monasteries for relief"
+ResultText = "Church granaries open to the hungry, and the clergy gain standing among the villages."
+Conditions = Array[ExtResource("2_vbmro")]([SubResource("Resource_b0jk1")])
+Effects = Array[ExtResource("4_kp1ln")]([SubResource("Resource_bkt4k"), SubResource("Resource_w1v81"), SubResource("Resource_bklyy")])
+
+[resource]
+script = ExtResource("9_c5nbv")
+Id = "famine-labor"
+Title = "Fields Without Hands"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+[b]Famine has emptied whole hamlets.[/b] The remaining workers cannot tend every field before winter."
+BaseWeight = 6.0
+Choices = Array[ExtResource("1_kttno")]([SubResource("Resource_iepw0"), SubResource("Resource_t43lu"), SubResource("Resource_0qojs")])
+Cooldown = 3

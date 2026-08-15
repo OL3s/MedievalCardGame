@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_8ut2i"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_6uyn1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="3_78jxf"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_tbnhh"]
+[ext_resource type="Script" path="res://src/Data/Effects/SuccessionEffect.cs" id="5_k62es"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_w5clg"]
+[ext_resource type="Script" path="res://src/Data/Effects/GameOverEffect.cs" id="7_alq2w"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="8_dekeh"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="9_cv6f2"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="10_g6se7"]
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="11_s51pa"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="12_tfpy1"]
+
+[sub_resource type="Resource" id="Resource_1qcj4"]
+script = ExtResource("3_78jxf")
+DeckId = "heir"
+
+[sub_resource type="Resource" id="Resource_3u5vb"]
+script = ExtResource("5_k62es")
+RulerSpecificDeckIds = PackedStringArray("married")
+NewRelationshipDeckId = "single"
+IntroductionEventId = "succession-introduction"
+
+[sub_resource type="Resource" id="Resource_5fb03"]
+script = ExtResource("6_w5clg")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_m36ms"]
+script = ExtResource("1_8ut2i")
+PreviewText = "Continue as the heir"
+ResultText = "The ruler is dead, but the bloodline escapes through the eastern gate."
+Conditions = Array[ExtResource("2_6uyn1")]([SubResource("Resource_1qcj4")])
+Effects = Array[ExtResource("4_tbnhh")]([SubResource("Resource_3u5vb"), SubResource("Resource_5fb03")])
+
+[sub_resource type="Resource" id="Resource_3qu4e"]
+script = ExtResource("3_78jxf")
+DeckId = "heir"
+MustBeActive = false
+
+[sub_resource type="Resource" id="Resource_bi63x"]
+script = ExtResource("7_alq2w")
+Cause = 1
+Reason = "The ruler died without an heir. The dynasty has ended."
+
+[sub_resource type="Resource" id="Resource_iwet0"]
+script = ExtResource("1_8ut2i")
+PreviewText = "The dynasty ends"
+ResultText = "No recognized heir survives to claim the crown."
+Conditions = Array[ExtResource("2_6uyn1")]([SubResource("Resource_3qu4e")])
+Effects = Array[ExtResource("4_tbnhh")]([SubResource("Resource_bi63x")])
+
+[sub_resource type="Resource" id="Resource_ir2x2"]
+script = ExtResource("8_dekeh")
+Comparison = 2
+
+[sub_resource type="Resource" id="Resource_2irni"]
+script = ExtResource("9_cv6f2")
+FactionId = 3
+Metric = 2
+Value = -1000
+
+[sub_resource type="Resource" id="Resource_tcawe"]
+script = ExtResource("11_s51pa")
+FactionId = 3
+Metric = 2
+Value = -2000
+WeightChange = 200.0
+
+[resource]
+script = ExtResource("12_tfpy1")
+Id = "bread-riot-death"
+Title = "The Castle Gates Break"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Starving crowds overwhelm the guard. The crown falls in the smoke of the great hall."
+BaseWeight = 501.0
+Conditions = Array[ExtResource("2_6uyn1")]([SubResource("Resource_ir2x2"), SubResource("Resource_2irni")])
+WeightModifiers = Array[ExtResource("10_g6se7")]([SubResource("Resource_tcawe")])
+Choices = Array[ExtResource("1_8ut2i")]([SubResource("Resource_m36ms"), SubResource("Resource_iwet0")])
+Cooldown = 3

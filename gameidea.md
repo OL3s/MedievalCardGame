@@ -371,9 +371,9 @@ Conditions answer:
 
 Examples:
 
-Food < 20
+FoodBand == Depleted
 
-Gold >= 50
+GoldBand >= Steady
 
 Military.PowerBand >= Strong
 
@@ -392,7 +392,7 @@ ResourceCondition:
 
 - ResourceId
 - Comparison
-- Value
+- BandValue
 
 Example:
 
@@ -402,8 +402,8 @@ Food
 Comparison:
 LessThanOrEqual
 
-Value:
-0
+BandValue:
+Depleted
 
 
 FACTION CONDITION
@@ -483,10 +483,10 @@ Starvation trigger:
 BaseWeight:
 5
 
-Food below 30:
-- Weight increases as Food decreases
+FoodBand <= Scarce:
+- The starvation event becomes eligible
 
-When Food approaches zero:
+When FoodBand == Depleted:
 - The event receives extremely high weight
 
 Example:
@@ -542,14 +542,13 @@ RESOURCE EFFECT
 ResourceEffect:
 
 - ResourceId
-- Operation
-- Value
+- Change
 
 Examples:
 
-Food +20
+Food MajorGain
 
-Gold -30
+Gold MajorLoss
 
 
 FACTION EFFECT
@@ -558,16 +557,15 @@ FactionEffect:
 
 - FactionId
 - Property
-- Operation
-- Value
+- Change
 
 Examples:
 
-Nobility.Loyalty -15
+Nobility.Loyalty ModerateLoss
 
-Military.Power +10
+Military.Power ModerateGain
 
-Church.Loyalty +5
+Church.Loyalty MinorGain
 
 
 DECK EFFECT
@@ -689,7 +687,7 @@ Event conditions:
 
 - Starvation deck active
 - Peasantry.Influence < -1000
-- Food <= 0
+- FoodBand == Depleted
 
 Choice 1:
 
@@ -773,7 +771,7 @@ CHOICE SYSTEM
 
 Every event uses one dynamic Choices[] list.
 
-Unavailable choices are hidden. A Border Invasion can therefore show Attack only when Military PowerBand is at least Weak, Hire mercenaries only when Gold is at least 25, and its unconditional Accept their demands fallback in every state. Capable and wealthy rulers see all three choices; frail and poor rulers see only the fallback.
+Unavailable choices are hidden. A Border Invasion can therefore show Attack only when Military PowerBand is at least Weak, Hire mercenaries only when GoldBand is at least Scarce, and its unconditional Accept their demands fallback in every state. Capable and wealthy rulers see all three choices; frail and depleted rulers see only the fallback.
 
 Every event must retain at least one valid choice in every state where it can appear. Prefer an unconditional fallback. When one choice replaces another, use opposite conditions so both cannot appear together.
 

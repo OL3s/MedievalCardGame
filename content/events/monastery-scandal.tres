@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_6c88g"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_1x0tp"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_jfw68"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_d3684"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_ioyxq"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="6_vxvo6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_jpb3b"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_3wbve"]
+
+[sub_resource type="Resource" id="Resource_ina47"]
+script = ExtResource("4_d3684")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_i8f51"]
+script = ExtResource("5_ioyxq")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_g3f8v"]
+script = ExtResource("1_6c88g")
+PreviewText = "Investigate the abbey"
+ResultText = "The inquiry exposes the guilty clergy and restores confidence in the altar."
+Effects = Array[ExtResource("3_jfw68")]([SubResource("Resource_ina47"), SubResource("Resource_i8f51")])
+
+[sub_resource type="Resource" id="Resource_8mn15"]
+script = ExtResource("4_d3684")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_7ic4y"]
+script = ExtResource("5_ioyxq")
+FactionId = 2
+Change = 2
+
+[sub_resource type="Resource" id="Resource_ci8p1"]
+script = ExtResource("5_ioyxq")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_2vyax"]
+script = ExtResource("1_6c88g")
+PreviewText = "Close the monastery"
+ResultText = "The crown takes its lands. Religious authority weakens, and the bishops denounce the decree."
+Effects = Array[ExtResource("3_jfw68")]([SubResource("Resource_8mn15"), SubResource("Resource_7ic4y"), SubResource("Resource_ci8p1")])
+
+[sub_resource type="Resource" id="Resource_rljnv"]
+script = ExtResource("6_vxvo6")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_fanon"]
+script = ExtResource("4_d3684")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_s2osn"]
+script = ExtResource("5_ioyxq")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_l54fd"]
+script = ExtResource("5_ioyxq")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_r0gw8"]
+script = ExtResource("1_6c88g")
+PreviewText = "Fund a public penance"
+ResultText = "The abbey feeds the poor and rebuilds its reputation under royal supervision."
+Conditions = Array[ExtResource("2_1x0tp")]([SubResource("Resource_rljnv")])
+Effects = Array[ExtResource("3_jfw68")]([SubResource("Resource_fanon"), SubResource("Resource_s2osn"), SubResource("Resource_l54fd")])
+
+[resource]
+script = ExtResource("8_3wbve")
+Id = "monastery-scandal"
+Title = "A Scandal at the Abbey"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+[b]Witnesses accuse an abbey of selling sacred offices.[/b] The bishops await your judgment."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_6c88g")]([SubResource("Resource_g3f8v"), SubResource("Resource_2vyax"), SubResource("Resource_r0gw8")])
+Cooldown = 3

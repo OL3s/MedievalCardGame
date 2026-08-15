@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_nmx4b"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_krctk"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_0xywe"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="4_xnqjw"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_ifov1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="6_i1nnx"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_84dav"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_nq5xg"]
+
+[sub_resource type="Resource" id="Resource_qy7js"]
+script = ExtResource("4_xnqjw")
+DeckId = "heir"
+
+[sub_resource type="Resource" id="Resource_05ns0"]
+script = ExtResource("5_ifov1")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_pm6x0"]
+script = ExtResource("1_nmx4b")
+PreviewText = "Present the heir at court"
+ResultText = "The nobles swear before the cradle. A successor now stands behind the throne."
+Effects = Array[ExtResource("3_0xywe")]([SubResource("Resource_qy7js"), SubResource("Resource_05ns0")])
+
+[sub_resource type="Resource" id="Resource_tldj8"]
+script = ExtResource("4_xnqjw")
+DeckId = "heir"
+
+[sub_resource type="Resource" id="Resource_wjg6f"]
+script = ExtResource("5_ifov1")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_r7qgm"]
+script = ExtResource("1_nmx4b")
+PreviewText = "Keep the child from court"
+ResultText = "The heir is protected, but rumors grow in the halls beyond the nursery."
+Effects = Array[ExtResource("3_0xywe")]([SubResource("Resource_tldj8"), SubResource("Resource_wjg6f")])
+
+[sub_resource type="Resource" id="Resource_jb2qr"]
+script = ExtResource("6_i1nnx")
+DeckId = "heir"
+MustBeActive = false
+
+[resource]
+script = ExtResource("8_nq5xg")
+Id = "child-born"
+Title = "A Child Is Born"
+Description = "[img=32x32]res://assets/icons/decks/heir.svg[/img]
+A royal child draws breath as bells ring across the capital. The line may continue beyond you."
+BaseWeight = 6.0
+Conditions = Array[ExtResource("2_krctk")]([SubResource("Resource_jb2qr")])
+Choices = Array[ExtResource("1_nmx4b")]([SubResource("Resource_pm6x0"), SubResource("Resource_r7qgm")])
+Cooldown = 3

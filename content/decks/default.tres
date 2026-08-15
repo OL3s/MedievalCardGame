@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DeckResource" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_a6xo0"]
+[ext_resource type="Resource" path="res://content/events/lean-harvest.tres" id="2_uftmk"]
+[ext_resource type="Resource" path="res://content/events/guild-charter.tres" id="3_rciuh"]
+[ext_resource type="Resource" path="res://content/events/market-town-founded.tres" id="4_thtjc"]
+[ext_resource type="Resource" path="res://content/events/noble-estates.tres" id="5_ssnl6"]
+[ext_resource type="Resource" path="res://content/events/monastery-scandal.tres" id="6_vkdnv"]
+[ext_resource type="Resource" path="res://content/events/royal-road.tres" id="7_0lge0"]
+[ext_resource type="Resource" path="res://content/events/royal-muster.tres" id="8_vtr1a"]
+[ext_resource type="Resource" path="res://content/events/starvation-begins.tres" id="9_u5g14"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/default.svg" id="10_3vhof"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11_63itl"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="12_pgp2i"]
+
+[resource]
+script = ExtResource("12_pgp2i")
+Id = "default"
+DisplayName = "Royal Court"
+Icon = ExtResource("10_3vhof")
+BaseWeight = 5.0
+Events = Array[ExtResource("1_a6xo0")]([ExtResource("2_uftmk"), ExtResource("3_rciuh"), ExtResource("4_thtjc"), ExtResource("5_ssnl6"), ExtResource("6_vkdnv"), ExtResource("7_0lge0"), ExtResource("8_vtr1a"), ExtResource("9_u5g14")])

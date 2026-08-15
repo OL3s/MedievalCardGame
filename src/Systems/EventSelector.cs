@@ -25,7 +25,7 @@ public sealed class EventSelector
 
         foreach (DeckResource deck in DeckManager.GetSelectableDecks(state))
         {
-            List<WeightedEvent> eventCandidates = new();
+            List<EventAbstract> eventCandidates = new();
 
             foreach (EventAbstract eventResource in deck.Events)
             {
@@ -47,27 +47,19 @@ public sealed class EventSelector
                     continue;
                 }
 
-                float weight = CalculateEventWeight(eventResource, state);
-                if (weight > 0.0f)
-                {
-                    eventCandidates.Add(new WeightedEvent(eventResource, weight));
-                    GameLog.Detail(
-                        "CANDIDATE",
-                        $"deck={deck.Id} event={eventResource.Id} weight={weight:0.###} "
-                        + $"validChoices={activeChoiceCount}");
-                }
-                else
-                {
-                    GameLog.Detail("FILTER", $"event={eventResource.Id} reason=non-positive-weight");
-                }
-            }
-
-            if (eventCandidates.Count > 0 && deck.BaseWeight > 0.0f)
-            {
-                deckCandidates.Add(new WeightedDeck(deck, deck.BaseWeight, eventCandidates));
+                eventCandidates.Add(eventResource);
                 GameLog.Detail(
                     "CANDIDATE",
-                    $"deck={deck.Id} weight={deck.BaseWeight:0.###} events={eventCandidates.Count}");
+                    $"deck={deck.Id} event={eventResource.Id} validChoices={activeChoiceCount}");
+            }
+
+            float deckWeight = CalculateDeckWeight(deck, state);
+            if (eventCandidates.Count > 0 && deckWeight > 0.0f)
+            {
+                deckCandidates.Add(new WeightedDeck(deck, deckWeight, eventCandidates));
+                GameLog.Detail(
+                    "CANDIDATE",
+                    $"deck={deck.Id} weight={deckWeight:0.###} events={eventCandidates.Count}");
             }
             else
             {
@@ -83,20 +75,52 @@ public sealed class EventSelector
             candidate => candidate.Weight,
             candidate => candidate.Deck.Id,
             "deck");
-        return selectedDeck is null
-            ? null
-            : PickWeighted(
-                selectedDeck.Events,
-                candidate => candidate.Weight,
-                candidate => candidate.Event.Id,
-                "event")?.Event;
+        if (selectedDeck is null)
+        {
+            return null;
+        }
+
+        List<WeightedEvent> weightedEvents = new();
+        foreach (EventAbstract eventResource in selectedDeck.Events)
+        {
+            float weight = CalculateEventWeight(eventResource, state);
+            if (weight > 0.0f)
+            {
+                weightedEvents.Add(new WeightedEvent(eventResource, weight));
+            }
+            else
+            {
+                GameLog.Detail("FILTER", $"event={eventResource.Id} reason=non-positive-weight");
+            }
+        }
+
+        return PickWeighted(
+            weightedEvents,
+            candidate => candidate.Weight,
+            candidate => candidate.Event.Id,
+            "event")?.Event;
     }
 
     private float CalculateEventWeight(EventAbstract eventResource, KingdomState state)
     {
-        float weight = eventResource.BaseWeight;
+        return CalculateWeight("event", eventResource.Id, eventResource.BaseWeight, eventResource.WeightModifiers, state);
+    }
 
-        foreach (WeightModifierAbstract modifier in eventResource.WeightModifiers)
+    public float CalculateDeckWeight(DeckResource deck, KingdomState state)
+    {
+        return CalculateWeight("deck", deck.Id, deck.BaseWeight, deck.WeightModifiers, state);
+    }
+
+    private float CalculateWeight(
+        string ownerType,
+        string ownerId,
+        float baseWeight,
+        IEnumerable<WeightModifierAbstract> modifiers,
+        KingdomState state)
+    {
+        float weight = baseWeight;
+
+        foreach (WeightModifierAbstract modifier in modifiers)
         {
             if (modifier is not null)
             {
@@ -104,7 +128,7 @@ public sealed class EventSelector
                 weight += adjustment;
                 GameLog.Detail(
                     "WEIGHT",
-                    $"event={eventResource.Id} modifier={modifier.GetType().Name} "
+                    $"{ownerType}={ownerId} modifier={modifier.GetType().Name} "
                     + $"adjustment={adjustment:+0.###;-0.###;0} running={weight:0.###}");
             }
         }
@@ -154,5 +178,5 @@ public sealed class EventSelector
     private sealed record WeightedDeck(
         DeckResource Deck,
         float Weight,
-        IReadOnlyList<WeightedEvent> Events);
+        IReadOnlyList<EventAbstract> Events);
 }

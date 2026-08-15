@@ -2,7 +2,7 @@
 
 `EVENT.md` is the canonical contract for designing, implementing, reviewing, and validating events and choices. Update this file in the same change whenever event fields, lifecycle rules, presentation, or validation behavior changes.
 
-Prototype content is currently constructed in [`src/Content/DemoContent.cs`](src/Content/DemoContent.cs). Production content is planned to move to Godot `.tres` resources, but the contract below applies to both forms. [`docs/content-authoring.md`](docs/content-authoring.md) describes the current repository workflow without redefining these rules.
+Production content is authored as standalone Godot `.tres` resources registered by [`content/content_catalog.tres`](content/content_catalog.tres). [`docs/content-authoring.md`](docs/content-authoring.md) describes the practical repository workflow without redefining these rules, while [`docs/planned-events.md`](docs/planned-events.md) tracks portfolio coverage and status.
 
 ## Core State Model
 
@@ -27,7 +27,7 @@ Faction semantics are fixed:
 - Use Loyalty for political response and Influence when that response should scale with capacity.
 - Event and choice availability must use `PowerBand` or `LoyaltyBand`, never raw Power or Loyalty thresholds. These are derived metrics, not additional stored state.
 
-Resources, faction Power, and faction Loyalty are unbounded integers within the runtime integer representation. Power and Loyalty share a normal `0..100` scale and start at `50`. Their named bands remain five-value `0..4` classifications: values below the normal range retain block `0`, and values above it retain block `4`. Do not add debt or overcharge bands. Repeated outward effects accumulate and must be recovered before a value returns to the normal range.
+Resources, faction Power, and faction Loyalty are unbounded integers within the runtime integer representation. They share normal boundaries below `20`, `20..39`, `40..59`, `60..79`, and `80` or higher. Resource bands are Depleted, Scarce, Steady, Abundant, and Overflowing. Power and Loyalty use their existing named bands. Values below the normal range retain block `0`, and values above it retain block `4`. Do not add debt or overcharge bands. Repeated outward effects accumulate and must be recovered before a value returns to the normal range.
 
 ## Runtime Lifecycle
 
@@ -35,7 +35,7 @@ Resources, faction Power, and faction Loyalty are unbounded integers within the 
 
 1. Active decks are collected and directional suppression is applied.
 2. Each deck is checked for at least one drawable event.
-3. One eligible deck is selected using `DeckResource.BaseWeight`.
+3. One eligible deck is selected using `DeckResource.BaseWeight` plus matching deck weight modifiers.
 4. Event conditions, cooldown, maximum appearances, and pre-draw active choices are checked.
 5. Event weight modifiers are added to `BaseWeight`; only positive effective weights remain candidates.
 6. One event is selected from that deck by effective weight.
@@ -133,13 +133,13 @@ A single active choice may be an acknowledgement, the only affordable decree, or
 
 | Type | Fields | Use |
 | --- | --- | --- |
-| `ResourceCondition` | `ResourceId`, `Comparison`, `Value` | Compare Food or Gold with an integer |
+| `ResourceCondition` | `ResourceId`, `Comparison`, `BandValue` | Compare Food or Gold through Depleted, Scarce, Steady, Abundant, or Overflowing |
 | `FactionCondition` | `FactionId`, `Metric`, `Comparison`, named band/Influence value | Availability uses PowerBand or LoyaltyBand; Influence remains available for capacity-weighted situations |
 | `DeckCondition` | `DeckId`, `MustBeActive` | Require a broad state to be active or inactive |
 
 Supported comparisons are `LessThan`, `LessThanOrEqual`, `Equal`, `NotEqual`, `GreaterThanOrEqual`, and `GreaterThan`.
 
-`FactionMetric.PowerBand` uses `PowerBandValue` (`Frail`, `Weak`, `Established`, `Strong`, or `Dominant`) and `FactionMetric.LoyaltyBand` uses `LoyaltyBandValue` (`Hostile`, `Opposed`, `Uncertain`, `Supportive`, or `Devoted`). Both use boundaries below `20`, `20..39`, `40..59`, `60..79`, and `80` or higher. `ContentCatalog` rejects raw Power or Loyalty metrics in event and choice conditions. Influence remains allowed and uses normal-range effective Power multiplied by Loyalty sentiment centered on `50`.
+Resource availability and resource weight modifiers always use `ResourceBand`; raw resource thresholds are not authored. `FactionMetric.PowerBand` uses `PowerBandValue` (`Frail`, `Weak`, `Established`, `Strong`, or `Dominant`) and `FactionMetric.LoyaltyBand` uses `LoyaltyBandValue` (`Hostile`, `Opposed`, `Uncertain`, `Supportive`, or `Devoted`). All three band families use boundaries below `20`, `20..39`, `40..59`, `60..79`, and `80` or higher. `ContentCatalog` rejects raw Power or Loyalty metrics in event and choice conditions. Influence remains allowed and uses normal-range effective Power multiplied by Loyalty sentiment centered on `50`.
 
 Use event conditions for reachability and choice conditions for availability. If genuine OR behavior is required, prefer separate events or choices until a reusable composite condition is deliberately implemented.
 
@@ -147,14 +147,17 @@ Use event conditions for reachability and choice conditions for availability. If
 
 | Type | Behavior | Authoring rule |
 | --- | --- | --- |
-| `ResourceEffect` | Add or set Food/Gold | Prefer additive consequences; exact values stay backend-only |
-| `FactionEffect` | Add or set Power/Loyalty | Never target Influence; it is derived |
+| `ResourceEffect` | Add a tagged Food/Gold change | Author one of the six signed `ValueChange` tags |
+| `FactionEffect` | Add a tagged Power/Loyalty change | Never target Influence; it is derived |
+| `FactionPowerScaledResourceEffect` | Scale a tagged resource change by one faction's PowerBand | Use only when material capacity changes the outcome magnitude |
 | `DeckEffect` | Add, remove, or replace a deck | Use replace for exclusive pairs such as Peace/War |
 | `QueueEventEffect` | Enqueue an event at this point in effect order | Use only when `NextEvent` is insufficient |
 | `SuccessionEffect` | Finalize the ruler lifespan, advance the reign, clean configured decks, and optionally queue an introduction | Requires the Heir deck to be active; Power, Loyalty, and resources persist |
 | `GameOverEffect` | End the dynasty with a typed cause and reason | MVP cause is `NoHeir`; requires the Heir deck to be inactive and normally appears last |
 
-`ValueOperation.Add` applies a delta. `ValueOperation.Set` replaces the current value and should be used only when an absolute state is genuinely required.
+`ValueChange` resolves consistently across resources, Power, and Loyalty: Minor Loss `-5`, Moderate Loss `-10`, Major Loss `-20`, Minor Gain `+5`, Moderate Gain `+10`, and Major Gain `+20`. `Unspecified` is invalid, and an event with no change omits the effect. Ordinary authored effects do not set absolute values.
+
+Power-scaled resource effects resolve their base tag at Frail `50%`, Weak `75%`, Established `100%`, Strong `150%`, or Dominant `200%`, with deterministic half-up magnitude rounding. The effect reads Power at its exact point in authored effect order, so an earlier Power change can alter the later resource result. Loyalty conditions determine willingness when cooperation is required.
 
 Effects execute exactly in source order. Order state transitions deliberately. For example, replace Peace with War before queueing a follow-up that requires War to be active.
 
@@ -174,9 +177,11 @@ max(0, BaseWeight
     + RandomWeightModifier values)
 ```
 
+Deck weight uses the same additive modifier contract before deck selection. This keeps deck danger separate from event selection while allowing broad states such as faction revolts to become more frequent at higher Power bands.
+
 The condition-based modifiers add a flat `WeightChange`; they do not define curves. Use multiple thresholds when a stepped pressure curve is needed. `RandomWeightModifier` draws between its minimum and maximum each time candidate weights are evaluated.
 
-An event with effective weight `0` is excluded from normal selection. Authors must prove that every deck expected to remain selectable has a positive `DeckResource.BaseWeight` and at least one reachable event with positive effective weight. When `RandomWeightModifier` is present, use its worst-case minimum in any guarantee; being positive only for some random rolls can still leave the deck empty for one evaluation.
+An event or deck with effective weight `0` is excluded from normal selection. Authors must prove that every deck expected to remain selectable has positive effective weight and at least one reachable event with positive effective weight. When `RandomWeightModifier` is present, use its worst-case minimum in any guarantee; being positive only for some random rolls can still leave the deck empty for one evaluation.
 
 Queued events bypass this weighting entirely and may be presented with zero base or effective weight. Weight remains relevant if the same event is also reachable through a normal deck.
 
@@ -205,7 +210,7 @@ Current semantic icon paths are:
 
 Use identity icons at about `32x32` and change glyphs at about `24x24`. Prefer one relevant identity over decorative icon runs. When authored prose needs to communicate a consequence, pair the affected identity with one qualitative change glyph. Never expose an exact effect delta in player-facing prose.
 
-Armed choices automatically project `ResourceEffect`, `FactionEffect`, `DeckEffect`, and `SuccessionEffect` changes through the HUD's qualitative channels. Resource and Power previews fill one, two, or three thirds of the affected ring segment in the direction of the change, while Loyalty previews show one, two, or three arrows. A loss from the depleted endpoint retains its dark stroke but adds a slim pale keyline so entering or deepening debt remains visible. Deck additions appear as transparent tiles with a green `+`; removals remain as full-opacity enlarged tiles with a rust `-` until the preview clears. A replacement or succession presents every outgoing and incoming deck. Indicators with a nonzero expected result interpolate once toward the focused 120% size; unaffected indicators interpolate toward an 80%-size, partially transparent unfocused state. Deck tiles use the same one-time focus transition. Returning to neutral restores the normal active-deck row without changing kingdom state. Reduced motion applies these targets immediately. Do not repeat exact values in `PreviewText` or `ResultText`.
+Armed choices automatically project fixed and faction-Power-scaled resource effects, faction effects, deck effects, and succession changes through the HUD's qualitative channels. Resource and Power previews fill one, two, or three thirds of the affected ring segment in the direction of the change, while Loyalty previews show one, two, or three arrows. A loss from the depleted endpoint retains its dark stroke but adds a slim pale keyline so entering or deepening debt remains visible. Deck additions appear as transparent tiles with a green `+`; removals remain as full-opacity enlarged tiles with a rust `-` until the preview clears. A replacement or succession presents every outgoing and incoming deck. Indicators with a nonzero expected result interpolate once toward the focused 120% size; unaffected indicators interpolate toward an 80%-size, partially transparent unfocused state. Deck tiles use the same one-time focus transition. Returning to neutral restores the normal active-deck row without changing kingdom state. Reduced motion applies these targets immediately. Do not repeat exact values in `PreviewText` or `ResultText`.
 
 ## Design Record Template
 
@@ -264,9 +269,9 @@ Every reachable effective weight positive where needed:
 Conditional boundaries exercised:
 ```
 
-## Current C# Template
+## Equivalent C# Template
 
-The following fragment is valid for the current `DemoContent.CreateCatalog()` context after replacing its sample ID, prose, values, and owning deck. It intentionally constructs resources directly so the full one-through-nine choice contract does not depend on the current three-choice convenience helper. That helper also exposes only cooldown as an optional event field, while the local resource/faction helpers always create additive effects; use direct construction or explicit post-construction mutation for every other field and operation.
+The following fragment shows the fields represented by an event `.tres` file after replacing its sample ID, prose, values, and owning deck. Production authors normally set the same fields through Godot resources; the code form remains useful for focused tests and review.
 
 ```csharp
 SingleEvent eventTemplate = new()
@@ -311,15 +316,13 @@ capacityChoice.Conditions.Add(new FactionCondition
 capacityChoice.Effects.Add(new ResourceEffect
 {
     ResourceId = KingdomResourceId.Gold,
-    Operation = ValueOperation.Add,
-    Value = -8,
+    Change = ValueChange.MinorLoss,
 });
 capacityChoice.Effects.Add(new FactionEffect
 {
     FactionId = FactionId.Military,
     Property = FactionProperty.Loyalty,
-    Operation = ValueOperation.Add,
-    Value = 6,
+    Change = ValueChange.MinorGain,
 });
 
 EventChoice fundedChoice = new()
@@ -331,20 +334,18 @@ fundedChoice.Conditions.Add(new ResourceCondition
 {
     ResourceId = KingdomResourceId.Gold,
     Comparison = ComparisonOperator.GreaterThanOrEqual,
-    Value = 15,
+    BandValue = ResourceBand.Scarce,
 });
 fundedChoice.Effects.Add(new ResourceEffect
 {
     ResourceId = KingdomResourceId.Gold,
-    Operation = ValueOperation.Add,
-    Value = -15,
+    Change = ValueChange.ModerateLoss,
 });
 fundedChoice.Effects.Add(new FactionEffect
 {
     FactionId = FactionId.Peasantry,
     Property = FactionProperty.Loyalty,
-    Operation = ValueOperation.Add,
-    Value = 8,
+    Change = ValueChange.MinorGain,
 });
 
 EventChoice fallbackChoice = new()
@@ -356,8 +357,7 @@ fallbackChoice.Effects.Add(new FactionEffect
 {
     FactionId = FactionId.Nobility,
     Property = FactionProperty.Loyalty,
-    Operation = ValueOperation.Add,
-    Value = -5,
+    Change = ValueChange.MinorLoss,
 });
 
 eventTemplate.Choices.Add(capacityChoice);
@@ -368,9 +368,9 @@ peaceDeck.Events.Add(eventTemplate);
 
 For an event that has already happened, add the mutation to `eventTemplate.OnDrawEffects` and author one unconditional choice such as `Enter it in the royal ledger`. That choice normally has no effects. Do not create a separate event class.
 
-For a direct continuation, assign an existing resource to `choice.NextEvent`. Effects execute first, then that event is queued. Follow-up resources referenced only by `QueueEventEffect` or `SuccessionEffect` must also be registered through a deck or the catalog's `additionalEvents`; the current catalog recursively discovers `NextEvent`, but does not inspect effect fields for event references.
+For a direct continuation, assign its stable ID to `choice.NextEventId`. Effects execute first, then the resolved canonical event is queued. Every follow-up, including events referenced by `QueueEventEffect` or `SuccessionEffect`, must be listed in the manifest's event collection.
 
-Every `DeckResource` referenced by `DeckEffect` or `SuccessionEffect.NewRelationshipDeck` must be one of the canonical instances passed in the catalog's deck collection. The catalog does not discover or validate effect-held decks. String deck IDs are also unchecked: a misspelled inactive `DeckCondition` passes because the unknown ID is not active.
+Cross-content fields use stable IDs: `DeckEffect.DeckId`, `QueueEventEffect.EventId`, `SuccessionEffect.NewRelationshipDeckId`, and `SuccessionEffect.IntroductionEventId`. Catalog construction resolves them to canonical manifest resources and rejects unknown transition, condition, suppression, cleanup, queue, and follow-up IDs before play.
 
 ## Validation Boundary
 
@@ -383,7 +383,9 @@ Every `DeckResource` referenced by `DeckEffect` or `SuccessionEffect.NewRelation
 - recursive registration and validation of `NextEvent` references.
 - complementary heir succession and no-heir game-over choices, including typed terminal causes.
 - no raw Power or Loyalty metrics in event or choice availability conditions.
+- valid `0..4` resource-band values for every resource condition and modifier.
 - valid `0..4` enum values for every authored PowerBand and LoyaltyBand condition.
+- valid non-`Unspecified` value-change tags for every resource and faction effect.
 
 The author and reviewer must still verify:
 
@@ -402,14 +404,14 @@ The author and reviewer must still verify:
 - readable choice text at every active count from one through nine;
 - representative autoplay coverage rather than mere startup success.
 
-Null conditions make their containing event or choice unavailable. Null effects are skipped with a warning. Non-positive event weights are filtered at draw time. These defensive behaviors are not permission to author invalid content.
+Null conditions make their containing event or choice unavailable. Runtime can skip a null effect defensively, but catalog validation rejects it before play. Non-positive event weights are filtered at draw time. These defensive behaviors are not permission to author invalid content.
 
 ## Definition of Done
 
 Before treating an event set as complete:
 
 1. Fill in the design record and review state ownership.
-2. Make every event reachable through a registered deck, the catalog's additional-event list, or recursive `NextEvent` registration; explicitly register effect-only references.
+2. Register every event in the manifest and make it presentable through an owning deck or a queue-producing stable-ID reference.
 3. Exercise all conditional choice combinations, including the fallback-only state.
 4. Inspect descriptions and every choice/result state in the real card layout when presentation changed.
 5. Run the repository validation commands:

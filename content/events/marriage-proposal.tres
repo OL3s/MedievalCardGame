@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_mw2cm"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_u6rkj"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_s23wi"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="4_dg7ug"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_egy5j"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_m66fl"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_5fan4"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_jodwt"]
+
+[sub_resource type="Resource" id="Resource_a30ao"]
+script = ExtResource("4_dg7ug")
+Operation = 2
+ReplacedOrRemovedDeckId = "single"
+DeckId = "married"
+
+[sub_resource type="Resource" id="Resource_a46of"]
+script = ExtResource("5_egy5j")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_f2dqm"]
+script = ExtResource("6_m66fl")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_ejpf2"]
+script = ExtResource("1_mw2cm")
+PreviewText = "Accept the union"
+ResultText = "The betrothal is proclaimed from the cathedral steps."
+Effects = Array[ExtResource("3_s23wi")]([SubResource("Resource_a30ao"), SubResource("Resource_a46of"), SubResource("Resource_f2dqm")])
+NextEventId = "wedding-feast"
+
+[sub_resource type="Resource" id="Resource_8ad3n"]
+script = ExtResource("6_m66fl")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_wnua0"]
+script = ExtResource("1_mw2cm")
+PreviewText = "Decline with courtesy"
+ResultText = "The proposal leaves unopened. Your independence impresses some and insults others."
+Effects = Array[ExtResource("3_s23wi")]([SubResource("Resource_8ad3n")])
+
+[resource]
+script = ExtResource("8_jodwt")
+Id = "marriage-proposal"
+Title = "A Marriage Proposal"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+[b]House Valmere offers a royal marriage.[/b]
+Their ships, influence, and rivals await your answer."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_mw2cm")]([SubResource("Resource_ejpf2"), SubResource("Resource_wnua0")])
+Cooldown = 4

@@ -83,7 +83,15 @@ public partial class Main : Node
         if (options.AutoplayEvents.HasValue)
         {
             GameLog.Configure(enabled: true, verbose: true);
-            AutoplayResult result = AutoplayRunner.Run(options.AutoplayEvents.Value, options.Seed);
+            if (!TryLoadCatalog(out ContentCatalog? autoplayCatalog))
+            {
+                return;
+            }
+
+            AutoplayResult result = AutoplayRunner.Run(
+                autoplayCatalog!,
+                options.AutoplayEvents.Value,
+                options.Seed);
             GetTree().Quit(result.ExitCode);
             return;
         }
@@ -98,10 +106,15 @@ public partial class Main : Node
                 return;
             }
 
+            if (!TryLoadCatalog(out ContentCatalog? galleryCatalog))
+            {
+                return;
+            }
+
             AddChild(new AssetGalleryCaptureRunner
             {
                 GalleryScene = AssetGalleryScene,
-                Catalog = DemoContent.CreateCatalog(),
+                Catalog = galleryCatalog!,
                 OutputDirectory = options.AssetGalleryOutput,
             });
             return;
@@ -118,7 +131,11 @@ public partial class Main : Node
         }
 
         GameSettings.Load();
-        _catalog = DemoContent.CreateCatalog();
+        if (!TryLoadCatalog(out _catalog))
+        {
+            return;
+        }
+
         _saveManager = new SaveManager(SavePathOverride);
         _profileManager = new ProfileManager(ProfilePathOverride);
         if (!_profileManager.TryLoad(out _profile, out _profileLoadError))
@@ -126,6 +143,21 @@ public partial class Main : Node
             GameLog.Error("PROFILE", _profileLoadError);
         }
         ShowMainMenu();
+    }
+
+    private bool TryLoadCatalog(out ContentCatalog? catalog)
+    {
+        if (ContentCatalogLoader.TryLoad(
+                ContentCatalogLoader.DefaultManifestPath,
+                out catalog,
+                out string error))
+        {
+            return true;
+        }
+
+        GameLog.Error("CONTENT", error);
+        GetTree().Quit(2);
+        return false;
     }
 
     private void ShowMainMenu(string status = "", bool focusDevTools = false)

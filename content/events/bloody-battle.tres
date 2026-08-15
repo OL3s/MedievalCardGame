@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_nc3jg"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_6hi3r"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_wjhuv"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_gejwt"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_vlmlf"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_tbx51"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_a4cxq"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_vd15m"]
+
+[sub_resource type="Resource" id="Resource_5jeow"]
+script = ExtResource("3_wjhuv")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="Resource_t7pdh"]
+script = ExtResource("5_vlmlf")
+Change = 2
+
+[sub_resource type="Resource" id="Resource_4r8o4"]
+script = ExtResource("5_vlmlf")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_smai3"]
+script = ExtResource("5_vlmlf")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_0fnmu"]
+script = ExtResource("1_nc3jg")
+PreviewText = "Order the assault"
+ResultText = "The crossing is taken after brutal fighting. The army's victory costs seasoned soldiers."
+Conditions = Array[ExtResource("2_6hi3r")]([SubResource("Resource_5jeow")])
+Effects = Array[ExtResource("4_gejwt")]([SubResource("Resource_t7pdh"), SubResource("Resource_4r8o4"), SubResource("Resource_smai3")])
+
+[sub_resource type="Resource" id="Resource_ywe8u"]
+script = ExtResource("6_tbx51")
+Change = 2
+
+[sub_resource type="Resource" id="Resource_21i8r"]
+script = ExtResource("5_vlmlf")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_lsja8"]
+script = ExtResource("1_nc3jg")
+PreviewText = "Outflank the crossing"
+ResultText = "The army marches for days through marshland and finds a weaker ford. The campaign continues."
+Effects = Array[ExtResource("4_gejwt")]([SubResource("Resource_ywe8u"), SubResource("Resource_21i8r")])
+
+[sub_resource type="Resource" id="Resource_rqrjw"]
+script = ExtResource("5_vlmlf")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_ljcao"]
+script = ExtResource("5_vlmlf")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_lihnu"]
+script = ExtResource("1_nc3jg")
+PreviewText = "Withdraw to the hills"
+ResultText = "The army saves its strength, but the enemy claims the crossing and the court hears of retreat."
+Effects = Array[ExtResource("4_gejwt")]([SubResource("Resource_rqrjw"), SubResource("Resource_ljcao")])
+
+[resource]
+script = ExtResource("8_vd15m")
+Id = "bloody-battle"
+Title = "A Bloody Battle"
+Description = "[img=32x32]res://assets/icons/decks/war.svg[/img]
+[b]The enemy has formed a shield wall across the river crossing.[/b] The marshal asks how much blood the crown will spend."
+BaseWeight = 6.0
+Choices = Array[ExtResource("1_nc3jg")]([SubResource("Resource_0fnmu"), SubResource("Resource_lsja8"), SubResource("Resource_lihnu")])
+Cooldown = 3

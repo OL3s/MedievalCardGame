@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_048cr"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_dbfv0"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_blktu"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_x1r4r"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_vlkt6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_jxrxq"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_2rypa"]
+
+[sub_resource type="Resource" id="Resource_sfgr6"]
+script = ExtResource("4_x1r4r")
+Change = 5
+
+[sub_resource type="Resource" id="Resource_xi2yq"]
+script = ExtResource("4_x1r4r")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_qfn4i"]
+script = ExtResource("5_vlkt6")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_sdnrd"]
+script = ExtResource("1_048cr")
+PreviewText = "Open the royal granaries"
+ResultText = "Grain carts roll into the villages. The people cheer as gold pays the cost."
+Effects = Array[ExtResource("3_blktu")]([SubResource("Resource_sfgr6"), SubResource("Resource_xi2yq"), SubResource("Resource_qfn4i")])
+
+[sub_resource type="Resource" id="Resource_s6qet"]
+script = ExtResource("4_x1r4r")
+Change = 1
+
+[sub_resource type="Resource" id="Resource_512ph"]
+script = ExtResource("5_vlkt6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_cj0uq"]
+script = ExtResource("5_vlkt6")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_hkjr0"]
+script = ExtResource("1_048cr")
+PreviewText = "Protect the crown's reserve"
+ResultText = "The gates remain shut. The court approves; hungry families do not."
+Effects = Array[ExtResource("3_blktu")]([SubResource("Resource_s6qet"), SubResource("Resource_512ph"), SubResource("Resource_cj0uq")])
+
+[resource]
+script = ExtResource("7_2rypa")
+Id = "lean-harvest"
+Title = "A Lean Harvest"
+Description = "[img=32x32]res://assets/icons/resources/food.svg[/img]
+[b]Rain flattened the southern fields.[/b]
+Villagers gather beneath the keep, waiting to learn who will eat."
+BaseWeight = 8.0
+Choices = Array[ExtResource("1_048cr")]([SubResource("Resource_sdnrd"), SubResource("Resource_hkjr0")])
+Cooldown = 2

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_r84m7"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_gybhr"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_6evew"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_jvvec"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_j5nuf"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_f0qii"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_pmh22"]
+
+[sub_resource type="Resource" id="Resource_igji4"]
+script = ExtResource("4_jvvec")
+Change = 1
+
+[sub_resource type="Resource" id="Resource_fgx23"]
+script = ExtResource("5_j5nuf")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_2q2bk"]
+script = ExtResource("1_r84m7")
+PreviewText = "Toast the realm"
+ResultText = "The celebration binds the court, though the cellars and coffers are lighter."
+Effects = Array[ExtResource("3_6evew")]([SubResource("Resource_igji4"), SubResource("Resource_fgx23")])
+
+[resource]
+script = ExtResource("7_pmh22")
+Id = "wedding-feast"
+Title = "The Wedding Feast"
+Description = "[img=32x32]res://assets/icons/decks/married.svg[/img]
+Candles blaze across the great hall while rival houses watch the new royal union."
+Choices = Array[ExtResource("1_r84m7")]([SubResource("Resource_2q2bk")])

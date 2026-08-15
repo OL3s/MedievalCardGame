@@ -32,8 +32,9 @@ public static class ConditionEvaluator
         return condition switch
         {
             ResourceCondition resource =>
-                $"resource={resource.ResourceId} actual={state.GetResource(resource.ResourceId)} "
-                + $"comparison={resource.Comparison} target={resource.Value}",
+                $"resource={resource.ResourceId}.Band "
+                + $"actual={ResourceBands.GetBand(state.GetResource(resource.ResourceId))} "
+                + $"comparison={resource.Comparison} target={resource.BandValue}",
             FactionCondition faction =>
                 $"faction={faction.FactionId}.{faction.Metric} "
                 + $"actual={faction.GetCurrentValueDescription(state)} "

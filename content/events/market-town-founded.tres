@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_8seis"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_grx1a"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_c07rp"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_d1ocy"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="5_02emi"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="6_k13as"]
+
+[sub_resource type="Resource" id="Resource_fytc0"]
+script = ExtResource("1_8seis")
+PreviewText = "Enter the town in the royal ledger"
+ResultText = "The new town is recognized. Its tolls now reach the royal ledger."
+
+[sub_resource type="Resource" id="Resource_th5cx"]
+script = ExtResource("4_d1ocy")
+ResourceId = 1
+Change = 4
+
+[resource]
+script = ExtResource("6_k13as")
+Id = "market-town-founded"
+Title = "A Market Town Takes Root"
+Description = "[img=32x32]res://assets/icons/resources/gold.svg[/img]
+[b]A crossroads settlement has grown into a chartered market town.[/b]
+Its guildhall is already collecting tolls in the crown's name."
+BaseWeight = 3.5
+OnDrawEffects = Array[ExtResource("3_c07rp")]([SubResource("Resource_th5cx")])
+Choices = Array[ExtResource("1_8seis")]([SubResource("Resource_fytc0")])
+Cooldown = 4
+MaximumAppearances = 3

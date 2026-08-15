@@ -8,6 +8,7 @@ Read these files before changing code:
 4. `ROADMAP.md` for priorities and completion status.
 5. `docs/architecture.md` for runtime boundaries and invariants.
 6. `docs/development-log.md` for recent decisions and validation results.
+7. `docs/content-authoring.md` and `docs/planned-events.md` before adding or selecting content.
 
 Preserve the central model: resources and factions hold numeric state, active decks hold broad state, and queued events hold immediate narrative continuity. Do not add duplicate state booleans or stored choice directions.
 

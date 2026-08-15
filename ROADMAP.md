@@ -55,12 +55,13 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 
 ## Phase 2: Content Pipeline
 
-- [ ] Move prototype events and decks from `DemoContent.cs` into editor-authored `.tres` resources.
-- [x] Add a validated runtime catalog for the current code-authored content.
-- [ ] Add a content catalog loaded from stable resource paths.
-- [ ] Add startup validation for duplicate IDs, missing deck references, invalid base-deck pairs, and zero-choice events.
+- [x] Move prototype events and decks from `DemoContent.cs` into editor-authored `.tres` resources.
+- [x] Add a validated runtime catalog for manifest-authored content.
+- [x] Centralize visible resource bands and six signed resource/faction change tags for consistent authoring.
+- [x] Add a content catalog loaded from stable resource paths.
+- [x] Add startup validation for duplicate IDs, missing deck references, and zero-choice events; base-deck-pair validation remains part of the broader content audit.
 - [ ] Add validation for unreachable conditional choices and non-positive effective weights.
-- [ ] Decide whether deck weights need data-authored modifiers in the MVP.
+- [x] Add data-authored deck weight modifiers for faction Power-scaled revolt danger.
 - [ ] Add final deck icons and event illustrations with explicit import settings.
 - [x] Create a repeatable authoring and review workflow for narrative content.
 - [x] Add a debug-only developer hub and complete semantic asset gallery, including production consequence states, as the foundation for future authoring tools.
@@ -94,7 +95,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Keep faction portraits full-size while using a tighter Strength aura and a Loyalty badge centered between the portrait and faction name.
 - [x] Pair five-frame resource art with matching four-segment value rings.
 - [x] Preview Power/resource changes with shared directional neutral overlays plus projected debt/overcharge wraps, show Loyalty magnitude with one through three arrows, and interpolate between default, focused, and de-emphasized unfocused indicator states without a looping pulse.
-- [x] Centralize the five Power and Loyalty bands as named derived metrics shared by HUD presentation, conditions, and weight modifiers.
+- [x] Centralize the five resource, Power, and Loyalty bands as named derived metrics shared by HUD presentation, conditions, and weight modifiers.
 - [x] Add a streamlined main menu with primary Continue, New Run, Options, and Exit Game actions.
 - [x] Add in-game return-to-menu navigation through platform cancel controls; retain the header menu button implementation hidden for possible reuse.
 - [x] Persist fullscreen, indicator-name visibility, reduced-motion, outcome-advance, and default-on tutorial options.
@@ -120,6 +121,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 ## Phase 5: Content and Balance
 
 - [x] Establish unbounded resource, Power, and Loyalty debt/overcharge policy with faction availability restricted to tags `0..4`.
+- [x] Define the 125-event foundation, faction Power/Loyalty programs, and four ten-event revolt decks in [`docs/planned-events.md`](docs/planned-events.md).
 - [ ] Tune faction response curves and debt/overcharge pressure.
 - [ ] Build event sets for all base decks and the first temporary situations.
 - [ ] Add multi-event narrative arcs using `NextEvent` sparingly.

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_5qkl6"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_levuv"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_u52r1"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="4_jkkjw"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_o2687"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_kembh"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_a6ewr"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_o78n8"]
+
+[sub_resource type="Resource" id="Resource_hi54i"]
+script = ExtResource("4_jkkjw")
+Operation = 2
+ReplacedOrRemovedDeckId = "war"
+DeckId = "peace"
+
+[sub_resource type="Resource" id="Resource_wjsjs"]
+script = ExtResource("5_o2687")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_c85tw"]
+script = ExtResource("5_o2687")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_af574"]
+script = ExtResource("1_5qkl6")
+PreviewText = "Sign the peace"
+ResultText = "The armies turn home. Some call it prudence; others whisper of surrender."
+Effects = Array[ExtResource("3_u52r1")]([SubResource("Resource_hi54i"), SubResource("Resource_wjsjs"), SubResource("Resource_c85tw")])
+
+[sub_resource type="Resource" id="Resource_ou35u"]
+script = ExtResource("6_kembh")
+Change = 1
+
+[sub_resource type="Resource" id="Resource_e7gkc"]
+script = ExtResource("5_o2687")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_2cknk"]
+script = ExtResource("1_5qkl6")
+PreviewText = "Send the envoy away"
+ResultText = "The war continues beneath approving cheers from the marshal's table."
+Effects = Array[ExtResource("3_u52r1")]([SubResource("Resource_ou35u"), SubResource("Resource_e7gkc")])
+
+[resource]
+script = ExtResource("8_o78n8")
+Id = "peace-envoy"
+Title = "An Envoy Under White Cloth"
+Description = "[img=32x32]res://assets/icons/decks/peace.svg[/img]
+The enemy offers to restore the old border if both crowns withdraw before winter."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_5qkl6")]([SubResource("Resource_af574"), SubResource("Resource_2cknk")])
+Cooldown = 2

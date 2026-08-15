@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_u88s1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_onwqy"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_fe5bf"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_mmbyh"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="5_hyrxy"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_w2l1u"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7_ebt8e"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="8_wcuhj"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9_g0iea"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10_qqarm"]
+
+[sub_resource type="Resource" id="Resource_sdbat"]
+script = ExtResource("3_fe5bf")
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="Resource_ih10n"]
+script = ExtResource("5_hyrxy")
+Operation = 2
+ReplacedOrRemovedDeckId = "peace"
+DeckId = "war"
+
+[sub_resource type="Resource" id="Resource_b6sq0"]
+script = ExtResource("6_w2l1u")
+Change = 1
+
+[sub_resource type="Resource" id="Resource_jo253"]
+script = ExtResource("7_ebt8e")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_y3x1x"]
+script = ExtResource("7_ebt8e")
+Change = 1
+
+[sub_resource type="Resource" id="Resource_kh1mc"]
+script = ExtResource("1_u88s1")
+PreviewText = "Attack the invaders"
+ResultText = "The army rides north beneath the royal banner and leaves casualties behind. Peace gives way to war."
+Conditions = Array[ExtResource("2_onwqy")]([SubResource("Resource_sdbat")])
+Effects = Array[ExtResource("4_mmbyh")]([SubResource("Resource_ih10n"), SubResource("Resource_b6sq0"), SubResource("Resource_jo253"), SubResource("Resource_y3x1x")])
+
+[sub_resource type="Resource" id="Resource_1rjme"]
+script = ExtResource("6_w2l1u")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_m38oa"]
+script = ExtResource("7_ebt8e")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_vfw54"]
+script = ExtResource("7_ebt8e")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_2ulnd"]
+script = ExtResource("1_u88s1")
+PreviewText = "Accept their demands"
+ResultText = "The riders take silver and hostages before turning back across the border."
+Effects = Array[ExtResource("4_mmbyh")]([SubResource("Resource_1rjme"), SubResource("Resource_m38oa"), SubResource("Resource_vfw54")])
+
+[sub_resource type="Resource" id="Resource_ekf2g"]
+script = ExtResource("8_wcuhj")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_up0td"]
+script = ExtResource("5_hyrxy")
+Operation = 2
+ReplacedOrRemovedDeckId = "peace"
+DeckId = "war"
+
+[sub_resource type="Resource" id="Resource_6ug0h"]
+script = ExtResource("6_w2l1u")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="Resource_gbf2d"]
+script = ExtResource("7_ebt8e")
+Change = 4
+
+[sub_resource type="Resource" id="Resource_dfmh4"]
+script = ExtResource("1_u88s1")
+PreviewText = "Hire mercenaries"
+ResultText = "Paid companies drive the invaders back, but their contracts drain the gold."
+Conditions = Array[ExtResource("2_onwqy")]([SubResource("Resource_ekf2g")])
+Effects = Array[ExtResource("4_mmbyh")]([SubResource("Resource_up0td"), SubResource("Resource_6ug0h"), SubResource("Resource_gbf2d")])
+
+[resource]
+script = ExtResource("10_qqarm")
+Id = "border-invasion"
+Title = "Border Invasion"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]
+[b]Foreign riders have crossed the northern border.[/b]
+Their duke demands silver [img=24x24]res://assets/icons/changes/negative.svg[/img], or the villages will burn."
+BaseWeight = 6.0
+Choices = Array[ExtResource("1_u88s1")]([SubResource("Resource_kh1mc"), SubResource("Resource_2ulnd"), SubResource("Resource_dfmh4")])
+Cooldown = 3

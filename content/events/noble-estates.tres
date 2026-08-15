@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_ydyud"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_b68wk"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_j1k83"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_uqmt6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_2gu12"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="6_o4dmm"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_0x6t0"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_orj6w"]
+
+[sub_resource type="Resource" id="Resource_sv6sv"]
+script = ExtResource("4_uqmt6")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_wnii3"]
+script = ExtResource("5_2gu12")
+FactionId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_ciyy2"]
+script = ExtResource("5_2gu12")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_6lpdx"]
+script = ExtResource("1_ydyud")
+PreviewText = "Confirm the royal seizure"
+ResultText = "Royal agents take the estates. Gold fills the coffers, but the nobles remember the insult."
+Effects = Array[ExtResource("3_j1k83")]([SubResource("Resource_sv6sv"), SubResource("Resource_wnii3"), SubResource("Resource_ciyy2")])
+
+[sub_resource type="Resource" id="Resource_iwdaf"]
+script = ExtResource("5_2gu12")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_7clfn"]
+script = ExtResource("1_ydyud")
+PreviewText = "Divide the lands"
+ResultText = "The rival houses accept a narrow settlement and retain their local strength."
+Effects = Array[ExtResource("3_j1k83")]([SubResource("Resource_iwdaf")])
+
+[sub_resource type="Resource" id="Resource_yujjg"]
+script = ExtResource("6_o4dmm")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_b08sa"]
+script = ExtResource("4_uqmt6")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_tqtjt"]
+script = ExtResource("5_2gu12")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_2e53k"]
+script = ExtResource("5_2gu12")
+FactionId = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_5lqxr"]
+script = ExtResource("1_ydyud")
+PreviewText = "Buy their peace"
+ResultText = "Silver settles the claim, and both houses renew their obligations to the crown."
+Conditions = Array[ExtResource("2_b68wk")]([SubResource("Resource_yujjg")])
+Effects = Array[ExtResource("3_j1k83")]([SubResource("Resource_b08sa"), SubResource("Resource_tqtjt"), SubResource("Resource_2e53k")])
+
+[resource]
+script = ExtResource("8_orj6w")
+Id = "noble-estates"
+Title = "Disputed Noble Estates"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+[b]Two houses claim the same river estates.[/b] Each demands the crown settle the feud."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_ydyud")]([SubResource("Resource_6lpdx"), SubResource("Resource_7clfn"), SubResource("Resource_5lqxr")])
+Cooldown = 3

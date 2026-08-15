@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_i3d8j"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_gkjen"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_jvtd7"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="4_38fdy"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="5_hval3"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_ikund"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_h3ofg"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_78sf3"]
+
+[sub_resource type="Resource" id="Resource_j2828"]
+script = ExtResource("4_38fdy")
+FactionId = 3
+Change = 1
+
+[sub_resource type="Resource" id="Resource_8v4nf"]
+script = ExtResource("4_38fdy")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_7shk0"]
+script = ExtResource("1_i3d8j")
+PreviewText = "Order compulsory labor"
+ResultText = "The road rises quickly. Fields go untended and exhausted workers return home angry."
+Effects = Array[ExtResource("3_jvtd7")]([SubResource("Resource_j2828"), SubResource("Resource_8v4nf")])
+
+[sub_resource type="Resource" id="Resource_7271b"]
+script = ExtResource("5_hval3")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_2ovy2"]
+script = ExtResource("6_ikund")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_og8xr"]
+script = ExtResource("4_38fdy")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_13wyx"]
+script = ExtResource("1_i3d8j")
+PreviewText = "Pay the workers"
+ResultText = "Paid crews complete the road while villages keep faith with the crown."
+Conditions = Array[ExtResource("2_gkjen")]([SubResource("Resource_7271b")])
+Effects = Array[ExtResource("3_jvtd7")]([SubResource("Resource_2ovy2"), SubResource("Resource_og8xr")])
+
+[sub_resource type="Resource" id="Resource_gbdpd"]
+script = ExtResource("4_38fdy")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_e43yy"]
+script = ExtResource("1_i3d8j")
+PreviewText = "Postpone the road"
+ResultText = "The villages keep their hands for harvest, but the realm remains divided by mud and distance."
+Effects = Array[ExtResource("3_jvtd7")]([SubResource("Resource_gbdpd")])
+
+[resource]
+script = ExtResource("8_78sf3")
+Id = "royal-road"
+Title = "The Royal Road"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+[b]Engineers propose a stone road through three farming districts.[/b] It would bind the realm, but demand labor."
+BaseWeight = 4.0
+Choices = Array[ExtResource("1_i3d8j")]([SubResource("Resource_7shk0"), SubResource("Resource_13wyx"), SubResource("Resource_e43yy")])
+Cooldown = 3
