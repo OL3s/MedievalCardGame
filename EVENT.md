@@ -20,14 +20,14 @@ Faction semantics are fixed:
 
 - Power is what a faction can do: its size, strength, reach, institutions, or workforce.
 - Loyalty is who that capacity serves: support, trust, obedience, or hostility.
-- Influence is derived as `Power * Loyalty` in 64-bit arithmetic and is never stored.
+- Influence is derived as `clamp(Power, 0, 100) * Loyalty` in 64-bit arithmetic and is never stored. Power debt therefore contributes zero capacity, while overcharge contributes the normal maximum capacity.
 - Power requirements unlock actions without consuming Power.
 - Reduce Power only when concrete capacity is lost, such as soldiers, estates, monasteries, or workers.
 - Increase Power only when capacity is materially expanded, funded, recruited, organized, or granted.
 - Use Loyalty for political response and Influence when that response should scale with capacity.
 - Use `PowerBand` or `LoyaltyBand` when availability should exactly match the five qualitative states shown by the HUD. These are derived metrics, not additional stored state.
 
-Resources are currently unbounded integers. Faction Power is clamped to `0..100`, and Loyalty is clamped to `-100..100` during resolution and previews. If an authored faction effect pushes outward at an exact bound, the static preview retains that attempted direction and magnitude through the endpoint continuation mark even though resolved state remains clamped.
+Resources and faction Power are unbounded integers within the runtime integer representation. Loyalty is clamped to `-100..100` during resolution and previews. PowerBand remains a five-value `0..4` classification: every Power below the normal range is Frail, and every Power above it is Dominant. Do not add debt or overcharge bands. Repeated outward effects accumulate and must be recovered before Power returns to the normal range.
 
 ## Runtime Lifecycle
 
@@ -67,7 +67,7 @@ The FIFO follow-up queue is checked before normal selection. A queued event:
 5. For a nonterminal choice, a between-turn autosave records primitive state and stable content IDs.
 6. For a nonterminal choice, the next queued or normally selected event is drawn after result feedback.
 
-Effects do not short-circuit after `GameOverEffect`. Put terminal effects last unless later mutation is explicitly intended. A terminal choice invalidates the autosave and presents dynasty loss after result feedback instead of drawing again.
+Effects do not short-circuit after `GameOverEffect`. Put terminal effects last unless later mutation is explicitly intended. A terminal choice awards the completed dynasty profile, invalidates the autosave, and presents dynasty loss after result feedback instead of drawing again. Profile award failure retains the prior autosave so the terminal decree can be retried safely.
 
 ### On-Draw Safety
 
@@ -139,7 +139,7 @@ A single active choice may be an acknowledgement, the only affordable decree, or
 
 Supported comparisons are `LessThan`, `LessThanOrEqual`, `Equal`, `NotEqual`, `GreaterThanOrEqual`, and `GreaterThan`.
 
-`FactionMetric.PowerBand` uses `PowerBandValue` (`Frail`, `Weak`, `Established`, `Strong`, or `Dominant`) and `FactionMetric.LoyaltyBand` uses `LoyaltyBandValue` (`Hostile`, `Opposed`, `Uncertain`, `Supportive`, or `Devoted`). The shared domain boundaries are Power `0..19`, `20..39`, `40..59`, `60..79`, `80..100` and Loyalty `-100..-61`, `-60..-21`, `-20..19`, `20..59`, `60..100`. Do not reproduce these boundaries with raw numeric comparisons when the authored meaning is the visible band. Raw metrics remain appropriate for exact capacity requirements and Influence remains appropriate for capacity-weighted sentiment.
+`FactionMetric.PowerBand` uses `PowerBandValue` (`Frail`, `Weak`, `Established`, `Strong`, or `Dominant`) and `FactionMetric.LoyaltyBand` uses `LoyaltyBandValue` (`Hostile`, `Opposed`, `Uncertain`, `Supportive`, or `Devoted`). The shared domain boundaries are Power below `20`, `20..39`, `40..59`, `60..79`, and `80` or higher; Loyalty remains `-100..-61`, `-60..-21`, `-20..19`, `20..59`, and `60..100`. Do not reproduce these boundaries with raw numeric comparisons when the authored meaning is the visible band. Raw Power remains appropriate when debt or overcharge itself matters. Influence uses Power limited to the normal `0..100` capacity range and remains appropriate for capacity-weighted sentiment.
 
 Use event conditions for reachability and choice conditions for availability. If genuine OR behavior is required, prefer separate events or choices until a reusable composite condition is deliberately implemented.
 
@@ -151,12 +151,14 @@ Use event conditions for reachability and choice conditions for availability. If
 | `FactionEffect` | Add or set Power/Loyalty | Never target Influence; it is derived |
 | `DeckEffect` | Add, remove, or replace a deck | Use replace for exclusive pairs such as Peace/War |
 | `QueueEventEffect` | Enqueue an event at this point in effect order | Use only when `NextEvent` is insufficient |
-| `SuccessionEffect` | Advance the reign, clean configured decks, and optionally queue an introduction | Keep broad succession state in decks |
-| `GameOverEffect` | End the dynasty with a reason | Normally place last |
+| `SuccessionEffect` | Finalize the ruler lifespan, advance the reign, clean configured decks, and optionally queue an introduction | Requires the Heir deck to be active; Power, Loyalty, and resources persist |
+| `GameOverEffect` | End the dynasty with a typed cause and reason | MVP cause is `NoHeir`; requires the Heir deck to be inactive and normally appears last |
 
 `ValueOperation.Add` applies a delta. `ValueOperation.Set` replaces the current value and should be used only when an absolute state is genuinely required.
 
 Effects execute exactly in source order. Order state transitions deliberately. For example, replace Peace with War before queueing a follow-up that requires War to be active.
+
+Every death event must pair exactly one heir-active `SuccessionEffect` choice with exactly one heir-inactive `GameOverEffect` choice. A choice may not contain both effects. `ContentCatalog` enforces this pairing and requires every current game-over effect to use `GameOverCause.NoHeir`. Runtime also rejects succession without an heir and game over while an heir is active.
 
 Use `DeckOperation.Replace` for mutually exclusive broad states. `ReplacedOrRemovedDeckId` names the old deck, and `Deck` references the replacement. Presence in `ActiveDecks` is the only active-state flag.
 
@@ -379,6 +381,7 @@ Every `DeckResource` referenced by `DeckEffect` or `SuccessionEffect.NewRelation
 - one through nine authored choices per event;
 - no null choice entries;
 - recursive registration and validation of `NextEvent` references.
+- complementary heir succession and no-heir game-over choices, including typed terminal causes.
 
 The author and reviewer must still verify:
 
@@ -414,6 +417,7 @@ dotnet build
 godot --headless --editor --path . --quit
 godot --headless --path . --quit-after 3
 godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
 ```
 
 Use additional fixed seeds or focused automated tests when one run cannot reach every new branch. Record meaningful content milestones and validation results in [`docs/development-log.md`](docs/development-log.md), and update [`ROADMAP.md`](ROADMAP.md) when project status changes.

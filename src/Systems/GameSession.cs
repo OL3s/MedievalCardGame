@@ -13,16 +13,25 @@ public sealed class GameSession
     private readonly RandomNumberGenerator _random;
     private readonly Dictionary<string, int> _lastAppearanceTurns = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _appearanceCounts = new(StringComparer.Ordinal);
+    private readonly List<int> _completedReignLifespans = new();
 
     public KingdomState State { get; }
     public EventAbstract? CurrentEvent { get; private set; }
     public IReadOnlyList<EventChoice> ActiveChoices { get; private set; } = Array.Empty<EventChoice>();
     public int Generation { get; private set; } = 1;
+    public string RunId { get; }
     public ulong RandomSeed { get; }
     public ulong RandomState => _random.State;
     public bool IsGameOver { get; private set; }
+    public GameOverCause GameOverCause { get; private set; }
     public string GameOverReason { get; private set; } = string.Empty;
     public bool IsBetweenTurns => CurrentEvent is null && ActiveChoices.Count == 0;
+    public int ResolvedDecreeCount => State.CurrentTurn - 1;
+    public int CurrentReignResolvedDecrees => ResolvedDecreeCount - CompletedReignDecrees;
+    public long ProjectedDynastyXp =>
+        DynastyProgression.CalculateDynastyXp(ResolvedDecreeCount, Generation);
+
+    private int CompletedReignDecrees => _completedReignLifespans.Sum();
 
     public GameSession(KingdomState state, ulong? randomSeed = null)
         : this(
@@ -30,6 +39,8 @@ public sealed class GameSession
             randomSeed,
             randomState: null,
             generation: 1,
+            runId: Guid.NewGuid().ToString("D"),
+            completedReignLifespans: null,
             lastAppearanceTurns: null,
             appearanceCounts: null)
     {
@@ -40,11 +51,19 @@ public sealed class GameSession
         ulong? randomSeed,
         ulong? randomState,
         int generation,
+        string runId,
+        IReadOnlyList<int>? completedReignLifespans,
         IReadOnlyDictionary<string, int>? lastAppearanceTurns,
         IReadOnlyDictionary<string, int>? appearanceCounts)
     {
         State = state;
         Generation = generation;
+        RunId = runId;
+
+        if (completedReignLifespans is not null)
+        {
+            _completedReignLifespans.AddRange(completedReignLifespans);
+        }
 
         _random = new RandomNumberGenerator();
         if (randomSeed.HasValue)
@@ -91,6 +110,8 @@ public sealed class GameSession
         int generation,
         ulong randomSeed,
         ulong randomState,
+        string runId,
+        IReadOnlyList<int> completedReignLifespans,
         IReadOnlyDictionary<string, int> lastAppearanceTurns,
         IReadOnlyDictionary<string, int> appearanceCounts)
     {
@@ -99,11 +120,27 @@ public sealed class GameSession
             throw new ArgumentOutOfRangeException(nameof(generation));
         }
 
+        if (!Guid.TryParse(runId, out _))
+        {
+            throw new ArgumentException("A restored session requires a valid run ID.", nameof(runId));
+        }
+
+        if (completedReignLifespans.Count != generation - 1
+            || completedReignLifespans.Any(lifespan => lifespan <= 0)
+            || completedReignLifespans.Sum() > state.CurrentTurn - 1)
+        {
+            throw new ArgumentException(
+                "The completed reign history is inconsistent with the restored session.",
+                nameof(completedReignLifespans));
+        }
+
         return new GameSession(
             state,
             randomSeed,
             randomState,
             generation,
+            runId,
+            completedReignLifespans,
             lastAppearanceTurns,
             appearanceCounts);
     }
@@ -113,6 +150,9 @@ public sealed class GameSession
 
     public IReadOnlyDictionary<string, int> GetAppearanceCountsSnapshot() =>
         new Dictionary<string, int>(_appearanceCounts, StringComparer.Ordinal);
+
+    public IReadOnlyList<int> GetCompletedReignLifespansSnapshot() =>
+        _completedReignLifespans.ToArray();
 
     public bool DrawNextEvent()
     {
@@ -192,7 +232,25 @@ public sealed class GameSession
         DeckResource? newRelationshipDeck,
         EventAbstract? introductionEvent)
     {
+        if (IsGameOver)
+        {
+            throw new InvalidOperationException("A terminal dynasty cannot continue through succession.");
+        }
+
+        if (!State.IsDeckActive("heir"))
+        {
+            throw new InvalidOperationException("Succession requires an active heir.");
+        }
+
         GameLog.Info("SUCCESSION", $"Beginning succession from reign={Generation}");
+        int lifespan = State.CurrentTurn - CompletedReignDecrees;
+        if (lifespan <= 0)
+        {
+            throw new InvalidOperationException("Succession produced an invalid ruler lifespan.");
+        }
+
+        _completedReignLifespans.Add(lifespan);
+        GameLog.Info("REIGN", $"Completed reign={Generation} lifespan={lifespan}");
         State.RemoveDeck("heir");
 
         foreach (string deckId in rulerSpecificDeckIds)
@@ -216,13 +274,42 @@ public sealed class GameSession
         }
     }
 
-    public void EndGame(string reason)
+    public void EndGame(GameOverCause cause, string reason)
     {
+        if (IsGameOver)
+        {
+            throw new InvalidOperationException("The dynasty has already ended.");
+        }
+
+        if (State.IsDeckActive("heir"))
+        {
+            throw new InvalidOperationException("A dynasty cannot end while an heir is active.");
+        }
+
+        int lifespan = State.CurrentTurn - CompletedReignDecrees;
+        if (lifespan <= 0)
+        {
+            throw new InvalidOperationException("Game over produced an invalid ruler lifespan.");
+        }
+
+        _completedReignLifespans.Add(lifespan);
         IsGameOver = true;
+        GameOverCause = cause;
         GameOverReason = reason;
         GameLog.Info(
             "GAME_OVER",
-            $"turn={State.CurrentTurn} reign={Generation} reason=\"{GameLog.OneLine(reason)}\"");
+            $"turn={State.CurrentTurn} reign={Generation} cause={cause} "
+            + $"lifespan={lifespan} reason=\"{GameLog.OneLine(reason)}\"");
+    }
+
+    public DynastyRunSummary GetCompletedRunSummary()
+    {
+        if (!IsGameOver || _completedReignLifespans.Count != Generation)
+        {
+            throw new InvalidOperationException("A run summary is available only after dynasty game over.");
+        }
+
+        return new DynastyRunSummary(RunId, _completedReignLifespans);
     }
 
     private bool Present(EventAbstract eventResource)
@@ -334,6 +421,7 @@ public sealed class GameSession
         GameLog.Info(
             "STATE",
             $"turn={State.CurrentTurn} reign={Generation} resources=[{resources}] "
+            + $"reignDecrees={CurrentReignResolvedDecrees} projectedXp={ProjectedDynastyXp} "
             + $"factions=[{factions}] decks=[{decks}]");
     }
 }

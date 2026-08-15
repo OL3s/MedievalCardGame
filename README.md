@@ -10,7 +10,7 @@ The repository contains an early playable vertical slice:
 
 - Two kingdom resources: Food and Gold.
 - Four political and social factions: Military, Nobility, Church, and Peasantry.
-- Faction Power is bounded to `0..100`; Loyalty is bounded to `-100..100`.
+- Resources and faction Power accumulate debt below `0` and overcharge above `100`; Loyalty remains bounded to `-100..100`.
 - Named five-band Power and Loyalty metrics share exact domain thresholds with the HUD and can be selected directly by event conditions and weight modifiers.
 - Decks used as state, including Peace, War, Single, Married, Heir, and Starvation.
 - Condition-driven events and choices.
@@ -25,19 +25,24 @@ The repository contains an early playable vertical slice:
 - BBCode event descriptions with bold text and inline SVG icon support.
 - Five reusable qualitative arrow glyphs for icon-based consequence prose.
 - Auto-switching SVG control hints for the last meaningful pointer, touch, keyboard, or gamepad input.
-- Shared three-tier directional segment overlays and endpoint continuation marks for projected resource and faction Power changes, persistent Loyalty expressions with direction-and-magnitude arrow markers, and animated transient deck-addition/removal previews.
+- Shared three-tier directional segment overlays plus persistent red debt and green overcharge wraps for resource and faction Power changes, persistent Loyalty expressions with direction-and-magnitude arrow markers, and animated transient deck-addition/removal previews.
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
 - Four fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional indicator names.
-- Five-frame, simplified SVG realm sheets paired with thick four-segment resource rings that reinforce the same qualitative value, including a zero-segment state.
+- Five-frame, simplified SVG realm sheets paired with thick four-segment resource rings that reinforce the same qualitative value, including persistent debt and overcharge outside the normal zero-through-four blocks.
 - Seven SVG deck icons shown as rounded square tiles without text labels, with compact Food and Gold indicators sharing their row and footprint.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
-- Derived faction Influence (`Power × Loyalty`) for consequences where sentiment matters in proportion to faction size.
+- Derived faction Influence (`clamp(Power, 0, 100) × Loyalty`) for consequences where sentiment matters in proportion to normal faction capacity.
 - A main menu with conditional Continue, New Run, Options, and Exit Game actions, including persisted preferences, settings reset, and confirmed run abandonment.
 - A debug-only developer hub with a complete semantic gallery for every discovered image asset.
 - Versioned between-turn autosaves with stable content IDs and exact RNG continuation.
 - Structured terminal logs for selection, choices, effects, and state changes.
 - A deterministic headless autoplay command for simulation and smoke testing.
 - Standalone CLI actions for resetting settings, abandoning the current run, and capturing the complete production asset gallery.
+- Per-ruler reign lifespans measured in resolved decrees, with faction Power and Loyalty preserved through succession.
+- Dynasty XP calculated as total resolved decrees multiplied by the number of rulers reached.
+- A persistent player profile with idempotent completed-dynasty awards and full dynasty history.
+- A derived lifetime level using 35-percent compounding XP costs, with live projected progress and an animated terminal award.
+- Deterministic progression assertions for succession, scoring, levels, saves, profiles, and heir-safe game over.
 
 Editor-authored content files, final art, audio, complete accessibility settings, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
 
@@ -86,6 +91,12 @@ Use a seed to reproduce the same event and choice sequence:
 godot --headless --path . -- --autoplay 100 --seed 42
 ```
 
+Run deterministic assertion-based progression tests:
+
+```bash
+godot --headless --path . -- --run-tests
+```
+
 Reset player settings or abandon the current autosave without opening the GUI:
 
 ```bash
@@ -123,7 +134,9 @@ On desktop, events with up to four choices use arrows. Press once to swipe and h
 
 With a gamepad, tilt the left stick to drag the card and inspect the aligned decree. While holding the stick beyond the threshold, press the south face button (`A`/Cross) to release and commit, or the east face button (`B`/Circle) to cancel and return the card. Returning the stick to center also clears the preview. The south face button advances outcomes in tap-to-continue mode. When the card is neutral, the east face button returns to the menu.
 
-Control hints show only the last meaningful input type and switch immediately after a click/drag, touch gesture, key press, or deliberate gamepad stick/button input. Mobile starts with Touch hints; desktop starts with Gamepad hints when a controller is already connected, otherwise Keyboard. Connecting a controller selects Gamepad, while disconnecting the active controller falls back only when no replacement remains. Hints pair short text with generic physical-position SVG glyphs instead of assuming one controller brand. Main-menu buttons, Options, and confirmations receive visible focus and support arrow-key or D-pad navigation plus the normal accept button. Escape/cancel closes the abandon confirmation or Options first, then exits the game from the top-level lobby.
+Control hints show only the last meaningful input type and switch immediately after a click/drag, touch gesture, key press, or deliberate gamepad stick/button input. Mobile starts with Touch hints; desktop starts with Gamepad hints when a controller is already connected, otherwise Keyboard. Connecting a controller selects Gamepad, while disconnecting the active controller falls back only when no replacement remains. Hints pair short text with generic physical-position SVG glyphs instead of assuming one controller brand. Main-menu buttons, Options, and confirmations receive visible focus and support arrow-key or D-pad navigation plus the normal accept button. Escape, controller cancel, and Android Back return from gameplay; in the lobby they close the abandon confirmation, History, or Options first, then exit from the top level.
+
+The gameplay header shows the current turn and reign above projected dynasty XP embedded in the projected lifetime level bar. The main menu shows permanent lifetime XP and level progress; Dynasty History lists completed runs. Only a no-heir dynasty ending makes projected XP permanent.
 
 ## Project Map
 
@@ -163,7 +176,7 @@ Control hints show only the last meaningful input type and switch immediately af
 - Events may author at most nine choices; `ContentCatalog` rejects larger lists.
 - Deck selection and event selection remain separate so larger decks gain no accidental probability advantage.
 - An event with zero currently valid choices cannot be drawn.
-- Faction Influence is derived as `Power × Loyalty`; it is never stored as a third faction value.
+- Faction Influence is derived as `clamp(Power, 0, 100) × Loyalty`; it is never stored as a third faction value.
 - Unavailable choices are hidden after their conditions are evaluated; every event needs an unconditional or otherwise guaranteed fallback.
 - Autosaves contain primitive state and stable IDs only, never live Godot resources or card directions.
 

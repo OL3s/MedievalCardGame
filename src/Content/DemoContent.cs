@@ -738,7 +738,11 @@ public static class DemoContent
                 "No recognized heir survives to claim the crown.",
                 new EffectAbstract[]
                 {
-                    new GameOverEffect { Reason = "The ruler died without an heir. The dynasty has ended." },
+                    new GameOverEffect
+                    {
+                        Cause = GameOverCause.NoHeir,
+                        Reason = "The ruler died without an heir. The dynasty has ended.",
+                    },
                 },
                 conditions: new ConditionAbstract[]
                 {

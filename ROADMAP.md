@@ -28,12 +28,30 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add structured terminal diagnostics for gameplay state and selection decisions.
 - [x] Add seeded headless autoplay using random currently valid choices.
 - [x] Support one-choice upward flow for acknowledgements and mandatory outcomes.
-- [x] Add derived faction Influence using Power multiplied by Loyalty.
+- [x] Add derived faction Influence using normal-range effective Power multiplied by Loyalty.
 - [x] Keep marriage and heir state in decks rather than a duplicate Family faction meter.
 - [x] Reduce kingdom state to Food/Gold and Military/Nobility/Church/Peasantry, with bounded Power and Loyalty.
 - [x] Hide unavailable choices and seed a conditional three-choice Border Invasion with an unconditional fallback.
 - [x] Expand prototype content with faction-specific Power requirements, capacity losses, gains, and Loyalty consequences.
 - [ ] Add automated tests for deterministic selection and resolution rules.
+
+## Active MVP: Dynasty Progression
+
+- [x] Track every ruler's lifespan as the number of decrees resolved during that reign.
+- [x] Preserve faction Power and Loyalty, resources, and relevant kingdom state across succession.
+- [x] Guarantee that ruler death with an active Heir deck causes succession rather than game over.
+- [x] Finalize a dynasty only when a ruler dies without an active Heir deck.
+- [x] Calculate dynasty XP as total resolved decrees multiplied by the number of rulers reached.
+- [x] Add a stable run ID and persist completed reign lifespans in the between-turn autosave.
+- [x] Add a separate versioned player profile containing every completed dynasty and its awarded XP.
+- [x] Make completed-run awards idempotent so one run ID can grant XP only once.
+- [x] Derive player level from lifetime XP with a 100-XP first level and 35-percent compounding level costs.
+- [x] Show turn/reign context, projected dynasty XP inside the level bar, and projected level progress during play.
+- [x] Show an ordered ruler breakdown, final multiplier, awarded XP, and lifetime level progress at dynasty end.
+- [x] Add a main-menu lifetime level bar and browsable completed-dynasty history.
+- [x] Keep settings reset, run abandonment, content stalls, and autoplay from granting or deleting profile progression.
+- [x] Add deterministic tests for reign boundaries, scoring, levels, save/profile validation, duplicate-award prevention, and heir-safe death.
+- [ ] Validate the complete new run -> heir -> succession -> no-heir death -> XP award -> history flow through the interactive UI.
 
 ## Phase 2: Content Pipeline
 
@@ -72,13 +90,13 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Preview deck additions and removals as animated transient active-deck tiles with smooth commit and cancellation transitions.
 - [x] Transform a committed event card into its result state before drawing the next event.
 - [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
-- [x] Map bounded faction Power to zero through four faction-colored Strength segments and Loyalty to five persistent expression states.
+- [x] Map unbounded faction Power to zero through four faction-colored Strength blocks, persistent debt/overcharge wraps, and five bounded Loyalty expressions.
 - [x] Keep faction portraits full-size while using a tighter Strength aura and a Loyalty badge centered between the portrait and faction name.
 - [x] Pair five-frame resource art with matching four-segment value rings.
-- [x] Preview Power/resource changes with shared directional one-third, two-thirds, or full neutral overlays and endpoint continuation marks, show Loyalty magnitude with one through three arrows, and interpolate between default, focused, and de-emphasized unfocused indicator states without a looping pulse.
+- [x] Preview Power/resource changes with shared directional neutral overlays plus projected debt/overcharge wraps, show Loyalty magnitude with one through three arrows, and interpolate between default, focused, and de-emphasized unfocused indicator states without a looping pulse.
 - [x] Centralize the five Power and Loyalty bands as named derived metrics shared by HUD presentation, conditions, and weight modifiers.
 - [x] Add a streamlined main menu with primary Continue, New Run, Options, and Exit Game actions.
-- [x] Add an in-game header button that returns to the main menu and Options.
+- [x] Add in-game return-to-menu navigation through platform cancel controls; retain the header menu button implementation hidden for possible reuse.
 - [x] Persist fullscreen, indicator-name visibility, reduced-motion, outcome-advance, and default-on tutorial options.
 - [x] Add settings reset and confirmed run abandonment to Options, with matching CLI actions.
 - [ ] Implement tutorial presentation using the existing default-on preference.
@@ -93,7 +111,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Pair controls with reusable text-plus-SVG hints that detect connected controllers and auto-switch to the last meaningful pointer, touch, keyboard, or gamepad input.
 - [x] Refine resource progression art to match the faction portraits' bold outlined visual style.
 - [x] Add the crowned ruler menu mark and simplify the mobile HUD's header and resource tray framing.
-- [x] Reserve the in-game header center safe area with a smaller title and icon-only menu control.
+- [x] Reserve the in-game header center safe area with approximately balanced title and run-progress widths; keep the icon-only menu control hidden.
 - [x] Add persisted desktop and phone preview-resolution options that fit the usable desktop while preserving aspect ratio.
 - [x] Consolidate active decks and compact Food/Gold indicators into one balanced state row with heading-free rounded-square deck tiles.
 - [ ] Add text-scale, contrast, and additional color-independent state options.
@@ -101,7 +119,8 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 
 ## Phase 5: Content and Balance
 
-- [ ] Establish target resource ranges and overflow policy; tune faction response curves.
+- [x] Establish unbounded resource/Power debt and overcharge policy with normal event-facing blocks clamped to `0..4`.
+- [ ] Tune faction response curves and debt/overcharge pressure.
 - [ ] Build event sets for all base decks and the first temporary situations.
 - [ ] Add multi-event narrative arcs using `NextEvent` sparingly.
 - [ ] Add data-driven starvation, plague, rebellion, siege, intrigue, romance, and royal-ball loops.
@@ -121,4 +140,4 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 
 ## MVP Exit Criteria
 
-The MVP is complete when a fresh player can start, make touch-driven choices, experience changing resources/factions/decks, continue through at least one succession, lose a dynasty, close the game, and resume the same run without encountering an invalid event state.
+The MVP is complete when a fresh player can start, make touch-driven choices, experience changing resources/factions/decks, continue through at least one succession, lose a dynasty only after dying without an heir, receive the decree-lifespan XP award, review the completed dynasty, close the game, and resume the same active run without encountering an invalid event state.

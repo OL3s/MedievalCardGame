@@ -15,8 +15,6 @@ public abstract partial class ConsequenceIndicator : Control
     protected const float RingArcLength = Mathf.Pi * 1.5f;
     protected const float RingArcStart = Mathf.Pi * 0.75f;
     protected const float SegmentGap = 0.08f;
-    protected const float EndpointMarkerGap = 0.07f;
-    protected const float EndpointMarkerLength = 0.22f;
 
     private const int ModerateValueChangeThreshold = 10;
     private const int MajorValueChangeThreshold = 20;
@@ -28,6 +26,8 @@ public abstract partial class ConsequenceIndicator : Control
 
     protected static readonly Color GainPreviewColor = new("e0dbd1");
     protected static readonly Color LossPreviewColor = new("302b29");
+    protected static readonly Color UnderflowColor = new("d06a4f");
+    protected static readonly Color OverchargeColor = new("68ad78");
 
     public ConsequenceFocusState FocusState { get; private set; }
 
@@ -97,6 +97,17 @@ public abstract partial class ConsequenceIndicator : Control
         return CalculateConsequenceMagnitude(delta) / 3.0f;
     }
 
+    public static float CalculateUnderflowFraction(long value)
+    {
+        double underflow = value < 0 ? -(double)value : 0.0;
+        return Mathf.Clamp((float)(underflow / 100.0), 0.0f, 1.0f);
+    }
+
+    public static float CalculateOverchargeFraction(long value)
+    {
+        return Mathf.Clamp((Math.Max(value, 100L) - 100L) / 100.0f, 0.0f, 1.0f);
+    }
+
     public void SetFocusState(ConsequenceFocusState state)
     {
         FocusState = state;
@@ -144,14 +155,36 @@ public abstract partial class ConsequenceIndicator : Control
         return new Vector2(previewStart, previewStart + previewLength);
     }
 
-    protected static Vector2 CalculateEndpointArc(bool increasing, float fraction)
+    protected void DrawOverflow(
+        Vector2 center,
+        float radius,
+        int segmentCount,
+        long value,
+        float width,
+        float alpha)
     {
-        float edge = increasing ? RingArcStart + RingArcLength : RingArcStart;
-        float markerLength = EndpointMarkerLength * Mathf.Clamp(fraction, 0.0f, 1.0f);
-        float markerStart = increasing
-            ? edge + EndpointMarkerGap
-            : edge - EndpointMarkerGap - markerLength;
-        return new Vector2(markerStart, markerStart + markerLength);
+        float underflow = CalculateUnderflowFraction(value);
+        float overcharge = CalculateOverchargeFraction(value);
+        if (underflow <= 0.0f && overcharge <= 0.0f)
+        {
+            return;
+        }
+
+        bool increasing = overcharge > 0.0f;
+        float remaining = (increasing ? overcharge : underflow) * segmentCount;
+        Color color = new(
+            increasing ? OverchargeColor.R : UnderflowColor.R,
+            increasing ? OverchargeColor.G : UnderflowColor.G,
+            increasing ? OverchargeColor.B : UnderflowColor.B,
+            alpha);
+        for (int step = 0; step < segmentCount && remaining > 0.0f; step++)
+        {
+            int index = increasing ? step : segmentCount - 1 - step;
+            float fraction = Mathf.Min(remaining, 1.0f);
+            Vector2 arc = CalculateSegmentArc(segmentCount, index, fraction, increasing);
+            DrawArc(center, radius, arc.X, arc.Y, 12, color, width, true);
+            remaining -= fraction;
+        }
     }
 
     private void UpdatePivot()

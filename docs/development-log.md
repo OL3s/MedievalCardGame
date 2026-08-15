@@ -2,6 +2,105 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-15: Persistent Debt and Overcharge
+
+Scope:
+
+- Made resources and faction Power accumulate integer debt below `0` and overcharge above `100`; Loyalty remains clamped to `-100..100`.
+- Kept the five PowerBand values as the only event-facing block tags: all debt remains Frail/block `0`, and all overcharge remains Dominant/block `4`.
+- Derived Influence from Power limited to the normal `0..100` capacity range so debt cannot invert political pressure and overcharge cannot exceed normal maximum capacity.
+- Replaced endpoint-only continuation marks with persistent red debt and green overcharge wraps on the original segmented resource and Power rings.
+- Mapped `-100..0` and `100..200` across one semantic wrap, saturating the presentation beyond those ranges while preserving raw state.
+- Added projected wraps for armed choices entering, deepening, recovering, or spending debt/overcharge.
+- Expanded the production asset gallery with resolved and preview states for resources and Power, including `-150`/`250` examples proving visual saturation.
+- Added deterministic assertions for block boundaries, accumulated recovery, Influence behavior, Loyalty bounds, integer-limit saturation, overflow fractions, outer display frames, and save restoration of debt/overcharge.
+
+Decisions:
+
+- Debt and overcharge are numeric buffers, not new named bands, stored flags, or deck state. Block-based event checks remain restricted to `0..4`; raw Power conditions may still inspect the exact integer when overflow itself matters.
+- Existing autosave version `4` already stores integer Power and resources, so the schema is unchanged. Validation now permits all integer Power values and continues rejecting out-of-range Loyalty.
+- Exact values remain hidden in the normal HUD. Tooltips add only qualitative `Debt` or `Overcharged` context.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include <changed C# files>
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --path . --audio-driver Dummy --rendering-method gl_compatibility -- --capture-asset-gallery /tmp/opencode/medieval-gallery-overflow
+git diff --check
+```
+
+Formatting, the warning-free build, startup, seeded autoplay, and all nine deterministic assertions passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. The renderer-backed gallery produced seven pages with `37/37` image coverage and seventeen semantic sections. Manual inspection confirmed persistent resource and Power wraps at `-150`, `-100`, `-50`, `150`, `200`, and `250`, plus previews entering, deepening, recovering, and spending both debt and overcharge.
+
+## 2026-08-15: Clear Gameplay Header Center
+
+Scope:
+
+- Hid the gameplay hamburger button while retaining its scene node, icon, lookup, and signal wiring for possible reuse.
+- Kept Escape and controller cancel as return-to-menu controls, and routed Android Back through the same navigation instead of Godot's default application exit.
+- Balanced the visible title and run-progress groups around the expanding clear center by removing the menu icon's occupied width.
+- Simplified the run line to turn and reign, removed the live ruler multiplier, and centered projected dynasty XP inside the level bar.
+- Vertically centered the complete two-line run-progress group against the `FEUDAL SIMULATOR` title instead of leaving it top-aligned.
+
+Decisions:
+
+- Hiding the header control is presentation-only; the Android bridge aligns platform Back with the existing return-to-menu behavior. Autosave boundaries are unchanged.
+- The button is scene-hidden rather than removed from code.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include src/UI/GameScreen.cs src/UI/MainMenu.cs src/Cli/ProgressionTestRunner.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+```
+
+Formatting and the warning-free build passed. Editor import, interactive startup, and seeded autoplay passed; the editor emitted the known non-fatal Android EditorSettings shutdown diagnostic. All eight progression assertions passed, including production-scene checks for the simplified run line, embedded XP label, hidden retained menu button, and disabled Android Back-to-quit behavior. Physical Android Back navigation remains part of device validation.
+
+## 2026-08-15: MVP Dynasty XP and Levels
+
+Scope:
+
+- Added per-ruler decree lifespans to `GameSession`, finalized inclusively on succession and no-heir game over.
+- Preserved faction Power, faction Loyalty, resources, and relevant kingdom state through succession; runtime now rejects succession without Heir and game over while Heir is active.
+- Added catalog validation requiring one complementary heir-succession and no-heir-game-over choice with a typed `NoHeir` terminal cause.
+- Added dynasty XP as total resolved decrees multiplied by rulers reached, including the canonical `59 + 24 + 40`, `x3`, `369 XP` example.
+- Added a derived lifetime level curve with a `100 XP` first cost and `35%` compounding costs; levels and bar progress are never persisted separately.
+- Bumped active autosaves to version `4` with stable run IDs and completed reign lifespans. Earlier prototype saves are intentionally unsupported.
+- Added atomic version-1 player profiles containing full completed-dynasty history. Stable run IDs make terminal awards idempotent.
+- Added live projected dynasty XP and level progress, an animated terminal ruler/XP summary, a permanent main-menu level bar, and browsable Dynasty History.
+- Added the exclusive `--run-tests` CLI mode with eight deterministic assertions covering CLI exclusivity, levels, lifecycle scoring, faction persistence, terminal validation, save restoration, profile idempotency/failure, and production UI bindings.
+
+Decisions:
+
+- A dynasty is one run and each ruler is one reign. Lifespan means resolved decrees, not biological years.
+- Faction Loyalty belongs to the dynasty/crown for the MVP and does not reset automatically on death. Succession events may author explicit faction reactions.
+- Projected XP is visible during play but becomes permanent only after death without an active Heir deck. Abandonment, settings reset, content stalls, and autoplay do not alter profile progression.
+- Profile awards are written before terminal autosave invalidation. A profile-write failure retains the prior autosave for retry, while the run ID prevents duplicate XP after partial failure.
+- Lifetime XP is derived from completed records; level, thresholds, and progress are derived from lifetime XP. No duplicate mutable level state was introduced.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include <changed C# files>
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+```
+
+Formatting and the warning-free build passed. Editor import, interactive startup, and seeded autoplay passed; the editor emitted the known non-fatal Android EditorSettings shutdown diagnostic. All eight progression assertions passed, including exact `59, 24, 40` lifespans, `369 XP`, preservation of every faction vector through succession, heir-safe terminal rejection, terminal authoring validation, autosave/profile round trips, duplicate-award suppression, profile-write failure, CLI exclusivity, and real main-menu/game-screen progression bindings.
+
+Next recommended task: perform the remaining full interactive progression-flow review, then expand assertions to deterministic deck/event selection, resolution ordering, and broader content reachability while keeping the MVP progression contract stable.
+
 ## 2026-08-10: Transient Deck Consequence Previews
 
 Scope:

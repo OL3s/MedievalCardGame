@@ -17,15 +17,15 @@ Portrait source files are `128x128` SVGs under `assets/icons/factions/`.
 
 Faction names are shown by default in small uppercase accent-colored text beneath each portrait. The named layout uses a `136`-pixel indicator row and holds the ring center near the top, leaving the lower arc gap for the label without shrinking the portrait or ring. `Show indicator names` in Options controls both faction and resource labels; hidden mode restores the compact faction row and recenters the rings.
 
-Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power is constrained to `0..100`. The portrait always renders at `50x50`; Strength changes the number of emphasized segments on a tighter `45`-pixel-radius four-part ring instead of changing portrait size.
+Faction `Vector2I.X` remains `Power` in the domain model and is described as Strength in the interface. Power is unbounded, while its five event-facing blocks remain clamped conceptually to `0..4`. The portrait always renders at `50x50`; normal Strength changes the number of emphasized segments on a tighter `45`-pixel-radius four-part ring instead of changing portrait size.
 
 | Strength level | Backend range | Emphasized segments |
 | --- | --- | --- |
-| Frail | Below `20` | 0 |
+| Frail / block 0 | Below `20`, including debt | 0 |
 | Weak | `20` through `39` | 1 |
 | Established | `40` through `59` | 2 |
 | Strong | `60` through `79` | 3 |
-| Dominant | `80` or higher | 4 |
+| Dominant / block 4 | `80` or higher, including overcharge | 4 |
 
 The ring uses the same faction accent as its name. Segments above the current Strength level use a dim version of that accent; emphasized segments are thicker and brighter. This keeps faction identity stable while segment count communicates Strength.
 
@@ -39,7 +39,7 @@ Faction `Vector2I.Y` remains Loyalty and is constrained to `-100..100`. A persis
 | Supportive | `20` through `59` | Happy |
 | Devoted | `60` or higher | Delighted |
 
-Rules may derive Influence as `Power × Loyalty`, but Influence has no separate HUD channel because it is not stored state. Ring emphasis and the Loyalty expression expose its two source dimensions qualitatively.
+Rules derive Influence as `clamp(Power, 0, 100) × Loyalty`, so debt contributes minimum capacity and overcharge contributes normal maximum capacity. Influence has no separate HUD channel because it is not stored state.
 
 Tooltips use qualitative bands:
 
@@ -78,9 +78,9 @@ Each realm value has one horizontal `640x128` SVG texture sheet containing five 
 | Food | Dry bent wheat, sparse ear, tied pair, full sheaf, broad sheaf |
 | Gold | Split coin, single coin, two coins, three coins, coin bag |
 
-`ResourceIndicator.CalculateFrameIndex` normalizes against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; underflow and overflow use the outer frames. The current thresholds are `0`, `20`, `40`, `60`, and `80`, with `100` remaining on frame `4`. A matching four-segment ring emphasizes exactly `frame index` blocks in the resource's accent color, including zero emphasized segments for the first frame. This deliberately repeats the same broad value through both the changing image and the segmented line. The compact control is `54x54`, matching a deck tile; a `30x30` frame sits inside a heavy `20`-pixel-radius ring so state remains readable in the shared row.
+`ResourceIndicator.CalculateFrameIndex` normalizes the normal range against `MaximumDisplayValue`, currently `100`. Five equal bands select indexes `0..4`; debt and overcharge retain the outer frame and block tag. A matching four-segment ring emphasizes exactly `frame index` blocks in the resource's accent color. Values from `-100..0` fill that same ring backward in rust red, while values from `100..200` wrap forward over the full normal ring in green. Values beyond either visual range retain a full semantic wrap while the backend integer continues accumulating. The compact control is `54x54`, matching a deck tile.
 
-Tooltips identify the resource and use Depleted, Scarce, Steady, Abundant, or Overflowing. Do not expose the underlying integer in the regular HUD.
+Tooltips identify the resource and use Depleted, Scarce, Steady, Abundant, or Overflowing, adding qualitative Debt or Overcharged context outside the normal range. Do not expose the underlying integer in the regular HUD.
 
 Each resource also has a standalone `128x128` identity icon under `assets/icons/resources/`. These use the representative middle-tier tied sheaf and two coins. Future menus, effect previews, editor tooling, and accessibility views should use the standalone icon instead of cropping a state frame from the sheet.
 
@@ -131,7 +131,7 @@ Pair a change glyph with a resource, faction, or deck identity icon. A substanti
 [img=32x32]res://assets/icons/resources/gold.svg[/img][img=24x24]res://assets/icons/changes/positive.svg[/img]
 ```
 
-The arrow set remains available for concise authored consequence prose, but the live HUD uses the indicator channels directly. While a drag is armed, the UI projects `ResourceEffect` and `FactionEffect` operations in authored order without applying or storing projected state. Resource and faction Power gains target the next ring segment with a thicker neutral-light overlay; losses target the current emphasized segment with a thicker neutral-dark overlay. Both communicate magnitude through directional length: absolute deltas below `10` fill one third, deltas from `10` through `19` fill two thirds, and deltas of `20` or more fill the complete segment. Gains fill forward from the segment start and losses fill backward from its end. At maximum, a gain anchors its partial fill against the final segment's end and adds a connected proportional light continuation stroke after the ring. At zero, a loss anchors against the first segment's start and adds a connected proportional dark continuation stroke with a neutral outline before the ring. The extra strokes sit in the open bottom gap and make continued overflow/underflow visible. Bounded faction state remains clamped; an authored outward effect at exactly zero or maximum retains its attempted direction only in this endpoint visualization. Larger changes also use stronger opacity, and zero draws no overlay. Neutral brightness preserves the underlying identity accent.
+The arrow set remains available for concise authored consequence prose, but the live HUD uses the indicator channels directly. While a drag is armed, the UI projects `ResourceEffect` and `FactionEffect` operations in authored order without applying or storing projected state. Resource and faction Power remain unbounded in this projection; Loyalty remains clamped. Gains retain the thicker neutral-light directional segment and losses retain the neutral-dark segment, with the existing one-, two-, and three-tier magnitudes. If the projected result is below zero or above `100`, the control also draws its projected red debt or green overcharge wrap. Committing preserves that wrap as current state; recovering toward the normal range reduces it. Neutral brightness preserves the underlying identity accent, while semantic red and green distinguish accumulated overflow from a transient direction cue.
 
 Five expression SVGs live under `assets/icons/loyalty/`: angry, sad, neutral, happy, and delighted. The persistent badge uses them for Hostile, Opposed, Uncertain, Supportive, and Devoted state. During a live preview, the badge keeps that current-state face and overlays a dark inset marker with one, two, or three up/down arrows using the same below-`10`, `10`-through-`19`, and `20`-or-more magnitude tiers as Power. Gains use the change palette's `#68ad78` green and losses use its `#d06a4f` rust. No projected face is shown, keeping the preview limited to direction and broad magnitude. A zero delta shows no arrows. Returning the card to its neutral zone clears previews immediately.
 
@@ -169,8 +169,14 @@ The drag must also align with the assigned direction. For any single active choi
 
 ## Main Menu
 
-The `Feudal Simulator` menu uses the same near-black, dark timber, and aged-gold palette as the game HUD. Continue is the largest and brightest action when a valid save exists. Without a save it is absent, allowing New Run to become the primary action rather than displaying a disabled dead end. Exit Game remains the final muted action and closes the application without changing the autosave.
+The `Feudal Simulator` menu uses the same near-black, dark timber, and aged-gold palette as the game HUD. An aged-gold level bar beneath the title shows permanent lifetime XP progress and ends in the derived level number. Continue is the largest and brightest action when a valid save exists. Without a save it is absent, allowing New Run to become the primary action rather than displaying a disabled dead end. Dynasty History is disabled until one completed run exists; its scrollable view lists each run's ruler lifespans, total decrees, multiplier, and XP. Exit Game remains the final muted action and closes the application without changing the autosave or profile.
 
-The initial primary action receives a visible gold focus outline. An auto-switching text-plus-glyph legend identifies the current pointer/touch selection action or keyboard/gamepad navigation, select, and back controls beneath the action panel. Arrow keys or D-pad move through the main actions and Options; opening Options or the abandonment overlay transfers focus into that layer, and closing it restores focus to its opener. Escape/controller cancel closes the abandonment overlay first, then Options, and exits only from the top-level menu. Gameplay cancel returns to this menu through the same path as the header Menu button when no card drag is active.
+The initial primary action receives a visible gold focus outline. An auto-switching text-plus-glyph legend identifies the current pointer/touch selection action or keyboard/gamepad navigation, select, and back controls beneath the action panel. Arrow keys or D-pad move through the main actions and Options; opening Options or the abandonment overlay transfers focus into that layer, and closing it restores focus to its opener. Escape, controller cancel, and Android Back close the abandonment overlay first, then Options or History, and exit only from the top-level menu. Gameplay cancel returns to this menu when no card drag is active. The equivalent header Menu button remains implemented but hidden so the title and run-progress groups occupy approximately equal widths around the clear center.
 
 Options replaces the action stack in the same framed panel. Tutorial enablement, fullscreen, indicator-name visibility, reduced motion, and tap-to-continue outcomes persist in `user://settings.cfg`; tutorial enablement is visible and defaults on but has no behavior yet. Reset Settings to Defaults updates every toggle immediately and writes one default configuration. Abandon Run appears only when Continue is available and opens a dark, blocking confirmation overlay before deletion. Faction and resource names default to visible. Reduced motion removes card return, keyboard-choice tweens, and focus-state interpolation while retaining each static target. Timed outcomes remain the default; enabling tap-to-continue removes the automatic result delay and requires a deliberate card tap, Enter, or Space.
+
+## Dynasty Progression
+
+The game header shows current turn and reign above a compact projected lifetime level bar. Projected dynasty XP is centered inside the bar, with the derived level beside it; the ruler multiplier remains in the terminal scoring breakdown rather than the live header. This is the one player-facing system where exact XP is intentional; it is meta progression rather than hidden kingdom state. Projected XP is not persisted during the run.
+
+At no-heir game over, the result panel becomes a scrollable dynasty summary listing every ruler's decree lifespan, total decrees, ruler multiplier, awarded XP, lifetime XP, and resulting level. The header level bar animates from the previously earned lifetime XP to the awarded total and updates the level number as thresholds are crossed. Reduced motion snaps directly to the final value. Profile write failure is shown in the terminal summary and leaves the prior autosave available for retry.

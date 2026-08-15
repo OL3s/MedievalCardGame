@@ -69,3 +69,9 @@ public enum DeckOperation
     Remove,
     Replace,
 }
+
+public enum GameOverCause
+{
+    Unspecified,
+    NoHeir,
+}

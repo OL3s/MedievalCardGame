@@ -14,6 +14,12 @@ public sealed class SaveGameDto
     public int Generation { get; set; }
 
     [JsonRequired]
+    public string RunId { get; set; } = string.Empty;
+
+    [JsonRequired]
+    public List<int> CompletedReignLifespans { get; set; } = new();
+
+    [JsonRequired]
     public ulong RandomSeed { get; set; }
 
     [JsonRequired]

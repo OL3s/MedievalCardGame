@@ -20,6 +20,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
     private string _displayName = string.Empty;
     private string _consequenceText = string.Empty;
     private Color _accentColor = Colors.White;
+    private int _value = 50;
     private int _frameIndex = 2;
     private int? _consequenceDelta;
     private Label? _nameLabel;
@@ -63,6 +64,8 @@ public partial class ResourceIndicator : ConsequenceIndicator
             }
         }
 
+        DrawOverflow(center, RingRadius, SegmentCount, _value, 7.0f, 1.0f);
+
         DrawConsequencePreview(center);
 
         if (_frameTexture.Atlas is not null)
@@ -88,6 +91,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
 
     public void SetValue(int value)
     {
+        _value = value;
         int nextFrame = CalculateFrameIndex(value);
         if (_frameIndex != nextFrame)
         {
@@ -156,7 +160,13 @@ public partial class ResourceIndicator : ConsequenceIndicator
         string consequence = string.IsNullOrWhiteSpace(_consequenceText)
             ? string.Empty
             : $"\n{_consequenceText}";
-        TooltipText = $"{_displayName}: {GetLevelBand(_frameIndex)}{consequence}";
+        string overflow = _value switch
+        {
+            < 0 => " (Debt)",
+            > MaximumDisplayValue => " (Overcharged)",
+            _ => string.Empty,
+        };
+        TooltipText = $"{_displayName}: {GetLevelBand(_frameIndex)}{overflow}{consequence}";
     }
 
     private void CreateNameLabel()
@@ -196,6 +206,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
         }
 
         int delta = _consequenceDelta.Value;
+        long projectedValue = (long)_value + delta;
         float alpha = CalculatePreviewAlpha(delta);
         float segmentFraction = CalculateConsequenceFraction(delta);
         Color previewColor = delta > 0
@@ -212,9 +223,15 @@ public partial class ResourceIndicator : ConsequenceIndicator
             9.0f,
             segmentFraction,
             atEndpoint ? !increasing : increasing);
-        if (atEndpoint)
+        if (projectedValue is < 0 or > MaximumDisplayValue)
         {
-            DrawEndpointMarker(center, increasing, alpha, segmentFraction);
+            DrawOverflow(
+                center,
+                RingRadius,
+                SegmentCount,
+                projectedValue,
+                9.0f,
+                Mathf.Max(alpha, 0.72f));
         }
     }
 
@@ -253,42 +270,6 @@ public partial class ResourceIndicator : ConsequenceIndicator
             12,
             color,
             width,
-            true);
-    }
-
-    private void DrawEndpointMarker(
-        Vector2 center,
-        bool increasing,
-        float alpha,
-        float fraction)
-    {
-        Vector2 arc = CalculateEndpointArc(increasing, fraction);
-        float markerAlpha = Mathf.Max(alpha, 0.65f);
-
-        if (!increasing)
-        {
-            DrawArc(
-                center,
-                RingRadius,
-                arc.X,
-                arc.Y,
-                6,
-                new Color(0.56f, 0.53f, 0.49f, markerAlpha),
-                11.0f,
-                true);
-        }
-
-        Color markerColor = increasing
-            ? WithAlpha(GainPreviewColor, markerAlpha)
-            : new Color(0.12f, 0.105f, 0.1f, 0.96f);
-        DrawArc(
-            center,
-            RingRadius,
-            arc.X,
-            arc.Y,
-            6,
-            markerColor,
-            increasing ? 9.0f : 7.0f,
             true);
     }
 

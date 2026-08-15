@@ -11,10 +11,12 @@ public partial class GameScreen : Control
 {
     public event Action<GameSession>? BetweenTurnsReached;
     public event Action? RunEnded;
+    public event Action? RunStalled;
     public event Action? NewRunRequested;
     public event Action? MenuRequested;
 
     public GameSession? Session { get; set; }
+    public PlayerProfile Profile { get; set; } = PlayerProfile.Empty;
 
     private const float NarrowLayoutWidth = 631.0f;
     private const float WideLayoutWidth = 856.0f;
@@ -29,6 +31,7 @@ public partial class GameScreen : Control
     private const int ModerateChangeThreshold = 10;
     private const int MajorChangeThreshold = 20;
     private const float ResultDisplayDuration = 1.65f;
+    private const float XpAwardAnimationDuration = 1.8f;
 
     private readonly Dictionary<FactionId, FactionIndicator> _factionViews = new();
     private readonly Dictionary<KingdomResourceId, ResourceIndicator> _resourceViews = new();
@@ -46,9 +49,12 @@ public partial class GameScreen : Control
     private Control _choiceHintLayer = null!;
     private EventCard _eventCard = null!;
     private Label _runLabel = null!;
+    private ProgressBar _levelProgressBar = null!;
+    private Label _xpLabel = null!;
+    private Label _levelLabel = null!;
     private TextureButton _menuButton = null!;
     private PanelContainer _resultPanel = null!;
-    private Label _resultLabel = null!;
+    private RichTextLabel _resultLabel = null!;
     private Button _restartButton = null!;
     private GameSession _session = null!;
     private IReadOnlyList<Vector2> _choiceDirections = Array.Empty<Vector2>();
@@ -56,6 +62,12 @@ public partial class GameScreen : Control
     private bool _awaitingResultAdvance;
     private float _resultElapsed;
     private string _runEndWarning = string.Empty;
+    private DynastyRunSummary? _completedRun;
+    private bool _completedRunNewlyAwarded;
+    private bool _completedRunAwardPersisted;
+    private long _awardStartLifetimeXp;
+    private bool _animatingXpAward;
+    private float _xpAwardElapsed;
 
     public override void _Ready()
     {
@@ -69,9 +81,12 @@ public partial class GameScreen : Control
         _choiceHintLayer = GetNode<Control>("%ChoiceHintLayer");
         _eventCard = GetNode<EventCard>("%EventCard");
         _runLabel = GetNode<Label>("%RunLabel");
+        _levelProgressBar = GetNode<ProgressBar>("%LevelProgressBar");
+        _xpLabel = GetNode<Label>("%XpLabel");
+        _levelLabel = GetNode<Label>("%LevelLabel");
         _menuButton = GetNode<TextureButton>("%MenuButton");
         _resultPanel = GetNode<PanelContainer>("%ResultPanel");
-        _resultLabel = GetNode<Label>("%ResultLabel");
+        _resultLabel = GetNode<RichTextLabel>("%ResultLabel");
         _restartButton = GetNode<Button>("%RestartButton");
 
         _factionBar.CustomMinimumSize = new Vector2(
@@ -108,6 +123,22 @@ public partial class GameScreen : Control
 
     public override void _Process(double delta)
     {
+        if (_animatingXpAward)
+        {
+            _xpAwardElapsed = Mathf.Min(
+                _xpAwardElapsed + (float)delta,
+                XpAwardAnimationDuration);
+            float progress = _xpAwardElapsed / XpAwardAnimationDuration;
+            long animatedXp = (long)Math.Round(
+                Mathf.Lerp(_awardStartLifetimeXp, Profile.LifetimeXp, progress));
+            UpdateLevelProgress(animatedXp, projected: false);
+            if (_xpAwardElapsed >= XpAwardAnimationDuration)
+            {
+                _animatingXpAward = false;
+                SetProcess(_awaitingResultAdvance && !GameSettings.TapToAdvanceResults);
+            }
+        }
+
         if (!_awaitingResultAdvance || GameSettings.TapToAdvanceResults)
         {
             return;
@@ -130,6 +161,19 @@ public partial class GameScreen : Control
         }
 
         GetViewport().SetInputAsHandled();
+        RequestMenu();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMGoBackRequest)
+        {
+            Callable.From(RequestMenu).CallDeferred();
+        }
+    }
+
+    private void RequestMenu()
+    {
         MenuRequested?.Invoke();
     }
 
@@ -246,10 +290,23 @@ public partial class GameScreen : Control
         SetProcess(false);
         _resolvingChoice = false;
         _eventCard.ShowMessage("Dynasty Ended", _session.GameOverReason);
-        _resultLabel.Text = AppendRunEndWarning(
-            $"The line endured for {_session.State.CurrentTurn - 1} decrees.");
+        _resultLabel.Text = AppendRunEndWarning(FormatRunSummary());
         _resultPanel.Visible = true;
         _restartButton.Visible = true;
+        if (_completedRun is not null)
+        {
+            if (GameSettings.ReduceMotion || Profile.LifetimeXp == _awardStartLifetimeXp)
+            {
+                UpdateLevelProgress(Profile.LifetimeXp, projected: false);
+            }
+            else
+            {
+                _animatingXpAward = true;
+                _xpAwardElapsed = 0.0f;
+                UpdateLevelProgress(_awardStartLifetimeXp, projected: false);
+                SetProcess(true);
+            }
+        }
         Callable.From(_restartButton.GrabFocus).CallDeferred();
         ClearChoiceHints();
     }
@@ -258,7 +315,7 @@ public partial class GameScreen : Control
     {
         _awaitingResultAdvance = false;
         SetProcess(false);
-        RunEnded?.Invoke();
+        RunStalled?.Invoke();
         _resolvingChoice = false;
         _eventCard.ShowMessage(
             "The Court Falls Silent",
@@ -274,6 +331,19 @@ public partial class GameScreen : Control
     public void SetRunEndWarning(string warning)
     {
         _runEndWarning = warning;
+    }
+
+    public void SetCompletedRun(
+        DynastyRunSummary summary,
+        PlayerProfile updatedProfile,
+        bool newlyAwarded,
+        bool awardPersisted = true)
+    {
+        _completedRun = summary;
+        _completedRunNewlyAwarded = newlyAwarded;
+        _completedRunAwardPersisted = awardPersisted;
+        _awardStartLifetimeXp = Profile.LifetimeXp;
+        Profile = updatedProfile;
     }
 
     private string AppendRunEndWarning(string text)
@@ -314,7 +384,12 @@ public partial class GameScreen : Control
 
     private void RefreshStateDisplay()
     {
-        _runLabel.Text = $"TURN {_session.State.CurrentTurn}  /  REIGN {_session.Generation}";
+        _runLabel.Text = $"TURN {_session.State.CurrentTurn}  ·  REIGN {_session.Generation}";
+        _xpLabel.Text = $"{_session.ProjectedDynastyXp:N0} XP";
+        long displayedLifetimeXp = _session.IsGameOver && _completedRun is not null
+            ? _awardStartLifetimeXp
+            : SaturatingAdd(Profile.LifetimeXp, _session.ProjectedDynastyXp);
+        UpdateLevelProgress(displayedLifetimeXp, projected: !_session.IsGameOver);
 
         foreach ((FactionId factionId, FactionIndicator indicator) in _factionViews)
         {
@@ -329,6 +404,44 @@ public partial class GameScreen : Control
         }
 
         RebuildDeckBar();
+    }
+
+    private void UpdateLevelProgress(long lifetimeXp, bool projected)
+    {
+        LevelProgress progress = DynastyProgression.GetLevelProgress(lifetimeXp);
+        _levelProgressBar.MaxValue = progress.RequiredLevelXp;
+        _levelProgressBar.Value = progress.CurrentLevelXp;
+        _levelLabel.Text = $"LV {progress.Level}";
+        _levelProgressBar.TooltipText = projected
+            ? $"Projected lifetime XP: {lifetimeXp:N0} ({progress.CurrentLevelXp:N0}/{progress.RequiredLevelXp:N0})"
+            : $"Lifetime XP: {lifetimeXp:N0} ({progress.CurrentLevelXp:N0}/{progress.RequiredLevelXp:N0})";
+    }
+
+    private string FormatRunSummary()
+    {
+        if (_completedRun is null)
+        {
+            return $"The line endured for {_session.ResolvedDecreeCount} decrees.\nProgress was not awarded.";
+        }
+
+        string reigns = string.Join(
+            "\n",
+            _completedRun.RulerLifespans.Select((lifespan, index) =>
+                $"Ruler {index + 1}: {lifespan} decrees"));
+        string awardLabel = !_completedRunAwardPersisted
+            ? "XP not saved"
+            : _completedRunNewlyAwarded ? "XP earned" : "XP already recorded";
+        LevelProgress level = Profile.LevelProgress;
+        return $"{reigns}\n\n"
+            + $"Total: {_completedRun.TotalDecrees} decrees\n"
+            + $"Multiplier: ×{_completedRun.RulerCount}\n"
+            + $"{awardLabel}: {_completedRun.AwardedXp:N0}\n"
+            + $"Lifetime XP: {Profile.LifetimeXp:N0} · Level {level.Level}";
+    }
+
+    private static long SaturatingAdd(long left, long right)
+    {
+        return left > long.MaxValue - right ? long.MaxValue : left + right;
     }
 
     private void RebuildDeckBar()
@@ -605,7 +718,7 @@ public partial class GameScreen : Control
                         _session.State.GetResource(resourceEffect.ResourceId));
                     projectedResources[resourceEffect.ResourceId] = resourceEffect.Operation == ValueOperation.Set
                         ? resourceEffect.Value
-                        : resourceValue + resourceEffect.Value;
+                        : KingdomState.BoundInteger((long)resourceValue + resourceEffect.Value);
                     break;
 
                 case FactionEffect factionEffect:
@@ -623,7 +736,7 @@ public partial class GameScreen : Control
                     unboundedProjectedFactions[key] = factionEffect.Operation == ValueOperation.Set
                         ? factionEffect.Value
                         : unboundedFactionValue + factionEffect.Value;
-                    projectedFactions[key] = KingdomState.ClampFactionValue(
+                    projectedFactions[key] = KingdomState.BoundFactionValue(
                         key.Property,
                         requestedValue);
                     break;
@@ -634,7 +747,8 @@ public partial class GameScreen : Control
 
         foreach ((KingdomResourceId resourceId, int projectedValue) in projectedResources)
         {
-            int delta = projectedValue - _session.State.GetResource(resourceId);
+            int delta = KingdomState.BoundInteger(
+                (long)projectedValue - _session.State.GetResource(resourceId));
             _resourceViews[resourceId].SetConsequencePreview(
                 delta,
                 $"Expected: {DescribeChange(delta)}");
@@ -651,20 +765,18 @@ public partial class GameScreen : Control
                 factionChanges[factionId] = changes;
             }
 
-            int delta = projectedValue - _session.State.GetFactionValue(factionId, property);
+            int delta = KingdomState.BoundInteger(
+                (long)projectedValue - _session.State.GetFactionValue(factionId, property));
             if (delta == 0)
             {
                 long initialValue = _session.State.GetFactionValue(factionId, property);
                 long unboundedDelta = unboundedProjectedFactions[(factionId, property)]
                     - initialValue;
-                long minimum = property == FactionProperty.Power
-                    ? KingdomState.MinimumFactionPower
-                    : KingdomState.MinimumFactionLoyalty;
-                long maximum = property == FactionProperty.Power
-                    ? KingdomState.MaximumFactionPower
-                    : KingdomState.MaximumFactionLoyalty;
-                bool pointsOutward = (initialValue == minimum && unboundedDelta < 0)
-                    || (initialValue == maximum && unboundedDelta > 0);
+                bool pointsOutward = property == FactionProperty.Loyalty
+                    && ((initialValue == KingdomState.MinimumFactionLoyalty
+                            && unboundedDelta < 0)
+                        || (initialValue == KingdomState.MaximumFactionLoyalty
+                            && unboundedDelta > 0));
                 if (pointsOutward)
                 {
                     delta = (int)Math.Clamp(unboundedDelta, int.MinValue, int.MaxValue);

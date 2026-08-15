@@ -12,7 +12,7 @@ public partial class AssetGallery : Control
 
     private static readonly int[] PowerBandValues =
     {
-        KingdomState.MinimumFactionPower,
+        KingdomState.MinimumNormalFactionPower,
         FactionBands.WeakPowerMinimum,
         FactionBands.EstablishedPowerMinimum,
         FactionBands.StrongPowerMinimum,
@@ -36,6 +36,16 @@ public partial class AssetGallery : Control
         new("Gain I", 5, 1),
         new("Gain II", 10, 2),
         new("Gain III", 20, 3),
+    };
+
+    private static readonly OverflowPreviewSpec[] OverflowPreviewStates =
+    {
+        new("Enter debt", 0, -50),
+        new("Deepen debt", -50, -25),
+        new("Recover debt", -50, 25),
+        new("Enter overcharge", 100, 50),
+        new("Deepen overcharge", 150, 25),
+        new("Spend overcharge", 150, -25),
     };
 
     private static readonly NamedPath[] Changes =
@@ -106,14 +116,16 @@ public partial class AssetGallery : Control
         BuildResourceSheets();
         BuildIndicatorFocusStates();
         BuildResourceConsequences();
-        BuildResourceEndpointConsequences();
+        BuildResourceOverflowStates();
+        BuildResourceOverflowPreviews();
         BuildStandaloneResources();
         BuildFactions();
         BuildPowerBands();
         BuildLoyalty();
         BuildLoyaltyConsequences();
         BuildPowerConsequences();
-        BuildPowerEndpointConsequences();
+        BuildPowerOverflowStates();
+        BuildPowerOverflowPreviews();
         BuildDecks();
         BuildChanges();
         BuildInputGlyphs();
@@ -372,11 +384,11 @@ public partial class AssetGallery : Control
         }
     }
 
-    private void BuildResourceEndpointConsequences()
+    private void BuildResourceOverflowPreviews()
     {
         VBoxContainer section = CreateSection(
-            "RESOURCE ENDPOINT PREVIEWS",
-            "Underflow at empty and overflow at full for all three production magnitudes.");
+            "RESOURCE DEBT AND OVERCHARGE PREVIEWS",
+            "Production previews entering, deepening, and recovering persistent debt or overcharge.");
 
         foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
         {
@@ -388,17 +400,46 @@ public partial class AssetGallery : Control
             section.AddChild(flow);
             Texture2D? texture = LoadTexture(sheetPath);
 
-            foreach (ConsequenceSpec consequence in ConsequenceStates)
+            foreach (OverflowPreviewSpec preview in OverflowPreviewStates)
             {
-                bool increasing = consequence.Delta > 0;
                 ResourceIndicator indicator = new();
                 indicator.Configure(displayName, texture, color);
-                indicator.SetValue(increasing ? ResourceIndicator.MaximumDisplayValue : 0);
+                indicator.SetValue(preview.Value);
                 indicator.SetConsequencePreview(
-                    consequence.Delta,
-                    increasing ? "Expected overflow" : "Expected underflow");
+                    preview.Delta,
+                    $"Expected: {preview.Name}");
                 flow.AddChild(CreatePreviewCard(
-                    $"{(increasing ? "Full" : "Empty")} {consequence.Name}",
+                    $"{preview.Name} / {preview.Value} to {preview.Value + preview.Delta}",
+                    indicator,
+                    sheetPath,
+                    new Vector2(185.0f, 172.0f)));
+            }
+        }
+    }
+
+    private void BuildResourceOverflowStates()
+    {
+        VBoxContainer section = CreateSection(
+            "PERSISTENT RESOURCE DEBT AND OVERCHARGE",
+            "Resolved unbounded values through the production resource controls; block tags remain capped to zero through four.");
+
+        foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
+        {
+            string displayName = resourceId.ToString();
+            string sheetPath = HudAssets.GetResourceSheetPath(resourceId);
+            Color color = HudAssets.GetResourceColor(resourceId);
+            section.AddChild(DevUi.Label(displayName.ToUpperInvariant(), 19, color));
+            HFlowContainer flow = CreateFlow();
+            section.AddChild(flow);
+            Texture2D? texture = LoadTexture(sheetPath);
+
+            foreach (int value in new[] { -150, -100, -50, 150, 200, 250 })
+            {
+                ResourceIndicator indicator = new();
+                indicator.Configure(displayName, texture, color);
+                indicator.SetValue(value);
+                flow.AddChild(CreatePreviewCard(
+                    value < 0 ? $"Debt / {value}" : $"Overcharge / {value}",
                     indicator,
                     sheetPath,
                     new Vector2(185.0f, 172.0f)));
@@ -581,33 +622,60 @@ public partial class AssetGallery : Control
         }
     }
 
-    private void BuildPowerEndpointConsequences()
+    private void BuildPowerOverflowPreviews()
     {
         VBoxContainer section = CreateSection(
-            "POWER ENDPOINT PREVIEWS",
-            "Underflow at empty and overflow at full for all three production magnitudes.");
+            "POWER DEBT AND OVERCHARGE PREVIEWS",
+            "Production previews entering, deepening, and recovering persistent Strength debt or overcharge.");
         HFlowContainer flow = CreateFlow();
         section.AddChild(flow);
         Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
         string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
         Texture2D? portrait = LoadTexture(portraitPath);
 
-        foreach (ConsequenceSpec consequence in ConsequenceStates)
+        foreach (OverflowPreviewSpec preview in OverflowPreviewStates)
         {
-            bool increasing = consequence.Delta > 0;
             FactionIndicator indicator = new();
             indicator.Configure(
                 "Military",
                 portrait,
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            indicator.SetState(increasing ? 100 : 0, 0);
+            indicator.SetState(preview.Value, 0);
             indicator.SetConsequencePreview(
-                consequence.Delta,
+                preview.Delta,
                 null,
-                increasing ? "Expected overflow" : "Expected underflow");
+                $"Expected Power: {preview.Name}");
             flow.AddChild(CreatePreviewCard(
-                $"{(increasing ? "Full" : "Empty")} {consequence.Name}",
+                $"{preview.Name} / {preview.Value} to {preview.Value + preview.Delta}",
+                indicator,
+                portraitPath,
+                new Vector2(185.0f, 190.0f)));
+        }
+    }
+
+    private void BuildPowerOverflowStates()
+    {
+        VBoxContainer section = CreateSection(
+            "PERSISTENT POWER DEBT AND OVERCHARGE",
+            "Resolved unbounded Strength through the production faction control while event-facing Power bands remain zero through four.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
+
+        foreach (int value in new[] { -150, -100, -50, 150, 200, 250 })
+        {
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            indicator.SetState(value, 0);
+            flow.AddChild(CreatePreviewCard(
+                $"{FactionBands.GetPowerBand(value)} / {value}",
                 indicator,
                 portraitPath,
                 new Vector2(185.0f, 190.0f)));
@@ -861,8 +929,10 @@ public partial class AssetGallery : Control
         int minimum = PowerBandValues[index];
         int maximum = index + 1 < PowerBandValues.Length
             ? PowerBandValues[index + 1] - 1
-            : KingdomState.MaximumFactionPower;
-        return $"{minimum}..{maximum}";
+            : int.MaxValue;
+        return index == PowerBandValues.Length - 1
+            ? $"{minimum} or higher"
+            : $"{minimum}..{maximum}";
     }
 
     private static string GetLoyaltyRange(int index)
@@ -999,5 +1069,6 @@ public partial class AssetGallery : Control
 
     private sealed record NamedPath(string Name, string Path);
     private sealed record ConsequenceSpec(string Name, int Delta, int Magnitude);
+    private sealed record OverflowPreviewSpec(string Name, int Value, int Delta);
     private sealed record InputAsset(string Name, string Path, string BbCode);
 }

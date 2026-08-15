@@ -22,21 +22,21 @@ The asset gallery recursively discovers SVG, PNG, JPEG, and WebP files under `re
 | Resource sheets | Native `640x128` strip and five production `ResourceIndicator` states |
 | Indicator focus | Default, focused, and unfocused production states for a faction and resource |
 | Resource consequences | Every resource with one-third, two-thirds, and full-segment gains/losses |
-| Resource endpoints | Every resource with all three empty-underflow and full-overflow states |
+| Resource debt/overcharge | Persistent debt/overcharge values through and beyond a full wrap, plus previews entering, deepening, and recovering both states |
 | Standalone resources | `RichTextLabel` at the production `32x32` prose size |
 | Factions | Production `FactionIndicator` with Strength ring and Loyalty badge |
 | Faction Power bands | Frail through Dominant with exact shared domain ranges |
 | Loyalty expressions | Each qualitative face in its live faction-badge position |
 | Loyalty consequences | Current face with one-, two-, and three-arrow gain and loss previews |
 | Power consequences | Directional one-third, two-thirds, and full-segment gain and loss previews |
-| Power endpoints | All three empty-underflow and full-overflow states |
+| Power debt/overcharge | Persistent values through and beyond full minimum/maximum wraps, plus previews entering, deepening, and recovering both states |
 | Decks | Catalog-authored `DeckResource.Icon` through the shared production `DeckIconBadge` |
 | Change glyphs | `24x24` change beside a `32x32` resource identity |
 | Input glyphs | Existing `InputGlyphs` BBCode dimensions, including wide arrow keys |
 
 Unknown future assets remain visible under `UNCLASSIFIED ASSETS`; they do not silently disappear from coverage. Add a semantic presenter when an asset gains a production display contract.
 
-The gallery does not reimplement HUD rendering. `GameScreen` and `AssetGallery` share `HudAssets` for faction, resource, and Loyalty paths/colors; focus-state and consequence cards instantiate the production `FactionIndicator` or `ResourceIndicator`; deck cards consume the current content catalog. Persistent consequence cards therefore exercise the same three-tier arcs, endpoint marks, Loyalty arrows, and default/focused/unfocused presentation as an armed gameplay choice. The gallery labels all five Power and Loyalty states with the exact ranges from `FactionBands`. Reduced motion affects both contexts consistently.
+The gallery does not reimplement HUD rendering. `GameScreen` and `AssetGallery` share `HudAssets` for faction, resource, and Loyalty paths/colors; focus-state, consequence, debt, and overcharge cards instantiate the production `FactionIndicator` or `ResourceIndicator`; deck cards consume the current content catalog. Persistent and preview cards therefore exercise the same three-tier arcs, red/green overflow wraps, Loyalty arrows, and default/focused/unfocused presentation as gameplay. The gallery labels all five Power and Loyalty states with the exact ranges from `FactionBands`. Reduced motion affects both contexts consistently.
 
 Capture the complete gallery for review with:
 

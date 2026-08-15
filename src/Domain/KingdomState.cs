@@ -6,8 +6,8 @@ namespace MedievalCardGame.Domain;
 
 public sealed class KingdomState
 {
-    public const int MinimumFactionPower = 0;
-    public const int MaximumFactionPower = 100;
+    public const int MinimumNormalFactionPower = 0;
+    public const int MaximumNormalFactionPower = 100;
     public const int MinimumFactionLoyalty = -100;
     public const int MaximumFactionLoyalty = 100;
 
@@ -42,12 +42,12 @@ public sealed class KingdomState
         _resources[resourceId] = value;
         GameLog.Info(
             "RESOURCE",
-            $"{resourceId}: {previous} -> {value} ({FormatDelta(value - previous)})");
+            $"{resourceId}: {previous} -> {value} ({FormatDelta((long)value - previous)})");
     }
 
     public void ChangeResource(KingdomResourceId resourceId, int amount)
     {
-        SetResource(resourceId, GetResource(resourceId) + amount);
+        SetResource(resourceId, BoundInteger((long)GetResource(resourceId) + amount));
     }
 
     public Vector2I GetFaction(FactionId factionId) => _factions[factionId];
@@ -65,7 +65,7 @@ public sealed class KingdomState
         {
             FactionMetric.Power => faction.X,
             FactionMetric.Loyalty => faction.Y,
-            FactionMetric.Influence => (long)faction.X * faction.Y,
+            FactionMetric.Influence => (long)GetNormalFactionPower(faction.X) * faction.Y,
             FactionMetric.PowerBand => (long)FactionBands.GetPowerBand(faction.X),
             FactionMetric.LoyaltyBand => (long)FactionBands.GetLoyaltyBand(faction.Y),
             _ => 0,
@@ -76,7 +76,7 @@ public sealed class KingdomState
     {
         Vector2I faction = GetFaction(factionId);
         int previous = property == FactionProperty.Power ? faction.X : faction.Y;
-        int boundedValue = ClampFactionValue(property, value);
+        int boundedValue = BoundFactionValue(property, value);
         _factions[factionId] = property == FactionProperty.Power
             ? new Vector2I(boundedValue, faction.Y)
             : new Vector2I(faction.X, boundedValue);
@@ -90,13 +90,13 @@ public sealed class KingdomState
         GameLog.Info(
             "FACTION",
             $"{factionId}.{property}: {previous} -> {boundedValue} "
-            + $"({FormatDelta(boundedValue - previous)})");
+            + $"({FormatDelta((long)boundedValue - previous)})");
     }
 
     public void ChangeFactionValue(FactionId factionId, FactionProperty property, int amount)
     {
         long requestedValue = (long)GetFactionValue(factionId, property) + amount;
-        SetFactionValue(factionId, property, ClampFactionValue(property, requestedValue));
+        SetFactionValue(factionId, property, BoundFactionValue(property, requestedValue));
     }
 
     public bool IsDeckActive(string deckId)
@@ -173,15 +173,24 @@ public sealed class KingdomState
 
     public static bool IsValidFactionState(Vector2I faction)
     {
-        return faction.X is >= MinimumFactionPower and <= MaximumFactionPower
-            && faction.Y is >= MinimumFactionLoyalty and <= MaximumFactionLoyalty;
+        return faction.Y is >= MinimumFactionLoyalty and <= MaximumFactionLoyalty;
     }
 
-    public static int ClampFactionValue(FactionProperty property, long value)
+    public static int BoundFactionValue(FactionProperty property, long value)
     {
         return property == FactionProperty.Power
-            ? (int)Math.Clamp(value, MinimumFactionPower, MaximumFactionPower)
+            ? BoundInteger(value)
             : (int)Math.Clamp(value, MinimumFactionLoyalty, MaximumFactionLoyalty);
+    }
+
+    public static int BoundInteger(long value)
+    {
+        return (int)Math.Clamp(value, int.MinValue, int.MaxValue);
+    }
+
+    public static int GetNormalFactionPower(int power)
+    {
+        return Math.Clamp(power, MinimumNormalFactionPower, MaximumNormalFactionPower);
     }
 
     public static KingdomState Restore(
@@ -233,5 +242,5 @@ public sealed class KingdomState
 
     private string FormatActiveDecks() => string.Join(",", _activeDecks.Select(deck => deck.Id));
 
-    private static string FormatDelta(int delta) => delta > 0 ? $"+{delta}" : delta.ToString();
+    private static string FormatDelta(long delta) => delta > 0 ? $"+{delta}" : delta.ToString();
 }

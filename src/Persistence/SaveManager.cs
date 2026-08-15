@@ -10,8 +10,7 @@ namespace MedievalCardGame.Persistence;
 
 public sealed class SaveManager
 {
-    public const int CurrentVersion = 3;
-    private const int TreasuryResourceVersion = 2;
+    public const int CurrentVersion = 4;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -51,6 +50,8 @@ public sealed class SaveManager
             save.Dto.Generation,
             save.Dto.RandomSeed,
             save.Dto.RandomState,
+            save.Dto.RunId,
+            save.Dto.CompletedReignLifespans,
             save.Dto.LastAppearanceTurns,
             save.Dto.AppearanceCounts);
         GameLog.Info("SAVE", $"Loaded turn={state.CurrentTurn} reign={session.Generation}");
@@ -71,6 +72,8 @@ public sealed class SaveManager
             Version = CurrentVersion,
             CurrentTurn = session.State.CurrentTurn,
             Generation = session.Generation,
+            RunId = session.RunId,
+            CompletedReignLifespans = session.GetCompletedReignLifespansSnapshot().ToList(),
             RandomSeed = session.RandomSeed,
             RandomState = session.RandomState,
             ActiveDeckIds = session.State.ActiveDecks.Select(deck => deck.Id).ToList(),
@@ -216,7 +219,7 @@ public sealed class SaveManager
             return false;
         }
 
-        if (dto is null || (dto.Version != TreasuryResourceVersion && dto.Version != CurrentVersion))
+        if (dto is null || dto.Version != CurrentVersion)
         {
             error = "The saved run uses an unsupported version.";
             return false;
@@ -225,6 +228,23 @@ public sealed class SaveManager
         if (dto.CurrentTurn < 1 || dto.Generation < 1)
         {
             error = "The saved run has an invalid turn or reign.";
+            return false;
+        }
+
+        if (!Guid.TryParse(dto.RunId, out _)
+            || dto.CompletedReignLifespans is null
+            || dto.CompletedReignLifespans.Count != dto.Generation - 1
+            || dto.CompletedReignLifespans.Any(lifespan => lifespan <= 0))
+        {
+            error = "The saved run has invalid reign history.";
+            return false;
+        }
+
+        long completedReignDecrees = dto.CompletedReignLifespans
+            .Aggregate(0L, (total, lifespan) => total + lifespan);
+        if (completedReignDecrees > dto.CurrentTurn - 1L)
+        {
+            error = "The saved run has reign history beyond its current turn.";
             return false;
         }
 
@@ -238,10 +258,7 @@ public sealed class SaveManager
 
         foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
         {
-            string savedResourceId = dto.Version == TreasuryResourceVersion
-                && resourceId == KingdomResourceId.Gold
-                ? "Treasury"
-                : resourceId.ToString();
+            string savedResourceId = resourceId.ToString();
             if (!dto.Resources.TryGetValue(savedResourceId, out int value))
             {
                 error = $"The saved run is missing resource {resourceId}.";
@@ -270,7 +287,7 @@ public sealed class SaveManager
             Vector2I factionState = new(faction.Power, faction.Loyalty);
             if (!KingdomState.IsValidFactionState(factionState))
             {
-                error = $"The saved run has faction {factionId} outside the supported range.";
+                error = $"The saved run has faction {factionId} Loyalty outside the supported range.";
                 return false;
             }
 

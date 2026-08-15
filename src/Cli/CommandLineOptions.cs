@@ -8,7 +8,8 @@ public sealed record CommandLineOptions(
     string? AssetGalleryOutput,
     bool ShowHelp,
     bool ResetSettings,
-    bool AbandonRun)
+    bool AbandonRun,
+    bool RunTests)
 {
     public const int MaximumAutoplayEvents = 100_000;
 
@@ -20,6 +21,7 @@ public sealed record CommandLineOptions(
         + "  godot --path . -- --capture-asset-gallery <output-directory>\n"
         + "  godot --headless --path . -- --reset-settings\n"
         + "  godot --headless --path . -- --abandon-run\n"
+        + "  godot --headless --path . -- --run-tests\n"
         + "  godot --headless --path . -- --help\n"
         + "\n"
         + "Options:\n"
@@ -28,6 +30,7 @@ public sealed record CommandLineOptions(
         + "  --capture-asset-gallery    Render the complete production asset gallery as PNG pages.\n"
         + "  --reset-settings           Restore every player setting to its default value.\n"
         + "  --abandon-run              Delete the current autosave.\n"
+        + "  --run-tests                Run deterministic assertion-based gameplay tests.\n"
         + "  --help, -h                 Print this help text.\n"
         + "\n"
         + "Choose one command mode per invocation. Commands exit 0 on success, 2 on an\n"
@@ -44,6 +47,7 @@ public sealed record CommandLineOptions(
         bool showHelp = false;
         bool resetSettings = false;
         bool abandonRun = false;
+        bool runTests = false;
 
         for (int index = 0; index < arguments.Count; index++)
         {
@@ -85,6 +89,17 @@ public sealed record CommandLineOptions(
                 }
 
                 abandonRun = true;
+                continue;
+            }
+
+            if (argument == "--run-tests")
+            {
+                if (runTests)
+                {
+                    return Fail("--run-tests may only be provided once", out options, out error);
+                }
+
+                runTests = true;
                 continue;
             }
 
@@ -176,7 +191,8 @@ public sealed record CommandLineOptions(
             + (assetGalleryOutput is not null ? 1 : 0)
             + (showHelp ? 1 : 0)
             + (resetSettings ? 1 : 0)
-            + (abandonRun ? 1 : 0);
+            + (abandonRun ? 1 : 0)
+            + (runTests ? 1 : 0);
         if (commandModeCount > 1)
         {
             return Fail("Choose only one command mode", out options, out error);
@@ -188,7 +204,8 @@ public sealed record CommandLineOptions(
             assetGalleryOutput,
             showHelp,
             resetSettings,
-            abandonRun);
+            abandonRun,
+            runTests);
         error = string.Empty;
         return true;
     }
@@ -228,7 +245,7 @@ public sealed record CommandLineOptions(
         out CommandLineOptions options,
         out string error)
     {
-        options = new CommandLineOptions(null, null, null, false, false, false);
+        options = new CommandLineOptions(null, null, null, false, false, false, false);
         error = message;
         return false;
     }

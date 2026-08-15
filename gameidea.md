@@ -65,14 +65,14 @@ Vector2I
 X = Power
 Y = Loyalty
 
-Power range: 0 to 100
+Power normal range: 0 to 100; debt below 0 and overcharge above 100 accumulate without adding new block tags
 Loyalty range: -100 to 100
 
-The five player-facing Power bands are Frail `0..19`, Weak `20..39`, Established `40..59`, Strong `60..79`, and Dominant `80..100`. The five Loyalty bands are Hostile `-100..-61`, Opposed `-60..-21`, Uncertain `-20..19`, Supportive `20..59`, and Devoted `60..100`. These named bands and exact boundaries are shared domain definitions used by both the HUD and event conditions; they are derived from Power and Loyalty rather than stored as duplicate faction state.
+The five player-facing Power bands are Frail/block `0` below `20`, Weak/block `1` at `20..39`, Established/block `2` at `40..59`, Strong/block `3` at `60..79`, and Dominant/block `4` at `80` or higher. Debt remains block `0` and overcharge remains block `4`; there are no `-1` or `5` event-facing tags. The five Loyalty bands are Hostile `-100..-61`, Opposed `-60..-21`, Uncertain `-20..19`, Supportive `20..59`, and Devoted `60..100`. These named bands and exact boundaries are shared domain definitions used by both the HUD and event conditions; they are derived rather than stored as duplicate faction state.
 
 Derived faction Influence:
 
-Influence = Power × Loyalty
+Influence = clamp(Power, 0, 100) × Loyalty
 
 Influence is calculated when rules need support or hostility weighted by faction size. It is never stored as a third value.
 
@@ -507,7 +507,7 @@ FACTION WEIGHT EXAMPLE
 Noble rebellion trigger:
 
 - Negative Nobility Influence increases weight
-- Influence is Power multiplied by Loyalty
+- Influence is normal-range effective Power multiplied by Loyalty
 
 A powerful hostile faction therefore creates a higher threat than an equally hostile weak faction without storing another stat.
 
@@ -642,6 +642,39 @@ It is used when:
 There is no victory state.
 
 The objective is to continue the dynasty for as long as possible.
+
+
+DYNASTY PROGRESSION
+
+A dynasty run contains one or more ruler reigns.
+
+Each ruler's lifespan is the number of decrees resolved during that reign. A succession finalizes the dead ruler's lifespan and begins the heir's reign. Faction Power, faction Loyalty, resources, and relevant kingdom decks survive succession. The Heir deck is consumed, ruler-specific decks are removed, and the succession event may apply explicit faction changes. Succession never resets faction Loyalty automatically.
+
+When the ruler dies:
+
+- Heir deck active: continue as the heir.
+- Heir deck inactive: end the dynasty and award the completed run.
+
+Dynasty XP is:
+
+Total resolved decrees x number of rulers in the dynasty
+
+Example:
+
+- Ruler 1: 59 decrees
+- Ruler 2: 24 decrees
+- Ruler 3: 40 decrees
+- Total: 123 decrees
+- Multiplier: x3
+- Dynasty XP: 369
+
+Completed dynasty runs are stored in a player profile with their ordered ruler lifespans and awarded XP. Lifetime XP is the sum of completed dynasty awards. Active and abandoned runs do not grant profile XP.
+
+Player level is derived from lifetime XP and is never stored separately. Level 1 begins at 0 XP. The first level costs 100 XP and each later level costs 35 percent more than the previous level:
+
+LevelCost(level) = round(100 x 1.35^(level - 1))
+
+The player GUI shows the level number and progress toward the next threshold. During a run it may preview lifetime progression using the current projected dynasty award, but XP becomes permanent only when the dynasty ends through a ruler death without an heir.
 
 
 DEATH AND SUCCESSION EVENTS
@@ -944,9 +977,9 @@ Each faction indicator shows:
 - An optional small faction name beneath the upward-offset ring
 - Qualitative tooltip text only
 
-FactionState.X remains the backend Power value and is presented as Strength. Power is constrained to 0 through 100, while Loyalty is constrained to -100 through 100.
+FactionState.X remains the backend Power value and is presented as Strength. Power can accumulate debt below 0 and overcharge above 100, while Loyalty is constrained to -100 through 100.
 
-Power maps to Frail, Weak, Established, Strong, or Dominant at backend thresholds `20`, `40`, `60`, and `80`. Those levels emphasize zero through four ring segments.
+Power maps to Frail, Weak, Established, Strong, or Dominant at backend thresholds `20`, `40`, `60`, and `80`. Those levels emphasize zero through four ring segments. Values below zero remain Frail/block 0 and values above 100 remain Dominant/block 4.
 
 The HUD maps Loyalty to Hostile, Opposed, Uncertain, Supportive, or Devoted. Those bands show angry, sad, neutral, happy, or delighted expression badges. The ring instead uses the faction accent that also colors its name, and segments above the current Strength level retain a dim version of that accent. Values within one band look identical, preventing the player from reading exact progress.
 
@@ -956,7 +989,7 @@ While previewing effects:
 - A faction Power loss fills the current emphasized Strength segment backward by one, two, or three thirds with a thicker neutral-dark overlay.
 - A faction Loyalty change keeps its current state face and adds one, two, or three directional markers according to broad magnitude; no change leaves the current face unmarked.
 - A resource change uses the same one-third, two-thirds, or full-segment directional overlay as faction Power.
-- At maximum, a gain reuses the final segment and extends a light mark after the ring; at zero, a loss reuses the first dim segment and extends a dark outlined mark before the ring.
+- Debt from `-100..0` fills the original ring backward in red, while overcharge from `100..200` wraps forward over the original ring in green; larger absolute values retain a full semantic wrap.
 - Faction Power segment length and Loyalty arrow count use the same three broad magnitude tiers.
 - Affected faction and resource indicators use the focused state; every unaffected realm indicator uses the smaller, partially transparent unfocused state.
 
@@ -1040,7 +1073,7 @@ When indicator names are enabled, one `ACTIVE DECKS` label appears in uppercase 
 
 Each resource also has a dedicated standalone SVG icon for menus, effects, editor tooling and other future UI contexts.
 
-The frame index is calculated from the resource's percentage of its display maximum. The same index emphasizes zero through four ring segments, so both the simplified image and the segmented line communicate the current broad value. Choice previews use the same three-tier neutral-light gain and neutral-dark loss overlays and focused/unfocused states as faction Power.
+The frame index is calculated from the resource's percentage of its normal display maximum. The same index emphasizes zero through four ring segments. Resource debt and overcharge use the same persistent red/green wraps as faction Power, and choice previews include the projected wrap alongside the existing neutral direction cue.
 
 Examples:
 
@@ -1131,6 +1164,8 @@ Other:
 - Follow-up event queue
 - Current turn
 - Current reign
+- Stable dynasty run ID
+- Completed ruler lifespans
 - Event RNG seed and state
 - Last event appearance turns for cooldowns
 - Event appearance counts

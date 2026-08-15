@@ -1,6 +1,7 @@
 using Godot;
 using MedievalCardGame.Application;
 using MedievalCardGame.Diagnostics;
+using MedievalCardGame.Domain;
 
 namespace MedievalCardGame.UI;
 
@@ -15,15 +16,19 @@ public partial class MainMenu : Control
     public bool ContinueAvailable { get; set; }
     public bool FocusDevToolsOnReady { get; set; }
     public string StatusText { get; set; } = string.Empty;
+    public PlayerProfile Profile { get; set; } = PlayerProfile.Empty;
 
     private VBoxContainer _mainChoices = null!;
     private PanelContainer _optionsPanel = null!;
+    private PanelContainer _historyPanel = null!;
     private Button _continueButton = null!;
     private Button _newRunButton = null!;
     private Button _optionsButton = null!;
+    private Button _historyButton = null!;
     private Button _devToolsButton = null!;
     private Button _exitButton = null!;
     private Button _backButton = null!;
+    private Button _historyBackButton = null!;
     private Button _resetSettingsButton = null!;
     private Button _abandonRunButton = null!;
     private Button _keepRunButton = null!;
@@ -36,6 +41,10 @@ public partial class MainMenu : Control
     private CheckButton _tapToAdvanceToggle = null!;
     private Control _abandonRunConfirmation = null!;
     private Label _statusLabel = null!;
+    private ProgressBar _profileProgressBar = null!;
+    private Label _profileLevelLabel = null!;
+    private Label _profileXpLabel = null!;
+    private RichTextLabel _historyText = null!;
     private RichTextLabel _navigationHint = null!;
     private BaseButton[] _optionsControls = Array.Empty<BaseButton>();
 
@@ -43,12 +52,15 @@ public partial class MainMenu : Control
     {
         _mainChoices = GetNode<VBoxContainer>("%MainChoices");
         _optionsPanel = GetNode<PanelContainer>("%OptionsPanel");
+        _historyPanel = GetNode<PanelContainer>("%HistoryPanel");
         _continueButton = GetNode<Button>("%ContinueButton");
         _newRunButton = GetNode<Button>("%NewRunButton");
         _optionsButton = GetNode<Button>("%OptionsButton");
+        _historyButton = GetNode<Button>("%HistoryButton");
         _devToolsButton = GetNode<Button>("%DevToolsButton");
         _exitButton = GetNode<Button>("%ExitButton");
         _backButton = GetNode<Button>("%OptionsBackButton");
+        _historyBackButton = GetNode<Button>("%HistoryBackButton");
         _resetSettingsButton = GetNode<Button>("%ResetSettingsButton");
         _abandonRunButton = GetNode<Button>("%AbandonRunButton");
         _keepRunButton = GetNode<Button>("%KeepRunButton");
@@ -61,6 +73,10 @@ public partial class MainMenu : Control
         _tapToAdvanceToggle = GetNode<CheckButton>("%TapToAdvanceToggle");
         _abandonRunConfirmation = GetNode<Control>("%AbandonRunConfirmation");
         _statusLabel = GetNode<Label>("%MenuStatusLabel");
+        _profileProgressBar = GetNode<ProgressBar>("%ProfileProgressBar");
+        _profileLevelLabel = GetNode<Label>("%ProfileLevelLabel");
+        _profileXpLabel = GetNode<Label>("%ProfileXpLabel");
+        _historyText = GetNode<RichTextLabel>("%HistoryText");
         _navigationHint = GetNode<RichTextLabel>("%NavigationHint");
         _optionsControls =
         [
@@ -82,6 +98,9 @@ public partial class MainMenu : Control
         _statusLabel.Text = StatusText;
         _statusLabel.GetParent<Control>().Visible = !string.IsNullOrWhiteSpace(StatusText);
         _devToolsButton.Visible = OS.IsDebugBuild();
+        _historyButton.Disabled = Profile.CompletedDynasties.Count == 0;
+        UpdateProfileDisplay();
+        UpdateHistoryText();
         InputMethodTracker.Initialize();
         InputMethodTracker.Changed += OnInputMethodChanged;
         UpdateNavigationHint();
@@ -90,9 +109,11 @@ public partial class MainMenu : Control
         _continueButton.Pressed += () => ContinueRequested?.Invoke();
         _newRunButton.Pressed += () => NewRunRequested?.Invoke();
         _optionsButton.Pressed += ShowOptions;
+        _historyButton.Pressed += ShowHistory;
         _devToolsButton.Pressed += () => DevToolsRequested?.Invoke();
         _exitButton.Pressed += () => ExitRequested?.Invoke();
         _backButton.Pressed += HideOptions;
+        _historyBackButton.Pressed += HideHistory;
         _resetSettingsButton.Pressed += ResetSettings;
         _abandonRunButton.Pressed += ShowAbandonRunConfirmation;
         _keepRunButton.Pressed += HideAbandonRunConfirmation;
@@ -129,6 +150,19 @@ public partial class MainMenu : Control
         }
 
         GetViewport().SetInputAsHandled();
+        NavigateBack();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMGoBackRequest)
+        {
+            Callable.From(NavigateBack).CallDeferred();
+        }
+    }
+
+    private void NavigateBack()
+    {
         if (_abandonRunConfirmation.Visible)
         {
             HideAbandonRunConfirmation();
@@ -136,6 +170,10 @@ public partial class MainMenu : Control
         else if (_optionsPanel.Visible)
         {
             HideOptions();
+        }
+        else if (_historyPanel.Visible)
+        {
+            HideHistory();
         }
         else
         {
@@ -192,6 +230,20 @@ public partial class MainMenu : Control
         GrabFocusDeferred(_optionsButton);
     }
 
+    private void ShowHistory()
+    {
+        _mainChoices.Visible = false;
+        _historyPanel.Visible = true;
+        GrabFocusDeferred(_historyBackButton);
+    }
+
+    private void HideHistory()
+    {
+        _historyPanel.Visible = false;
+        _mainChoices.Visible = true;
+        GrabFocusDeferred(_historyButton);
+    }
+
     private void ShowAbandonRunConfirmation()
     {
         SetOptionsFocusEnabled(false);
@@ -236,11 +288,13 @@ public partial class MainMenu : Control
             _continueButton,
             _newRunButton,
             _optionsButton,
+            _historyButton,
             _devToolsButton,
             _exitButton,
             .. _optionsControls,
             _keepRunButton,
             _confirmAbandonButton,
+            _historyBackButton,
         ];
         foreach (BaseButton control in focusableControls)
         {
@@ -272,5 +326,36 @@ public partial class MainMenu : Control
                 + $"{InputGlyphs.Escape()} Back",
         };
         _navigationHint.Text = InputGlyphs.Center(hint);
+    }
+
+    private void UpdateProfileDisplay()
+    {
+        LevelProgress progress = Profile.LevelProgress;
+        _profileProgressBar.MaxValue = progress.RequiredLevelXp;
+        _profileProgressBar.Value = progress.CurrentLevelXp;
+        _profileLevelLabel.Text = $"LV {progress.Level}";
+        _profileXpLabel.Text = $"{Profile.LifetimeXp:N0} LIFETIME XP";
+        _profileProgressBar.TooltipText =
+            $"{progress.CurrentLevelXp:N0} of {progress.RequiredLevelXp:N0} XP toward Level {progress.Level + 1}";
+    }
+
+    private void UpdateHistoryText()
+    {
+        if (Profile.CompletedDynasties.Count == 0)
+        {
+            _historyText.Text = "No completed dynasties yet.";
+            return;
+        }
+
+        _historyText.Text = string.Join(
+            "\n\n",
+            Profile.CompletedDynasties.Reverse().Select((dynasty, reverseIndex) =>
+            {
+                int dynastyNumber = Profile.CompletedDynasties.Count - reverseIndex;
+                string lifespans = string.Join(" → ", dynasty.RulerLifespans);
+                return $"DYNASTY {dynastyNumber} · {dynasty.CompletedAtUtc:yyyy-MM-dd}\n"
+                    + $"{lifespans}\n"
+                    + $"{dynasty.TotalDecrees} decrees ×{dynasty.RulerCount} = {dynasty.AwardedXp:N0} XP";
+            }));
     }
 }

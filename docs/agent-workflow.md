@@ -41,9 +41,10 @@ dotnet build
 godot --headless --editor --path . --quit
 godot --headless --path . --quit-after 3
 godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
 ```
 
-The first command checks C# and Godot source generators. The editor command imports resources and registers global classes. The runtime command instantiates the interactive main scene and catches `_Ready` failures. The seeded autoplay command exercises repeated selection, choice resolution, effects, follow-up queues, and state logging without UI timing.
+The first command checks C# and Godot source generators. The editor command imports resources and registers global classes. The runtime command instantiates the interactive main scene and catches `_Ready` failures. The seeded autoplay command exercises repeated selection, choice resolution, effects, follow-up queues, and state logging without UI timing. The progression test command runs deterministic assertions for dynasty lifecycle and persistence.
 
 When an automated test suite is added, place its command here and in `README.md` in the same change.
 

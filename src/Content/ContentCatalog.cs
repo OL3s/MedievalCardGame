@@ -1,4 +1,6 @@
 using MedievalCardGame.Data;
+using MedievalCardGame.Data.Conditions;
+using MedievalCardGame.Data.Effects;
 using MedievalCardGame.Domain;
 
 namespace MedievalCardGame.Content;
@@ -35,6 +37,8 @@ public sealed class ContentCatalog
                 throw new InvalidOperationException($"Initial deck is not registered: {deckId}");
             }
         }
+
+        ValidateTerminalChoices();
     }
 
     public KingdomState CreateInitialState()
@@ -116,5 +120,90 @@ public sealed class ContentCatalog
                 RegisterEvent(choice.NextEvent);
             }
         }
+    }
+
+    private void ValidateTerminalChoices()
+    {
+        foreach (EventAbstract eventResource in _events.Values)
+        {
+            if (eventResource.OnDrawEffects.Any(effect =>
+                    effect is SuccessionEffect or GameOverEffect))
+            {
+                throw new InvalidOperationException(
+                    $"Event {eventResource.Id} places a succession or game-over effect on draw.");
+            }
+
+            List<EventChoice> successionChoices = eventResource.Choices
+                .Where(choice => choice.Effects.Any(effect => effect is SuccessionEffect))
+                .ToList();
+            List<EventChoice> gameOverChoices = eventResource.Choices
+                .Where(choice => choice.Effects.Any(effect => effect is GameOverEffect))
+                .ToList();
+
+            foreach (EventChoice choice in eventResource.Choices)
+            {
+                bool hasSuccession = choice.Effects.Any(effect => effect is SuccessionEffect);
+                bool hasGameOver = choice.Effects.Any(effect => effect is GameOverEffect);
+                if (hasSuccession && hasGameOver)
+                {
+                    throw new InvalidOperationException(
+                        $"Event {eventResource.Id} has a choice containing both succession and game over.");
+                }
+
+                if (hasSuccession && !RequiresHeir(choice, mustBeActive: true))
+                {
+                    throw new InvalidOperationException(
+                        $"Event {eventResource.Id} has a succession choice that does not require an active heir.");
+                }
+
+                if (hasSuccession
+                    && choice.Effects.Count(effect => effect is SuccessionEffect) != 1)
+                {
+                    throw new InvalidOperationException(
+                        $"Event {eventResource.Id} has a choice with multiple succession effects.");
+                }
+
+                if (!hasGameOver)
+                {
+                    continue;
+                }
+
+                if (!RequiresHeir(choice, mustBeActive: false))
+                {
+                    throw new InvalidOperationException(
+                        $"Event {eventResource.Id} has a game-over choice that does not require an inactive heir.");
+                }
+
+                if (choice.Effects.Count(effect => effect is GameOverEffect) != 1)
+                {
+                    throw new InvalidOperationException(
+                        $"Event {eventResource.Id} has a choice with multiple game-over effects.");
+                }
+
+                foreach (GameOverEffect effect in choice.Effects.OfType<GameOverEffect>())
+                {
+                    if (effect.Cause != GameOverCause.NoHeir)
+                    {
+                        throw new InvalidOperationException(
+                            $"Event {eventResource.Id} has a game-over effect without the NoHeir cause.");
+                    }
+                }
+            }
+
+            if (successionChoices.Count != gameOverChoices.Count
+                || successionChoices.Count > 1)
+            {
+                throw new InvalidOperationException(
+                    $"Event {eventResource.Id} must pair one heir succession choice with one no-heir game-over choice.");
+            }
+        }
+    }
+
+    private static bool RequiresHeir(EventChoice choice, bool mustBeActive)
+    {
+        return choice.Conditions.Count == 1
+            && choice.Conditions[0] is DeckCondition condition
+            && string.Equals(condition.DeckId, "heir", StringComparison.Ordinal)
+            && condition.MustBeActive == mustBeActive;
     }
 }

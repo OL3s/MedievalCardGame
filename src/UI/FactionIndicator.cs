@@ -69,6 +69,8 @@ public partial class FactionIndicator : ConsequenceIndicator
             }
         }
 
+        DrawOverflow(center, RingRadius, StrengthSegmentCount, _strength, 8.0f, 1.0f);
+
         DrawStrengthConsequencePreview(center, RingRadius);
 
         if (_iconTexture is not null)
@@ -192,7 +194,13 @@ public partial class FactionIndicator : ConsequenceIndicator
         string consequence = string.IsNullOrWhiteSpace(_consequenceText)
             ? string.Empty
             : $"\n{_consequenceText}";
-        TooltipText = $"{_displayName}\nStrength: {FactionBands.GetPowerBand(_strength)}"
+        string strengthOverflow = _strength switch
+        {
+            < KingdomState.MinimumNormalFactionPower => " (Debt)",
+            > KingdomState.MaximumNormalFactionPower => " (Overcharged)",
+            _ => string.Empty,
+        };
+        TooltipText = $"{_displayName}\nStrength: {FactionBands.GetPowerBand(_strength)}{strengthOverflow}"
             + $"\nLoyalty: {FactionBands.GetLoyaltyBand(_loyalty)}{consequence}";
     }
 
@@ -204,6 +212,7 @@ public partial class FactionIndicator : ConsequenceIndicator
         }
 
         int delta = _strengthConsequenceDelta.Value;
+        long projectedStrength = (long)_strength + delta;
         bool increasing = delta > 0;
         int previewSegment = CalculateStrengthPreviewSegment(_strength, delta);
         float alpha = CalculateStrengthPreviewAlpha(delta);
@@ -223,9 +232,16 @@ public partial class FactionIndicator : ConsequenceIndicator
             segmentFraction,
             atEndpoint ? !increasing : increasing);
 
-        if (atEndpoint)
+        if (projectedStrength is < KingdomState.MinimumNormalFactionPower
+            or > KingdomState.MaximumNormalFactionPower)
         {
-            DrawEndpointMarker(center, ringRadius, increasing, alpha, segmentFraction);
+            DrawOverflow(
+                center,
+                ringRadius,
+                StrengthSegmentCount,
+                projectedStrength,
+                11.0f,
+                Mathf.Max(alpha, 0.72f));
         }
     }
 
@@ -323,43 +339,6 @@ public partial class FactionIndicator : ConsequenceIndicator
             12,
             color,
             width,
-            true);
-    }
-
-    private void DrawEndpointMarker(
-        Vector2 center,
-        float ringRadius,
-        bool increasing,
-        float alpha,
-        float fraction)
-    {
-        Vector2 arc = CalculateEndpointArc(increasing, fraction);
-        float markerAlpha = Mathf.Max(alpha, 0.65f);
-
-        if (!increasing)
-        {
-            DrawArc(
-                center,
-                ringRadius,
-                arc.X,
-                arc.Y,
-                6,
-                new Color(0.56f, 0.53f, 0.49f, markerAlpha),
-                13.0f,
-                true);
-        }
-
-        Color markerColor = increasing
-            ? WithAlpha(GainPreviewColor, markerAlpha)
-            : new Color(0.12f, 0.105f, 0.1f, 0.96f);
-        DrawArc(
-            center,
-            ringRadius,
-            arc.X,
-            arc.Y,
-            6,
-            markerColor,
-            increasing ? 11.0f : 7.0f,
             true);
     }
 

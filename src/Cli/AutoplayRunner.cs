@@ -2,6 +2,7 @@ using Godot;
 using MedievalCardGame.Content;
 using MedievalCardGame.Data;
 using MedievalCardGame.Diagnostics;
+using MedievalCardGame.Domain;
 using MedievalCardGame.Systems;
 
 namespace MedievalCardGame.Cli;
@@ -76,6 +77,9 @@ public static class AutoplayRunner
         int resolvedEvents,
         AutoplayOutcome outcome)
     {
+        DynastyRunSummary? summary = session.IsGameOver
+            ? session.GetCompletedRunSummary()
+            : null;
         AutoplayResult result = new(
             requestedEvents,
             resolvedEvents,
@@ -83,13 +87,16 @@ public static class AutoplayRunner
             session.Generation,
             session.RandomSeed,
             outcome,
-            session.GameOverReason);
+            session.GameOverReason,
+            summary?.RulerCount ?? session.Generation,
+            summary?.AwardedXp ?? session.ProjectedDynastyXp);
 
         GameLog.Info(
             "AUTOPLAY_SUMMARY",
             $"outcome={result.Outcome} requested={result.RequestedEvents} "
             + $"resolved={result.ResolvedEvents} turn={result.FinalTurn} "
             + $"reign={result.FinalReign} seed={result.Seed} "
+            + $"rulers={result.RulerCount} dynastyXp={result.DynastyXp} "
             + $"reason=\"{GameLog.OneLine(result.Reason)}\"");
         return result;
     }
@@ -109,7 +116,9 @@ public sealed record AutoplayResult(
     int FinalReign,
     ulong Seed,
     AutoplayOutcome Outcome,
-    string Reason)
+    string Reason,
+    int RulerCount,
+    long DynastyXp)
 {
     public int ExitCode => Outcome == AutoplayOutcome.NoValidEvent ? 2 : 0;
 }

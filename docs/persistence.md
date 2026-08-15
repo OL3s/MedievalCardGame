@@ -13,6 +13,8 @@ CLI autoplay never probes, writes, or deletes the interactive autosave. The expl
 `user://autosave.json` contains versioned primitives:
 
 - Current turn and reign.
+- Stable dynasty run ID.
+- Ordered completed ruler lifespans; the current ruler remains implicit until succession or game over.
 - Event RNG seed and exact RNG state.
 - Every resource ID and integer value.
 - Every current faction ID with Power and Loyalty integers.
@@ -29,14 +31,15 @@ Continue appears only when the file parses and passes validation. `SaveManager` 
 
 - Missing or unsupported versions.
 - Invalid turn/reign values.
+- Invalid run IDs, non-positive reign lifespans, or history inconsistent with turn/reign.
 - Incomplete resource or faction sets.
-- Faction Power outside `0..100` or Loyalty outside `-100..100`.
+- Faction Loyalty outside `-100..100`; Power and resource debt/overcharge remain valid integer state.
 - Unknown or duplicate active deck IDs.
 - Missing Default, conflicting Peace/War, or conflicting Single/Married base decks.
 - Unknown queued event IDs.
 - Unknown event-tracking IDs, negative counts, or impossible appearance turns.
 
-An invalid save is reported on the menu. Beginning a New Run atomically replaces it only after the fresh save has been written successfully. Game over and content-stalled runs first replace valid state with a terminal tombstone, then delete it. If deletion alone fails, the invalid tombstone remains and Continue still cannot revive the dynasty.
+An invalid save is reported on the menu. Beginning a New Run atomically replaces it only after the fresh save has been written successfully. Content-stalled runs first replace valid state with a terminal tombstone, then delete it. On no-heir game over, the completed profile award is written first. Only then is the autosave invalidated. If the profile write fails, the prior autosave remains so the terminal decree can be replayed; stable run IDs make a later successful award idempotent. If deletion alone fails, the invalid tombstone remains and Continue still cannot revive the dynasty.
 
 Options exposes Abandon Run only for a valid autosave and requires confirmation before routing deletion through `Main`. `--abandon-run` performs the same primary and temporary autosave deletion without interactive confirmation. Both paths are idempotent when no save exists.
 
@@ -44,4 +47,16 @@ Options exposes Abandon Run only for a valid autosave and requires confirmation 
 
 `SaveManager` serializes to `autosave.json.tmp`, then atomically replaces the primary file. Content IDs resolve through the same `ContentCatalog` resource graph used to create a new run; placeholder deck or event resources are never reconstructed from IDs.
 
-The current format version is `3`. Version `1` saves are intentionally invalid because the realm stores only Food/Gold and four factions. Version `2` saves remain valid: their `Treasury` resource key is restored as `Gold` and the next between-turn autosave writes version `3`. Future schema or stable-ID changes require an explicit migration decision before the roadmap's migration-test item can be completed.
+The current autosave format version is `4`. Earlier prototype saves are intentionally unsupported because they do not contain stable run IDs or ruler lifespan boundaries.
+
+## Player Profile
+
+`user://profile.json` is independent from the active autosave and `user://settings.cfg`. Version `1` stores one record per completed dynasty:
+
+- Stable run ID.
+- UTC completion time.
+- Ordered positive ruler lifespans.
+- Scoring formula version.
+- Awarded XP, validated against the recorded lifespans.
+
+`ProfileManager` writes through `profile.json.tmp` and atomically replaces the primary file. Duplicate run IDs are rejected during validation and ignored during awarding. Lifetime XP, current level, and progress within that level are derived rather than persisted. Reset Settings, Abandon Run, content stalls, and autoplay never alter this file.

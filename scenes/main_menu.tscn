@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/UI/MainMenu.cs" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/icons/factions/ruler.svg" id="2_ruler"]
@@ -91,6 +91,25 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Style_progress_background"]
+bg_color = Color(0.035, 0.027, 0.024, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.3, 0.19, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="Style_progress_fill"]
+bg_color = Color(0.86, 0.63, 0.27, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -192,6 +211,36 @@ theme_override_font_sizes/font_size = 17
 text = "Rule the realm. Preserve the crown."
 horizontal_alignment = 1
 
+[node name="ProfileRow" type="HBoxContainer" parent="SafeArea/MainColumn"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ProfileXpLabel" type="Label" parent="SafeArea/MainColumn/ProfileRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.64, 0.54, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 LIFETIME XP"
+vertical_alignment = 1
+
+[node name="ProfileProgressBar" type="ProgressBar" parent="SafeArea/MainColumn/ProfileRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 16)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("Style_progress_background")
+theme_override_styles/fill = SubResource("Style_progress_fill")
+show_percentage = false
+
+[node name="ProfileLevelLabel" type="Label" parent="SafeArea/MainColumn/ProfileRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.81, 0.55, 1)
+theme_override_font_sizes/font_size = 15
+text = "LV 1"
+vertical_alignment = 1
+
 [node name="MenuCenter" type="CenterContainer" parent="SafeArea/MainColumn"]
 custom_minimum_size = Vector2(0, 330)
 layout_mode = 2
@@ -233,6 +282,18 @@ theme_override_styles/normal = SubResource("Style_secondary")
 theme_override_styles/hover = SubResource("Style_secondary_hover")
 theme_override_styles/pressed = SubResource("Style_primary_pressed")
 text = "BEGIN A NEW RUN"
+
+[node name="HistoryButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+tooltip_text = "Review completed dynasties and their XP awards"
+theme_override_colors/font_color = Color(0.82, 0.74, 0.59, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "DYNASTY HISTORY"
 
 [node name="OptionsButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
 unique_name_in_owner = true
@@ -361,6 +422,44 @@ theme_override_styles/pressed = SubResource("Style_primary_pressed")
 text = "ABANDON RUN"
 
 [node name="OptionsBackButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.74, 0.59, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "BACK"
+
+[node name="HistoryPanel" type="PanelContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 390)
+layout_mode = 2
+
+[node name="HistoryVBox" type="VBoxContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HistoryHeading" type="Label" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel/HistoryVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.81, 0.59, 1)
+theme_override_font_sizes/font_size = 25
+text = "DYNASTY HISTORY"
+horizontal_alignment = 1
+
+[node name="HistoryText" type="RichTextLabel" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel/HistoryVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 290)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.82, 0.75, 0.63, 1)
+theme_override_font_sizes/normal_font_size = 16
+text = "No completed dynasties yet."
+scroll_active = true
+
+[node name="HistoryBackButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel/HistoryVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
