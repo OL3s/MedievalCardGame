@@ -10,8 +10,8 @@ The repository contains an early playable vertical slice:
 
 - Two kingdom resources: Food and Gold.
 - Four political and social factions: Military, Nobility, Church, and Peasantry.
-- Resources and faction Power accumulate debt below `0` and overcharge above `100`; Loyalty remains bounded to `-100..100`.
-- Named five-band Power and Loyalty metrics share exact domain thresholds with the HUD and can be selected directly by event conditions and weight modifiers.
+- Resources, faction Power, and faction Loyalty accumulate debt below `0` and overcharge above `100`; both faction values use a normal `0..100` scale and start at `50`.
+- Named five-band Power and Loyalty metrics share exact domain thresholds with the HUD; event and choice availability must use these tags instead of raw faction thresholds.
 - Decks used as state, including Peace, War, Single, Married, Heir, and Starvation.
 - Condition-driven events and choices.
 - Resource, faction, deck, succession, queue, and game-over effects.
@@ -31,7 +31,7 @@ The repository contains an early playable vertical slice:
 - Five-frame, simplified SVG realm sheets paired with thick four-segment resource rings that reinforce the same qualitative value, including persistent debt and overcharge outside the normal zero-through-four blocks.
 - Seven SVG deck icons shown as rounded square tiles without text labels, with compact Food and Gold indicators sharing their row and footprint.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
-- Derived faction Influence (`clamp(Power, 0, 100) × Loyalty`) for consequences where sentiment matters in proportion to normal faction capacity.
+- Derived faction Influence using normal-range Power and Loyalty sentiment centered on `50`.
 - A main menu with conditional Continue, New Run, Options, and Exit Game actions, including persisted preferences, settings reset, and confirmed run abandonment.
 - A debug-only developer hub with a complete semantic gallery for every discovered image asset.
 - Versioned between-turn autosaves with stable content IDs and exact RNG continuation.
@@ -176,7 +176,7 @@ The gameplay header shows the current turn and reign above projected dynasty XP 
 - Events may author at most nine choices; `ContentCatalog` rejects larger lists.
 - Deck selection and event selection remain separate so larger decks gain no accidental probability advantage.
 - An event with zero currently valid choices cannot be drawn.
-- Faction Influence is derived as `clamp(Power, 0, 100) × Loyalty`; it is never stored as a third faction value.
+- Faction Influence is derived from normal-range Power and Loyalty sentiment centered on `50`; it is never stored as a third faction value.
 - Unavailable choices are hidden after their conditions are evaluated; every event needs an unconditional or otherwise guaranteed fallback.
 - Autosaves contain primitive state and stable IDs only, never live Godot resources or card directions.
 

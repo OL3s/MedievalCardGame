@@ -33,7 +33,7 @@ Continue appears only when the file parses and passes validation. `SaveManager` 
 - Invalid turn/reign values.
 - Invalid run IDs, non-positive reign lifespans, or history inconsistent with turn/reign.
 - Incomplete resource or faction sets.
-- Faction Loyalty outside `-100..100`; Power and resource debt/overcharge remain valid integer state.
+- Invalid integer structure; resource, Power, and Loyalty debt/overcharge are all valid persisted state.
 - Unknown or duplicate active deck IDs.
 - Missing Default, conflicting Peace/War, or conflicting Single/Married base decks.
 - Unknown queued event IDs.
@@ -47,7 +47,7 @@ Options exposes Abandon Run only for a valid autosave and requires confirmation 
 
 `SaveManager` serializes to `autosave.json.tmp`, then atomically replaces the primary file. Content IDs resolve through the same `ContentCatalog` resource graph used to create a new run; placeholder deck or event resources are never reconstructed from IDs.
 
-The current autosave format version is `4`. Earlier prototype saves are intentionally unsupported because they do not contain stable run IDs or ruler lifespan boundaries.
+The current autosave format version is `5`. Version `4` and earlier saves are intentionally unsupported because Loyalty moved from a signed `-100..100` scale to the shared unbounded `0..100` normal scale.
 
 ## Player Profile
 

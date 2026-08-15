@@ -339,9 +339,9 @@ public static class DemoContent
                     new FactionCondition
                     {
                         FactionId = FactionId.Military,
-                        Metric = FactionMetric.Power,
+                        Metric = FactionMetric.PowerBand,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
-                        Value = 30,
+                        PowerBandValue = FactionPowerBand.Weak,
                     },
                 }),
             Choice(
@@ -398,9 +398,9 @@ public static class DemoContent
                     new FactionCondition
                     {
                         FactionId = FactionId.Military,
-                        Metric = FactionMetric.Power,
+                        Metric = FactionMetric.PowerBand,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
-                        Value = 40,
+                        PowerBandValue = FactionPowerBand.Established,
                     },
                     new ResourceCondition
                     {
@@ -471,9 +471,9 @@ public static class DemoContent
                     new FactionCondition
                     {
                         FactionId = FactionId.Military,
-                        Metric = FactionMetric.Power,
+                        Metric = FactionMetric.PowerBand,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
-                        Value = 40,
+                        PowerBandValue = FactionPowerBand.Established,
                     },
                 }),
             Choice(
@@ -703,9 +703,9 @@ public static class DemoContent
                     new FactionCondition
                     {
                         FactionId = FactionId.Church,
-                        Metric = FactionMetric.Power,
+                        Metric = FactionMetric.PowerBand,
                         Comparison = ComparisonOperator.GreaterThanOrEqual,
-                        Value = 25,
+                        PowerBandValue = FactionPowerBand.Weak,
                     },
                 }),
             cooldown: 3));

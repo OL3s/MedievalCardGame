@@ -38,6 +38,7 @@ public sealed class ContentCatalog
             }
         }
 
+        ValidateAvailabilityConditionMetrics();
         ValidateTerminalChoices();
     }
 
@@ -195,6 +196,52 @@ public sealed class ContentCatalog
             {
                 throw new InvalidOperationException(
                     $"Event {eventResource.Id} must pair one heir succession choice with one no-heir game-over choice.");
+            }
+        }
+    }
+
+    private void ValidateAvailabilityConditionMetrics()
+    {
+        foreach (EventAbstract eventResource in _events.Values)
+        {
+            ValidateAvailabilityConditions(eventResource.Id, "event", eventResource.Conditions);
+            foreach ((EventChoice choice, int index) in eventResource.Choices.Select(
+                         (choice, index) => (choice, index)))
+            {
+                ValidateAvailabilityConditions(
+                    eventResource.Id,
+                    $"choice {index + 1}",
+                    choice.Conditions);
+            }
+        }
+    }
+
+    private static void ValidateAvailabilityConditions(
+        string eventId,
+        string owner,
+        IEnumerable<ConditionAbstract> conditions)
+    {
+        foreach (FactionCondition condition in conditions.OfType<FactionCondition>())
+        {
+            if (condition.Metric is FactionMetric.Power or FactionMetric.Loyalty)
+            {
+                throw new InvalidOperationException(
+                    $"Event {eventId} {owner} uses raw {condition.Metric} availability; "
+                    + "use the matching band metric.");
+            }
+
+            if (condition.Metric == FactionMetric.PowerBand
+                && !Enum.IsDefined(condition.PowerBandValue))
+            {
+                throw new InvalidOperationException(
+                    $"Event {eventId} {owner} uses an invalid PowerBand tag.");
+            }
+
+            if (condition.Metric == FactionMetric.LoyaltyBand
+                && !Enum.IsDefined(condition.LoyaltyBandValue))
+            {
+                throw new InvalidOperationException(
+                    $"Event {eventId} {owner} uses an invalid LoyaltyBand tag.");
             }
         }
     }

@@ -21,7 +21,7 @@ public partial class AssetGallery : Control
 
     private static readonly int[] LoyaltyValues =
     {
-        KingdomState.MinimumFactionLoyalty,
+        KingdomState.MinimumNormalFactionLoyalty,
         FactionBands.OpposedLoyaltyMinimum,
         FactionBands.UncertainLoyaltyMinimum,
         FactionBands.SupportiveLoyaltyMinimum,
@@ -122,7 +122,9 @@ public partial class AssetGallery : Control
         BuildFactions();
         BuildPowerBands();
         BuildLoyalty();
+        BuildLoyaltyOverflowStates();
         BuildLoyaltyConsequences();
+        BuildLoyaltyOverflowPreviews();
         BuildPowerConsequences();
         BuildPowerOverflowStates();
         BuildPowerOverflowPreviews();
@@ -361,7 +363,7 @@ public partial class AssetGallery : Control
                 LoadTexture(factionPath),
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            faction.SetState(50, 0);
+            faction.SetState(50, KingdomState.NeutralFactionLoyalty);
             faction.SetFocusState(state);
             flow.AddChild(CreatePreviewCard(
                 $"Faction / {state}",
@@ -489,7 +491,7 @@ public partial class AssetGallery : Control
                 LoadTexture(iconPath),
                 HudAssets.GetFactionColor(factionId),
                 loyaltyTextures);
-            indicator.SetState(50, 0);
+            indicator.SetState(50, KingdomState.NeutralFactionLoyalty);
             flow.AddChild(CreatePreviewCard(
                 factionId.ToString(),
                 indicator,
@@ -518,7 +520,7 @@ public partial class AssetGallery : Control
                 portrait,
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            indicator.SetState(power, 0);
+            indicator.SetState(power, KingdomState.NeutralFactionLoyalty);
             flow.AddChild(CreatePreviewCard(
                 $"{FactionBands.GetPowerBand(power)} / {GetPowerRange(index)}",
                 indicator,
@@ -576,7 +578,7 @@ public partial class AssetGallery : Control
                 portrait,
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            indicator.SetState(50, 0);
+            indicator.SetState(50, KingdomState.NeutralFactionLoyalty);
             indicator.SetConsequencePreview(
                 null,
                 consequence.Delta,
@@ -586,6 +588,66 @@ public partial class AssetGallery : Control
                     + (consequence.Magnitude == 1 ? string.Empty : "s"),
                 indicator,
                 HudAssets.GetLoyaltyIconPath(2),
+                new Vector2(185.0f, 190.0f)));
+        }
+    }
+
+    private void BuildLoyaltyOverflowStates()
+    {
+        VBoxContainer section = CreateSection(
+            "PERSISTENT LOYALTY DEBT AND OVERCHARGE",
+            "Resolved unbounded Loyalty around the production face badge while event-facing bands remain zero through four.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
+
+        foreach (int value in new[] { -150, -100, -50, 150, 200, 250 })
+        {
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            indicator.SetState(50, value);
+            flow.AddChild(CreatePreviewCard(
+                $"{FactionBands.GetLoyaltyBand(value)} / {value}",
+                indicator,
+                portraitPath,
+                new Vector2(185.0f, 190.0f)));
+        }
+    }
+
+    private void BuildLoyaltyOverflowPreviews()
+    {
+        VBoxContainer section = CreateSection(
+            "LOYALTY DEBT AND OVERCHARGE PREVIEWS",
+            "Production previews entering, deepening, and recovering persistent Loyalty debt or overcharge.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
+        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
+        Texture2D? portrait = LoadTexture(portraitPath);
+
+        foreach (OverflowPreviewSpec preview in OverflowPreviewStates)
+        {
+            FactionIndicator indicator = new();
+            indicator.Configure(
+                "Military",
+                portrait,
+                HudAssets.GetFactionColor(FactionId.Military),
+                loyaltyTextures);
+            indicator.SetState(50, preview.Value);
+            indicator.SetConsequencePreview(
+                null,
+                preview.Delta,
+                $"Expected Loyalty: {preview.Name}");
+            flow.AddChild(CreatePreviewCard(
+                $"{preview.Name} / {preview.Value} to {preview.Value + preview.Delta}",
+                indicator,
+                portraitPath,
                 new Vector2(185.0f, 190.0f)));
         }
     }
@@ -609,7 +671,7 @@ public partial class AssetGallery : Control
                 portrait,
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            indicator.SetState(50, 0);
+            indicator.SetState(50, KingdomState.NeutralFactionLoyalty);
             indicator.SetConsequencePreview(
                 consequence.Delta,
                 null,
@@ -641,7 +703,7 @@ public partial class AssetGallery : Control
                 portrait,
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            indicator.SetState(preview.Value, 0);
+            indicator.SetState(preview.Value, KingdomState.NeutralFactionLoyalty);
             indicator.SetConsequencePreview(
                 preview.Delta,
                 null,
@@ -673,7 +735,7 @@ public partial class AssetGallery : Control
                 portrait,
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            indicator.SetState(value, 0);
+            indicator.SetState(value, KingdomState.NeutralFactionLoyalty);
             flow.AddChild(CreatePreviewCard(
                 $"{FactionBands.GetPowerBand(value)} / {value}",
                 indicator,
@@ -940,8 +1002,10 @@ public partial class AssetGallery : Control
         int minimum = LoyaltyValues[index];
         int maximum = index + 1 < LoyaltyValues.Length
             ? LoyaltyValues[index + 1] - 1
-            : KingdomState.MaximumFactionLoyalty;
-        return $"{minimum}..{maximum}";
+            : int.MaxValue;
+        return index == LoyaltyValues.Length - 1
+            ? $"{minimum} or higher"
+            : $"{minimum}..{maximum}";
     }
 
     private Texture2D?[] LoadLoyaltyTextures()

@@ -27,7 +27,9 @@ The asset gallery recursively discovers SVG, PNG, JPEG, and WebP files under `re
 | Factions | Production `FactionIndicator` with Strength ring and Loyalty badge |
 | Faction Power bands | Frail through Dominant with exact shared domain ranges |
 | Loyalty expressions | Each qualitative face in its live faction-badge position |
+| Loyalty debt/overcharge | Persistent values through and beyond a full badge wrap |
 | Loyalty consequences | Current face with one-, two-, and three-arrow gain and loss previews |
+| Loyalty overflow previews | Entering, deepening, recovering, and spending Loyalty debt/overcharge |
 | Power consequences | Directional one-third, two-thirds, and full-segment gain and loss previews |
 | Power debt/overcharge | Persistent values through and beyond full minimum/maximum wraps, plus previews entering, deepening, and recovering both states |
 | Decks | Catalog-authored `DeckResource.Icon` through the shared production `DeckIconBadge` |

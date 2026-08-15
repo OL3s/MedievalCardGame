@@ -705,8 +705,6 @@ public partial class GameScreen : Control
         EventChoice choice = _session.ActiveChoices[previewIndex];
         Dictionary<KingdomResourceId, int> projectedResources = new();
         Dictionary<(FactionId FactionId, FactionProperty Property), int> projectedFactions = new();
-        Dictionary<(FactionId FactionId, FactionProperty Property), long>
-            unboundedProjectedFactions = new();
 
         foreach (EffectAbstract effect in choice.Effects)
         {
@@ -727,15 +725,9 @@ public partial class GameScreen : Control
                     int factionValue = projectedFactions.GetValueOrDefault(
                         key,
                         _session.State.GetFactionValue(key.FactionId, key.Property));
-                    long unboundedFactionValue = unboundedProjectedFactions.GetValueOrDefault(
-                        key,
-                        _session.State.GetFactionValue(key.FactionId, key.Property));
                     long requestedValue = factionEffect.Operation == ValueOperation.Set
                         ? factionEffect.Value
                         : (long)factionValue + factionEffect.Value;
-                    unboundedProjectedFactions[key] = factionEffect.Operation == ValueOperation.Set
-                        ? factionEffect.Value
-                        : unboundedFactionValue + factionEffect.Value;
                     projectedFactions[key] = KingdomState.BoundFactionValue(
                         key.Property,
                         requestedValue);
@@ -751,7 +743,8 @@ public partial class GameScreen : Control
                 (long)projectedValue - _session.State.GetResource(resourceId));
             _resourceViews[resourceId].SetConsequencePreview(
                 delta,
-                $"Expected: {DescribeChange(delta)}");
+                $"Expected: {DescribeChange(delta)}",
+                projectedValue);
         }
 
         Dictionary<FactionId, List<(FactionProperty Property, int Delta)>> factionChanges = new();
@@ -767,22 +760,6 @@ public partial class GameScreen : Control
 
             int delta = KingdomState.BoundInteger(
                 (long)projectedValue - _session.State.GetFactionValue(factionId, property));
-            if (delta == 0)
-            {
-                long initialValue = _session.State.GetFactionValue(factionId, property);
-                long unboundedDelta = unboundedProjectedFactions[(factionId, property)]
-                    - initialValue;
-                bool pointsOutward = property == FactionProperty.Loyalty
-                    && ((initialValue == KingdomState.MinimumFactionLoyalty
-                            && unboundedDelta < 0)
-                        || (initialValue == KingdomState.MaximumFactionLoyalty
-                            && unboundedDelta > 0));
-                if (pointsOutward)
-                {
-                    delta = (int)Math.Clamp(unboundedDelta, int.MinValue, int.MaxValue);
-                }
-            }
-
             changes.Add((property, delta));
         }
 
@@ -793,15 +770,19 @@ public partial class GameScreen : Control
         {
             int? strengthDelta = null;
             int? loyaltyDelta = null;
+            int? projectedStrength = null;
+            int? projectedLoyalty = null;
             foreach ((FactionProperty property, int delta) in changes)
             {
                 if (property == FactionProperty.Power)
                 {
                     strengthDelta = delta;
+                    projectedStrength = projectedFactions[(factionId, property)];
                 }
                 else
                 {
                     loyaltyDelta = delta;
+                    projectedLoyalty = projectedFactions[(factionId, property)];
                 }
             }
 
@@ -811,7 +792,9 @@ public partial class GameScreen : Control
             _factionViews[factionId].SetConsequencePreview(
                 strengthDelta,
                 loyaltyDelta,
-                description);
+                description,
+                projectedStrength,
+                projectedLoyalty);
         }
 
         UnfocusIndicatorsWithoutConsequences();

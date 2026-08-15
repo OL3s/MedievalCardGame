@@ -23,6 +23,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
     private int _value = 50;
     private int _frameIndex = 2;
     private int? _consequenceDelta;
+    private int? _projectedValue;
     private Label? _nameLabel;
     private bool _showName;
     private bool _hovered;
@@ -103,9 +104,10 @@ public partial class ResourceIndicator : ConsequenceIndicator
         QueueRedraw();
     }
 
-    public void SetConsequencePreview(int? delta, string description)
+    public void SetConsequencePreview(int? delta, string description, int? projectedValue = null)
     {
         _consequenceDelta = delta;
+        _projectedValue = projectedValue;
         _consequenceText = description;
         SetConsequenceActive(delta.GetValueOrDefault() != 0);
         UpdateTooltip();
@@ -206,7 +208,7 @@ public partial class ResourceIndicator : ConsequenceIndicator
         }
 
         int delta = _consequenceDelta.Value;
-        long projectedValue = (long)_value + delta;
+        long projectedValue = _projectedValue ?? (long)_value + delta;
         float alpha = CalculatePreviewAlpha(delta);
         float segmentFraction = CalculateConsequenceFraction(delta);
         Color previewColor = delta > 0

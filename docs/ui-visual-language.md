@@ -29,17 +29,17 @@ Faction `Vector2I.X` remains `Power` in the domain model and is described as Str
 
 The ring uses the same faction accent as its name. Segments above the current Strength level use a dim version of that accent; emphasized segments are thicker and brighter. This keeps faction identity stable while segment count communicates Strength.
 
-Faction `Vector2I.Y` remains Loyalty and is constrained to `-100..100`. A persistent expression badge sits in the ring's open lower center, between the portrait and faction name, and shows its five qualitative bands. Values moving within a Loyalty band do not change the HUD.
+Faction `Vector2I.Y` remains Loyalty. Like Power, it starts at `50`, uses a normal `0..100` scale, and accumulates debt or overcharge beyond that range. A persistent expression badge sits in the ring's open lower center and shows its five qualitative blocks.
 
 | Loyalty level | Backend range | Expression |
 | --- | --- | --- |
-| Hostile | Below `-60` | Angry |
-| Opposed | `-60` through `-21` | Sad |
-| Uncertain | `-20` through `19` | Neutral |
-| Supportive | `20` through `59` | Happy |
-| Devoted | `60` or higher | Delighted |
+| Hostile / block 0 | Below `20`, including debt | Angry |
+| Opposed / block 1 | `20` through `39` | Sad |
+| Uncertain / block 2 | `40` through `59` | Neutral |
+| Supportive / block 3 | `60` through `79` | Happy |
+| Devoted / block 4 | `80` or higher, including overcharge | Delighted |
 
-Rules derive Influence as `clamp(Power, 0, 100) × Loyalty`, so debt contributes minimum capacity and overcharge contributes normal maximum capacity. Influence has no separate HUD channel because it is not stored state.
+Rules derive signed Influence from normal-range Power and Loyalty sentiment centered on `50`. Influence has no separate HUD channel because it is not stored state.
 
 Tooltips use qualitative bands:
 
@@ -131,9 +131,9 @@ Pair a change glyph with a resource, faction, or deck identity icon. A substanti
 [img=32x32]res://assets/icons/resources/gold.svg[/img][img=24x24]res://assets/icons/changes/positive.svg[/img]
 ```
 
-The arrow set remains available for concise authored consequence prose, but the live HUD uses the indicator channels directly. While a drag is armed, the UI projects `ResourceEffect` and `FactionEffect` operations in authored order without applying or storing projected state. Resource and faction Power remain unbounded in this projection; Loyalty remains clamped. Gains retain the thicker neutral-light directional segment and losses retain the neutral-dark segment, with the existing one-, two-, and three-tier magnitudes. If the projected result is below zero or above `100`, the control also draws its projected red debt or green overcharge wrap. Committing preserves that wrap as current state; recovering toward the normal range reduces it. Neutral brightness preserves the underlying identity accent, while semantic red and green distinguish accumulated overflow from a transient direction cue.
+The arrow set remains available for concise authored consequence prose, but the live HUD uses the indicator channels directly. While a drag is armed, the UI projects `ResourceEffect` and `FactionEffect` operations in authored order without applying or storing projected state. Resource, Power, and Loyalty projections remain unbounded. Gains retain the thicker neutral-light directional segment and losses retain the neutral-dark segment, with the existing one-, two-, and three-tier magnitudes. If the projected result is below zero or above `100`, the control also draws its projected red debt or green overcharge wrap. Committing preserves that wrap as current state; recovering toward the normal range reduces it.
 
-Five expression SVGs live under `assets/icons/loyalty/`: angry, sad, neutral, happy, and delighted. The persistent badge uses them for Hostile, Opposed, Uncertain, Supportive, and Devoted state. During a live preview, the badge keeps that current-state face and overlays a dark inset marker with one, two, or three up/down arrows using the same below-`10`, `10`-through-`19`, and `20`-or-more magnitude tiers as Power. Gains use the change palette's `#68ad78` green and losses use its `#d06a4f` rust. No projected face is shown, keeping the preview limited to direction and broad magnitude. A zero delta shows no arrows. Returning the card to its neutral zone clears previews immediately.
+Five expression SVGs live under `assets/icons/loyalty/`: angry, sad, neutral, happy, and delighted. The persistent badge uses them for Hostile through Devoted. Loyalty debt from `-100..0` draws a red segmented wrap around the badge; overcharge from `100..200` draws a green wrap, saturating visually beyond one revolution. During a live preview, the badge keeps its current face, adds one through three directional arrows, and draws the projected overflow wrap when the result leaves the normal range. Returning the card to neutral clears only the projection; committed overflow remains visible.
 
 Realm indicators have three presentation states. Default is full opacity at scale `1.0`. While a choice is armed, every indicator with a nonzero expected result interpolates once toward focused scale `1.2`; all unaffected faction and resource indicators interpolate toward unfocused scale `0.8` and `0.62` opacity. Focused indicators render above unfocused neighbors. Returning to neutral interpolates back to the default state. There is no looping pulse, and each indicator stops processing when it reaches its target. Reduced motion applies targets immediately while retaining every static direction and magnitude cue.
 

@@ -8,8 +8,9 @@ public sealed class KingdomState
 {
     public const int MinimumNormalFactionPower = 0;
     public const int MaximumNormalFactionPower = 100;
-    public const int MinimumFactionLoyalty = -100;
-    public const int MaximumFactionLoyalty = 100;
+    public const int MinimumNormalFactionLoyalty = 0;
+    public const int MaximumNormalFactionLoyalty = 100;
+    public const int NeutralFactionLoyalty = 50;
 
     private readonly Dictionary<KingdomResourceId, int> _resources = new();
     private readonly Dictionary<FactionId, Vector2I> _factions = new();
@@ -30,7 +31,7 @@ public sealed class KingdomState
 
         foreach (FactionId factionId in Enum.GetValues<FactionId>())
         {
-            _factions[factionId] = new Vector2I(50, 0);
+            _factions[factionId] = new Vector2I(50, NeutralFactionLoyalty);
         }
     }
 
@@ -65,7 +66,8 @@ public sealed class KingdomState
         {
             FactionMetric.Power => faction.X,
             FactionMetric.Loyalty => faction.Y,
-            FactionMetric.Influence => (long)GetNormalFactionPower(faction.X) * faction.Y,
+            FactionMetric.Influence => (long)GetNormalFactionPower(faction.X)
+                * GetNormalFactionLoyaltySentiment(faction.Y),
             FactionMetric.PowerBand => (long)FactionBands.GetPowerBand(faction.X),
             FactionMetric.LoyaltyBand => (long)FactionBands.GetLoyaltyBand(faction.Y),
             _ => 0,
@@ -171,16 +173,9 @@ public sealed class KingdomState
 
     public IReadOnlyList<EventAbstract> GetFollowUpSnapshot() => _followUpEvents.ToArray();
 
-    public static bool IsValidFactionState(Vector2I faction)
-    {
-        return faction.Y is >= MinimumFactionLoyalty and <= MaximumFactionLoyalty;
-    }
-
     public static int BoundFactionValue(FactionProperty property, long value)
     {
-        return property == FactionProperty.Power
-            ? BoundInteger(value)
-            : (int)Math.Clamp(value, MinimumFactionLoyalty, MaximumFactionLoyalty);
+        return BoundInteger(value);
     }
 
     public static int BoundInteger(long value)
@@ -191,6 +186,19 @@ public sealed class KingdomState
     public static int GetNormalFactionPower(int power)
     {
         return Math.Clamp(power, MinimumNormalFactionPower, MaximumNormalFactionPower);
+    }
+
+    public static int GetNormalFactionLoyalty(int loyalty)
+    {
+        return Math.Clamp(
+            loyalty,
+            MinimumNormalFactionLoyalty,
+            MaximumNormalFactionLoyalty);
+    }
+
+    public static int GetNormalFactionLoyaltySentiment(int loyalty)
+    {
+        return (GetNormalFactionLoyalty(loyalty) - NeutralFactionLoyalty) * 2;
     }
 
     public static KingdomState Restore(
@@ -214,13 +222,6 @@ public sealed class KingdomState
         foreach (FactionId factionId in Enum.GetValues<FactionId>())
         {
             Vector2I faction = factions[factionId];
-            if (!IsValidFactionState(faction))
-            {
-                throw new ArgumentOutOfRangeException(
-                    nameof(factions),
-                    $"Faction {factionId} is outside the supported Power/Loyalty range.");
-            }
-
             state._factions[factionId] = faction;
         }
 

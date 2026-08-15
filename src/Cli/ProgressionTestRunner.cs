@@ -2,6 +2,7 @@ using System.Text.Json;
 using Godot;
 using MedievalCardGame.Content;
 using MedievalCardGame.Data;
+using MedievalCardGame.Data.Conditions;
 using MedievalCardGame.Data.Effects;
 using MedievalCardGame.Diagnostics;
 using MedievalCardGame.Domain;
@@ -23,7 +24,8 @@ public static class ProgressionTestRunner
             ("dynasty lifecycle and scoring", TestDynastyLifecycle),
             ("heir-safe game over", TestHeirSafeGameOver),
             ("terminal content validation", TestTerminalContentValidation),
-            ("unbounded power and overflow bands", TestUnboundedPowerAndOverflowBands),
+            ("unbounded faction values and overflow bands", TestUnboundedFactionValuesAndOverflowBands),
+            ("availability requires faction bands", TestAvailabilityRequiresFactionBands),
             ("active save round trip", TestSaveRoundTrip),
             ("profile award idempotency", TestProfileAwardIdempotency),
             ("progression UI binding", () => TestProgressionUi(mainMenuScene, gameScreenScene)),
@@ -141,6 +143,8 @@ public static class ProgressionTestRunner
             state.SetResource(KingdomResourceId.Food, -150);
             state.SetFactionValue(FactionId.Military, FactionProperty.Power, -40);
             state.SetFactionValue(FactionId.Nobility, FactionProperty.Power, 175);
+            state.SetFactionValue(FactionId.Military, FactionProperty.Loyalty, -40);
+            state.SetFactionValue(FactionId.Nobility, FactionProperty.Loyalty, 175);
             AdvanceToCurrentTurn(state, 12);
             AddHeir(catalog, state);
             session.ApplySuccession(Array.Empty<string>(), null, null);
@@ -179,9 +183,24 @@ public static class ProgressionTestRunner
                 175,
                 restored.State.GetFactionValue(FactionId.Nobility, FactionProperty.Power),
                 "restored Power overcharge");
+            AssertEqual(
+                -40,
+                restored.State.GetFactionValue(FactionId.Military, FactionProperty.Loyalty),
+                "restored Loyalty debt");
+            AssertEqual(
+                175,
+                restored.State.GetFactionValue(FactionId.Nobility, FactionProperty.Loyalty),
+                "restored Loyalty overcharge");
 
             SaveGameDto invalid = JsonSerializer.Deserialize<SaveGameDto>(
                 System.IO.File.ReadAllText(savePath))!;
+            invalid.Version = 4;
+            System.IO.File.WriteAllText(savePath, JsonSerializer.Serialize(invalid));
+            Assert(
+                !manager.HasValidSave(catalog, out _),
+                "The save manager accepted the signed-Loyalty save version.");
+
+            invalid.Version = SaveManager.CurrentVersion;
             invalid.CompletedReignLifespans[0] = 0;
             System.IO.File.WriteAllText(savePath, JsonSerializer.Serialize(invalid));
             Assert(
@@ -195,10 +214,13 @@ public static class ProgressionTestRunner
     }
 
 
-    private static void TestUnboundedPowerAndOverflowBands()
+    private static void TestUnboundedFactionValuesAndOverflowBands()
     {
         KingdomState state = new();
-        state.SetFactionValue(FactionId.Military, FactionProperty.Loyalty, 50);
+        AssertEqual(
+            KingdomState.NeutralFactionLoyalty,
+            state.GetFactionValue(FactionId.Military, FactionProperty.Loyalty),
+            "initial Loyalty");
         state.SetFactionValue(FactionId.Military, FactionProperty.Power, -40);
         state.ChangeFactionValue(FactionId.Military, FactionProperty.Power, -20);
         AssertEqual(-60, state.GetFactionValue(FactionId.Military, FactionProperty.Power), "Power debt");
@@ -212,6 +234,7 @@ public static class ProgressionTestRunner
 
         state.SetFactionValue(FactionId.Military, FactionProperty.Power, 175);
         state.ChangeFactionValue(FactionId.Military, FactionProperty.Power, -25);
+        state.SetFactionValue(FactionId.Military, FactionProperty.Loyalty, 75);
         AssertEqual(150, state.GetFactionValue(FactionId.Military, FactionProperty.Power), "Power overcharge spending");
         AssertEqual(
             (long)FactionPowerBand.Dominant,
@@ -223,16 +246,26 @@ public static class ProgressionTestRunner
             "overcharged Influence");
 
         state.SetFactionValue(FactionId.Military, FactionProperty.Loyalty, 150);
+        state.ChangeFactionValue(FactionId.Military, FactionProperty.Loyalty, -25);
         AssertEqual(
-            KingdomState.MaximumFactionLoyalty,
+            125,
             state.GetFactionValue(FactionId.Military, FactionProperty.Loyalty),
-            "bounded Loyalty");
-        state.SetFactionValue(FactionId.Military, FactionProperty.Loyalty, -100);
-        state.ChangeFactionValue(FactionId.Military, FactionProperty.Loyalty, -1);
+            "Loyalty overcharge spending");
         AssertEqual(
-            KingdomState.MinimumFactionLoyalty,
-            state.GetFactionValue(FactionId.Military, FactionProperty.Loyalty),
-            "minimum bounded Loyalty");
+            (long)FactionLoyaltyBand.Devoted,
+            state.GetFactionMetric(FactionId.Military, FactionMetric.LoyaltyBand),
+            "overcharged Loyalty band");
+        AssertEqual(10000L, state.GetFactionMetric(FactionId.Military, FactionMetric.Influence), "overcharged Loyalty Influence");
+
+        state.SetFactionValue(FactionId.Military, FactionProperty.Loyalty, -40);
+        state.ChangeFactionValue(FactionId.Military, FactionProperty.Loyalty, -20);
+        state.ChangeFactionValue(FactionId.Military, FactionProperty.Loyalty, 30);
+        AssertEqual(-30, state.GetFactionValue(FactionId.Military, FactionProperty.Loyalty), "Loyalty debt recovery");
+        AssertEqual(
+            (long)FactionLoyaltyBand.Hostile,
+            state.GetFactionMetric(FactionId.Military, FactionMetric.LoyaltyBand),
+            "debt Loyalty band");
+        AssertEqual(-10000L, state.GetFactionMetric(FactionId.Military, FactionMetric.Influence), "debt Loyalty Influence");
 
         AssertEqual(0.0f, ConsequenceIndicator.CalculateUnderflowFraction(0), "zero underflow");
         AssertEqual(0.5f, ConsequenceIndicator.CalculateUnderflowFraction(-50), "half underflow");
@@ -246,6 +279,13 @@ public static class ProgressionTestRunner
         AssertEqual(3, FactionIndicator.CalculateStrengthLevel(79), "Strong upper boundary");
         AssertEqual(4, FactionIndicator.CalculateStrengthLevel(80), "Dominant lower boundary");
         AssertEqual(4, FactionIndicator.CalculateStrengthLevel(101), "above-range block tag");
+        AssertEqual(0, FactionIndicator.CalculateLoyaltyLevel(-1), "below-range Loyalty tag");
+        AssertEqual(0, FactionIndicator.CalculateLoyaltyLevel(19), "Hostile upper boundary");
+        AssertEqual(1, FactionIndicator.CalculateLoyaltyLevel(20), "Opposed lower boundary");
+        AssertEqual(2, FactionIndicator.CalculateLoyaltyLevel(40), "Uncertain lower boundary");
+        AssertEqual(3, FactionIndicator.CalculateLoyaltyLevel(60), "Supportive lower boundary");
+        AssertEqual(4, FactionIndicator.CalculateLoyaltyLevel(80), "Devoted lower boundary");
+        AssertEqual(4, FactionIndicator.CalculateLoyaltyLevel(101), "above-range Loyalty tag");
         AssertEqual(0, ResourceIndicator.CalculateFrameIndex(-1), "resource debt frame");
         AssertEqual(4, ResourceIndicator.CalculateFrameIndex(101), "resource overcharge frame");
 
@@ -260,6 +300,98 @@ public static class ProgressionTestRunner
         state.SetResource(KingdomResourceId.Gold, int.MinValue);
         state.ChangeResource(KingdomResourceId.Gold, -1);
         AssertEqual(int.MinValue, state.GetResource(KingdomResourceId.Gold), "minimum integer resource");
+        state.SetFactionValue(FactionId.Military, FactionProperty.Loyalty, int.MaxValue);
+        state.ChangeFactionValue(FactionId.Military, FactionProperty.Loyalty, 1);
+        AssertEqual(int.MaxValue, state.GetFactionValue(FactionId.Military, FactionProperty.Loyalty), "maximum integer Loyalty");
+    }
+
+    private static void TestAvailabilityRequiresFactionBands()
+    {
+        AssertRawAvailabilityRejected(onChoice: false);
+        AssertRawAvailabilityRejected(onChoice: true);
+        AssertInvalidBandRejected(powerBand: true);
+        AssertInvalidBandRejected(powerBand: false);
+    }
+
+    private static void AssertInvalidBandRejected(bool powerBand)
+    {
+        DeckResource deck = new() { Id = "default", DisplayName = "Default" };
+        SingleEvent eventResource = new()
+        {
+            Id = powerBand ? "invalid-power-band" : "invalid-loyalty-band",
+            Title = "Invalid Band",
+            Description = "This content must be rejected.",
+        };
+        eventResource.Conditions.Add(new FactionCondition
+        {
+            FactionId = FactionId.Military,
+            Metric = powerBand ? FactionMetric.PowerBand : FactionMetric.LoyaltyBand,
+            PowerBandValue = (FactionPowerBand)5,
+            LoyaltyBandValue = (FactionLoyaltyBand)(-1),
+        });
+        eventResource.Choices.Add(new EventChoice
+        {
+            PreviewText = "Continue",
+            ResultText = "Continued.",
+        });
+        deck.Events.Add(eventResource);
+
+        bool threw = false;
+        try
+        {
+            _ = new ContentCatalog(new[] { deck }, Array.Empty<EventAbstract>(), new[] { "default" });
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+
+        Assert(threw, $"The catalog accepted an invalid {(powerBand ? "Power" : "Loyalty")}Band tag.");
+    }
+
+    private static void AssertRawAvailabilityRejected(bool onChoice)
+    {
+        DeckResource deck = new() { Id = "default", DisplayName = "Default" };
+        SingleEvent eventResource = new()
+        {
+            Id = onChoice ? "raw-choice-condition" : "raw-event-condition",
+            Title = "Raw Condition",
+            Description = "This content must be rejected.",
+        };
+        EventChoice choice = new()
+        {
+            PreviewText = "Continue",
+            ResultText = "Continued.",
+        };
+        FactionCondition rawCondition = new()
+        {
+            FactionId = FactionId.Military,
+            Metric = onChoice ? FactionMetric.Loyalty : FactionMetric.Power,
+            Comparison = ComparisonOperator.GreaterThanOrEqual,
+            Value = 40,
+        };
+        if (onChoice)
+        {
+            choice.Conditions.Add(rawCondition);
+        }
+        else
+        {
+            eventResource.Conditions.Add(rawCondition);
+        }
+
+        eventResource.Choices.Add(choice);
+        deck.Events.Add(eventResource);
+        bool threw = false;
+        try
+        {
+            _ = new ContentCatalog(new[] { deck }, Array.Empty<EventAbstract>(), new[] { "default" });
+        }
+        catch (InvalidOperationException)
+        {
+            threw = true;
+        }
+
+        Assert(threw, $"The catalog accepted raw faction availability on an {(onChoice ? "choice" : "event")}.");
     }
 
     private static void TestTerminalContentValidation()

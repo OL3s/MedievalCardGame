@@ -20,14 +20,14 @@ Faction semantics are fixed:
 
 - Power is what a faction can do: its size, strength, reach, institutions, or workforce.
 - Loyalty is who that capacity serves: support, trust, obedience, or hostility.
-- Influence is derived as `clamp(Power, 0, 100) * Loyalty` in 64-bit arithmetic and is never stored. Power debt therefore contributes zero capacity, while overcharge contributes the normal maximum capacity.
+- Influence is derived from normal-range effective Power multiplied by Loyalty sentiment centered on `50`; it is never stored. Debt/overcharge cannot exceed the normal Influence range.
 - Power requirements unlock actions without consuming Power.
 - Reduce Power only when concrete capacity is lost, such as soldiers, estates, monasteries, or workers.
 - Increase Power only when capacity is materially expanded, funded, recruited, organized, or granted.
 - Use Loyalty for political response and Influence when that response should scale with capacity.
-- Use `PowerBand` or `LoyaltyBand` when availability should exactly match the five qualitative states shown by the HUD. These are derived metrics, not additional stored state.
+- Event and choice availability must use `PowerBand` or `LoyaltyBand`, never raw Power or Loyalty thresholds. These are derived metrics, not additional stored state.
 
-Resources and faction Power are unbounded integers within the runtime integer representation. Loyalty is clamped to `-100..100` during resolution and previews. PowerBand remains a five-value `0..4` classification: every Power below the normal range is Frail, and every Power above it is Dominant. Do not add debt or overcharge bands. Repeated outward effects accumulate and must be recovered before Power returns to the normal range.
+Resources, faction Power, and faction Loyalty are unbounded integers within the runtime integer representation. Power and Loyalty share a normal `0..100` scale and start at `50`. Their named bands remain five-value `0..4` classifications: values below the normal range retain block `0`, and values above it retain block `4`. Do not add debt or overcharge bands. Repeated outward effects accumulate and must be recovered before a value returns to the normal range.
 
 ## Runtime Lifecycle
 
@@ -134,12 +134,12 @@ A single active choice may be an acknowledgement, the only affordable decree, or
 | Type | Fields | Use |
 | --- | --- | --- |
 | `ResourceCondition` | `ResourceId`, `Comparison`, `Value` | Compare Food or Gold with an integer |
-| `FactionCondition` | `FactionId`, `Metric`, `Comparison`, `Value`/named band | Compare raw Power/Loyalty, derived Influence, or the exact qualitative Power/Loyalty band shown by the HUD |
+| `FactionCondition` | `FactionId`, `Metric`, `Comparison`, named band/Influence value | Availability uses PowerBand or LoyaltyBand; Influence remains available for capacity-weighted situations |
 | `DeckCondition` | `DeckId`, `MustBeActive` | Require a broad state to be active or inactive |
 
 Supported comparisons are `LessThan`, `LessThanOrEqual`, `Equal`, `NotEqual`, `GreaterThanOrEqual`, and `GreaterThan`.
 
-`FactionMetric.PowerBand` uses `PowerBandValue` (`Frail`, `Weak`, `Established`, `Strong`, or `Dominant`) and `FactionMetric.LoyaltyBand` uses `LoyaltyBandValue` (`Hostile`, `Opposed`, `Uncertain`, `Supportive`, or `Devoted`). The shared domain boundaries are Power below `20`, `20..39`, `40..59`, `60..79`, and `80` or higher; Loyalty remains `-100..-61`, `-60..-21`, `-20..19`, `20..59`, and `60..100`. Do not reproduce these boundaries with raw numeric comparisons when the authored meaning is the visible band. Raw Power remains appropriate when debt or overcharge itself matters. Influence uses Power limited to the normal `0..100` capacity range and remains appropriate for capacity-weighted sentiment.
+`FactionMetric.PowerBand` uses `PowerBandValue` (`Frail`, `Weak`, `Established`, `Strong`, or `Dominant`) and `FactionMetric.LoyaltyBand` uses `LoyaltyBandValue` (`Hostile`, `Opposed`, `Uncertain`, `Supportive`, or `Devoted`). Both use boundaries below `20`, `20..39`, `40..59`, `60..79`, and `80` or higher. `ContentCatalog` rejects raw Power or Loyalty metrics in event and choice conditions. Influence remains allowed and uses normal-range effective Power multiplied by Loyalty sentiment centered on `50`.
 
 Use event conditions for reachability and choice conditions for availability. If genuine OR behavior is required, prefer separate events or choices until a reusable composite condition is deliberately implemented.
 
@@ -304,9 +304,9 @@ EventChoice capacityChoice = new()
 capacityChoice.Conditions.Add(new FactionCondition
 {
     FactionId = FactionId.Military,
-    Metric = FactionMetric.Power,
+    Metric = FactionMetric.PowerBand,
     Comparison = ComparisonOperator.GreaterThanOrEqual,
-    Value = 40,
+    PowerBandValue = FactionPowerBand.Established,
 });
 capacityChoice.Effects.Add(new ResourceEffect
 {
@@ -382,6 +382,8 @@ Every `DeckResource` referenced by `DeckEffect` or `SuccessionEffect.NewRelation
 - no null choice entries;
 - recursive registration and validation of `NextEvent` references.
 - complementary heir succession and no-heir game-over choices, including typed terminal causes.
+- no raw Power or Loyalty metrics in event or choice availability conditions.
+- valid `0..4` enum values for every authored PowerBand and LoyaltyBand condition.
 
 The author and reviewer must still verify:
 

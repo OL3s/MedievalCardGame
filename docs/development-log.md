@@ -2,6 +2,40 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-15: Shared Faction Blocks and Loyalty Overflow
+
+Scope:
+
+- Changed Loyalty from the signed `-100..100` model to the same normal `0..100` scale as Power; both now start at `50` and accumulate integer debt/overcharge.
+- Mapped Loyalty to Hostile, Opposed, Uncertain, Supportive, and Devoted at `20`, `40`, `60`, and `80`, retaining only block tags `0..4` outside the normal range.
+- Preserved signed political pressure by deriving Influence from effective Power and Loyalty sentiment centered on `50`.
+- Added persistent and projected red/green overflow wraps around the Loyalty expression badge.
+- Made `ContentCatalog` reject raw Power or Loyalty metrics in event and choice conditions.
+- Converted all prototype Power availability requirements to typed PowerBand comparisons.
+- Bumped autosaves to version `5`; version `4` signed-Loyalty saves are intentionally unsupported.
+- Expanded deterministic tests and the production asset gallery for Loyalty debt, overcharge, boundaries, persistence, and preview behavior.
+
+Decisions:
+
+- Event and choice availability must match visible faction tags. Raw faction values remain available to effects, diagnostics, Influence, and non-availability systems, but not authored availability conditions.
+- Loyalty overflow uses the existing face plus a small semantic wrap rather than adding exact numbers or new faces.
+- The prior implementation was checkpointed before this semantic change on branch `feature/dynasty-progression-overflow` at commit `7393eda`.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include <changed C# files>
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --path . --audio-driver Dummy --rendering-method gl_compatibility -- --capture-asset-gallery /tmp/opencode/medieval-gallery-overflow
+git diff --check
+```
+
+Formatting, the warning-free build, startup, seeded autoplay, and all ten deterministic assertions passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. Autoplay confirmed every faction starts at `P50/L50` and prototype availability logs named PowerBand comparisons. The renderer-backed gallery produced eight pages with `37/37` image coverage and nineteen semantic sections. Manual inspection confirmed all five new Loyalty ranges, saturated persistent badge wraps, projected overflow transitions, and neutral Loyalty faces throughout the Power-only examples.
+
 ## 2026-08-15: Persistent Debt and Overcharge
 
 Scope:

@@ -66,13 +66,13 @@ X = Power
 Y = Loyalty
 
 Power normal range: 0 to 100; debt below 0 and overcharge above 100 accumulate without adding new block tags
-Loyalty range: -100 to 100
+Loyalty normal range: 0 to 100; debt below 0 and overcharge above 100 accumulate without adding new block tags
 
-The five player-facing Power bands are Frail/block `0` below `20`, Weak/block `1` at `20..39`, Established/block `2` at `40..59`, Strong/block `3` at `60..79`, and Dominant/block `4` at `80` or higher. Debt remains block `0` and overcharge remains block `4`; there are no `-1` or `5` event-facing tags. The five Loyalty bands are Hostile `-100..-61`, Opposed `-60..-21`, Uncertain `-20..19`, Supportive `20..59`, and Devoted `60..100`. These named bands and exact boundaries are shared domain definitions used by both the HUD and event conditions; they are derived rather than stored as duplicate faction state.
+The five player-facing Power bands are Frail/block `0`, Weak/block `1`, Established/block `2`, Strong/block `3`, and Dominant/block `4`. Loyalty uses the matching Hostile, Opposed, Uncertain, Supportive, and Devoted blocks. Both use boundaries below `20`, `20..39`, `40..59`, `60..79`, and `80` or higher; both start at `50`. Debt remains block `0` and overcharge remains block `4`; there are no `-1` or `5` event-facing tags. Event and choice availability uses these named tags rather than raw faction thresholds.
 
 Derived faction Influence:
 
-Influence = clamp(Power, 0, 100) × Loyalty
+Influence = clamp(Power, 0, 100) × ((clamp(Loyalty, 0, 100) - 50) × 2)
 
 Influence is calculated when rules need support or hostility weighted by faction size. It is never stored as a third value.
 
@@ -375,9 +375,9 @@ Food < 20
 
 Gold >= 50
 
-Military.Power > 60
+Military.PowerBand >= Strong
 
-Peasantry.Loyalty < -50
+Peasantry.LoyaltyBand == Hostile
 
 War deck is active
 
@@ -773,7 +773,7 @@ CHOICE SYSTEM
 
 Every event uses one dynamic Choices[] list.
 
-Unavailable choices are hidden. A Border Invasion can therefore show Attack only when Military Power is at least 30, Hire mercenaries only when Gold is at least 25, and its unconditional Accept their demands fallback in every state. Strong and wealthy rulers see all three choices; weak and poor rulers see only the fallback.
+Unavailable choices are hidden. A Border Invasion can therefore show Attack only when Military PowerBand is at least Weak, Hire mercenaries only when Gold is at least 25, and its unconditional Accept their demands fallback in every state. Capable and wealthy rulers see all three choices; frail and poor rulers see only the fallback.
 
 Every event must retain at least one valid choice in every state where it can appear. Prefer an unconditional fallback. When one choice replaces another, use opposite conditions so both cannot appear together.
 
@@ -977,7 +977,7 @@ Each faction indicator shows:
 - An optional small faction name beneath the upward-offset ring
 - Qualitative tooltip text only
 
-FactionState.X remains the backend Power value and is presented as Strength. Power can accumulate debt below 0 and overcharge above 100, while Loyalty is constrained to -100 through 100.
+FactionState.X remains the backend Power value and is presented as Strength. FactionState.Y remains Loyalty. Both use the normal `0..100` range, start at `50`, and accumulate debt or overcharge beyond it.
 
 Power maps to Frail, Weak, Established, Strong, or Dominant at backend thresholds `20`, `40`, `60`, and `80`. Those levels emphasize zero through four ring segments. Values below zero remain Frail/block 0 and values above 100 remain Dominant/block 4.
 

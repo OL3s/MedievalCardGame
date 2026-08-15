@@ -24,8 +24,10 @@ public partial class FactionIndicator : ConsequenceIndicator
     private string _consequenceText = string.Empty;
     private Color _accentColor = Colors.White;
     private int _strength = 50;
-    private int _loyalty;
+    private int _loyalty = KingdomState.NeutralFactionLoyalty;
     private int? _strengthConsequenceDelta;
+    private int? _projectedStrength;
+    private int? _projectedLoyalty;
     private bool _showName;
     private bool _hovered;
 
@@ -108,10 +110,14 @@ public partial class FactionIndicator : ConsequenceIndicator
     public void SetConsequencePreview(
         int? strengthDelta,
         int? loyaltyDelta,
-        string description)
+        string description,
+        int? projectedStrength = null,
+        int? projectedLoyalty = null)
     {
         _strengthConsequenceDelta = strengthDelta;
         _loyaltyConsequenceDelta = loyaltyDelta;
+        _projectedStrength = projectedStrength;
+        _projectedLoyalty = projectedLoyalty;
         _consequenceText = description;
         SetConsequenceActive(
             strengthDelta.GetValueOrDefault() != 0
@@ -200,8 +206,14 @@ public partial class FactionIndicator : ConsequenceIndicator
             > KingdomState.MaximumNormalFactionPower => " (Overcharged)",
             _ => string.Empty,
         };
+        string loyaltyOverflow = _loyalty switch
+        {
+            < KingdomState.MinimumNormalFactionLoyalty => " (Debt)",
+            > KingdomState.MaximumNormalFactionLoyalty => " (Overcharged)",
+            _ => string.Empty,
+        };
         TooltipText = $"{_displayName}\nStrength: {FactionBands.GetPowerBand(_strength)}{strengthOverflow}"
-            + $"\nLoyalty: {FactionBands.GetLoyaltyBand(_loyalty)}{consequence}";
+            + $"\nLoyalty: {FactionBands.GetLoyaltyBand(_loyalty)}{loyaltyOverflow}{consequence}";
     }
 
     private void DrawStrengthConsequencePreview(Vector2 center, float ringRadius)
@@ -212,7 +224,7 @@ public partial class FactionIndicator : ConsequenceIndicator
         }
 
         int delta = _strengthConsequenceDelta.Value;
-        long projectedStrength = (long)_strength + delta;
+        long projectedStrength = _projectedStrength ?? (long)_strength + delta;
         bool increasing = delta > 0;
         int previewSegment = CalculateStrengthPreviewSegment(_strength, delta);
         float alpha = CalculateStrengthPreviewAlpha(delta);
@@ -259,6 +271,23 @@ public partial class FactionIndicator : ConsequenceIndicator
         const float iconSize = 30.0f;
         Vector2 center = indicatorCenter + new Vector2(0.0f, 35.0f);
         DrawCircle(center, 18.0f, new Color(0.035f, 0.027f, 0.024f, 0.96f));
+        DrawOverflow(center, 17.0f, StrengthSegmentCount, _loyalty, 5.0f, 1.0f);
+        if (_loyaltyConsequenceDelta is int previewDelta && previewDelta != 0)
+        {
+            long projectedLoyalty = _projectedLoyalty ?? (long)_loyalty + previewDelta;
+            if (projectedLoyalty is < KingdomState.MinimumNormalFactionLoyalty
+                or > KingdomState.MaximumNormalFactionLoyalty)
+            {
+                DrawOverflow(
+                    center,
+                    17.0f,
+                    StrengthSegmentCount,
+                    projectedLoyalty,
+                    7.0f,
+                    Mathf.Max(CalculateConsequenceAlpha(previewDelta), 0.72f));
+            }
+        }
+
         DrawTextureRect(
             texture,
             new Rect2(center - Vector2.One * iconSize / 2.0f, Vector2.One * iconSize),
