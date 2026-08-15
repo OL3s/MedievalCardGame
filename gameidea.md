@@ -986,10 +986,10 @@ The HUD maps Loyalty to Hostile, Opposed, Uncertain, Supportive, or Devoted. Tho
 While previewing effects:
 
 - A faction Power gain fills the next Strength segment forward by one, two, or three thirds with a thicker neutral-light overlay.
-- A faction Power loss fills the current emphasized Strength segment backward by one, two, or three thirds with a thicker neutral-dark overlay.
+- A faction Power loss fills the current emphasized Strength segment backward by one, two, or three thirds with a thicker neutral-dark overlay; at block zero, a slim pale keyline keeps that dark loss visible while debt deepens.
 - A faction Loyalty change keeps its current state face and adds one, two, or three directional markers according to broad magnitude; no change leaves the current face unmarked.
-- A resource change uses the same one-third, two-thirds, or full-segment directional overlay as faction Power.
-- Debt from `-100..0` fills the original ring backward in red, while overcharge from `100..200` wraps forward over the original ring in green; larger absolute values retain a full semantic wrap.
+- A resource change uses the same one-third, two-thirds, or full-segment directional overlay and depleted-endpoint loss keyline as faction Power.
+- Resource and faction Power debt from `-100..0` fills complete `25`-point blocks backward in red on a separate thin ring inside the normal ring, while overcharge from `100..200` fills complete blocks forward in green on that same inner ring. A dark gap keeps semantic state separate from the original blocks. Larger absolute values retain a full semantic ring. Loyalty has no debt/overcharge decoration.
 - Faction Power segment length and Loyalty arrow count use the same three broad magnitude tiers.
 - Affected faction and resource indicators use the focused state; every unaffected realm indicator uses the smaller, partially transparent unfocused state.
 
@@ -1073,7 +1073,7 @@ When indicator names are enabled, one `ACTIVE DECKS` label appears in uppercase 
 
 Each resource also has a dedicated standalone SVG icon for menus, effects, editor tooling and other future UI contexts.
 
-The frame index is calculated from the resource's percentage of its normal display maximum. The same index emphasizes zero through four ring segments. Resource debt and overcharge use the same persistent red/green wraps as faction Power, and choice previews include the projected wrap alongside the existing neutral direction cue.
+The frame index is calculated from the resource's percentage of its normal display maximum. The same index emphasizes zero through four ring segments. Resource debt and overcharge use the same thin persistent red/green overlays as faction Power, and choice previews include the projected overlay alongside the existing neutral direction cue.
 
 Examples:
 

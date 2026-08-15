@@ -2,6 +2,38 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-15: Thin Overflow Overlays and Undecorated Loyalty
+
+Scope:
+
+- Changed resource and Power debt/overcharge from strokes wider than the normal rings to thin lines drawn directly over the original segmented paths.
+- Preserved the existing backward debt and forward overcharge progression while keeping the dim or emphasized base blocks visible beneath it.
+- Quantized visible resource and Power overflow to complete `25`-point blocks and replaced the gallery's skipped and duplicate saturated samples with all four exact tiers.
+- Moved both semantic colors onto a separate thin concentric ring inside the normal blocks so Military red and Food/Peasantry green cannot blend the two channels together; added all-faction contrast examples to the gallery.
+- Added a slim pale keyline around dark loss previews at block zero so entering or deepening debt remains visible without changing the normal loss fill.
+- Removed persistent and projected Loyalty overflow wraps plus the Loyalty overflow tooltip suffix; Loyalty faces and consequence arrows remain unchanged.
+- Removed the two Loyalty overflow sections from the Asset Gallery while retaining unbounded Loyalty backend, save, band, and Influence behavior.
+
+Decisions:
+
+- Only resources and faction Power visibly communicate debt/overcharge for now.
+- Loyalty debt/overcharge remains meaningful hidden state but receives no special HUD decoration because the small expression badge does not support the extra ring cleanly.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include <changed C# files>
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --path . --audio-driver Dummy --rendering-method gl_compatibility -- --capture-asset-gallery /tmp/opencode/medieval-gallery-thin-overflow
+git diff --check
+```
+
+Formatting, the warning-free build, startup, seeded autoplay, and all ten deterministic assertions passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. The renderer-backed gallery produced eight pages with `37/37` image coverage and seventeen semantic sections. Manual inspection confirmed all four exact debt and overcharge tiers, debt starting on the left and overcharge on the right of the separate inner ring, readable dark separation across every faction accent plus both resources, visible keyed endpoint-loss previews distinct from brighter recovery strokes, projected overflow remaining distinct from consequence strokes, and Loyalty showing only faces and directional arrows.
+
 ## 2026-08-15: Shared Faction Blocks and Loyalty Overflow
 
 Scope:

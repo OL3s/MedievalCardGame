@@ -90,7 +90,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Preview deck additions and removals as animated transient active-deck tiles with smooth commit and cancellation transitions.
 - [x] Transform a committed event card into its result state before drawing the next event.
 - [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
-- [x] Map unbounded Power and Loyalty to shared zero-through-four tags with persistent debt/overcharge wraps and five Loyalty expressions.
+- [x] Map unbounded Power and Loyalty to shared zero-through-four tags, with a thin inner semantic Power ring and five Loyalty expressions without overflow decoration.
 - [x] Keep faction portraits full-size while using a tighter Strength aura and a Loyalty badge centered between the portrait and faction name.
 - [x] Pair five-frame resource art with matching four-segment value rings.
 - [x] Preview Power/resource changes with shared directional neutral overlays plus projected debt/overcharge wraps, show Loyalty magnitude with one through three arrows, and interpolate between default, focused, and de-emphasized unfocused indicator states without a looping pulse.

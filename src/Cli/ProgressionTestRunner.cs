@@ -273,6 +273,13 @@ public static class ProgressionTestRunner
         AssertEqual(0.0f, ConsequenceIndicator.CalculateOverchargeFraction(100), "zero overcharge");
         AssertEqual(0.5f, ConsequenceIndicator.CalculateOverchargeFraction(150), "half overcharge");
         AssertEqual(1.0f, ConsequenceIndicator.CalculateOverchargeFraction(250), "capped overcharge");
+        AssertEqual(1, ConsequenceIndicator.CalculateOverflowSegmentCount(-1, 4), "first debt tier");
+        AssertEqual(1, ConsequenceIndicator.CalculateOverflowSegmentCount(-25, 4), "first debt tier upper boundary");
+        AssertEqual(2, ConsequenceIndicator.CalculateOverflowSegmentCount(-26, 4), "second debt tier");
+        AssertEqual(1, ConsequenceIndicator.CalculateOverflowSegmentCount(101, 4), "first overcharge tier");
+        AssertEqual(1, ConsequenceIndicator.CalculateOverflowSegmentCount(125, 4), "first overcharge tier upper boundary");
+        AssertEqual(2, ConsequenceIndicator.CalculateOverflowSegmentCount(126, 4), "second overcharge tier");
+        AssertEqual(4, ConsequenceIndicator.CalculateOverflowSegmentCount(250, 4), "capped overflow tier");
         AssertEqual(0, FactionIndicator.CalculateStrengthLevel(-1), "below-range block tag");
         AssertEqual(0, FactionIndicator.CalculateStrengthLevel(19), "Frail upper boundary");
         AssertEqual(1, FactionIndicator.CalculateStrengthLevel(20), "Weak lower boundary");

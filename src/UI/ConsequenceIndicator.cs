@@ -26,6 +26,7 @@ public abstract partial class ConsequenceIndicator : Control
 
     protected static readonly Color GainPreviewColor = new("e0dbd1");
     protected static readonly Color LossPreviewColor = new("302b29");
+    protected static readonly Color LossPreviewKeylineColor = new("b8ada1");
     protected static readonly Color UnderflowColor = new("d06a4f");
     protected static readonly Color OverchargeColor = new("68ad78");
 
@@ -108,6 +109,19 @@ public abstract partial class ConsequenceIndicator : Control
         return Mathf.Clamp((Math.Max(value, 100L) - 100L) / 100.0f, 0.0f, 1.0f);
     }
 
+    public static int CalculateOverflowSegmentCount(long value, int segmentCount)
+    {
+        if (segmentCount <= 0)
+        {
+            return 0;
+        }
+
+        float overflow = Mathf.Max(
+            CalculateUnderflowFraction(value),
+            CalculateOverchargeFraction(value));
+        return Mathf.CeilToInt(overflow * segmentCount);
+    }
+
     public void SetFocusState(ConsequenceFocusState state)
     {
         FocusState = state;
@@ -161,6 +175,7 @@ public abstract partial class ConsequenceIndicator : Control
         int segmentCount,
         long value,
         float width,
+        float ringInset,
         float alpha)
     {
         float underflow = CalculateUnderflowFraction(value);
@@ -171,19 +186,18 @@ public abstract partial class ConsequenceIndicator : Control
         }
 
         bool increasing = overcharge > 0.0f;
-        float remaining = (increasing ? overcharge : underflow) * segmentCount;
+        int filledSegments = CalculateOverflowSegmentCount(value, segmentCount);
+        float overflowRadius = radius - ringInset;
         Color color = new(
             increasing ? OverchargeColor.R : UnderflowColor.R,
             increasing ? OverchargeColor.G : UnderflowColor.G,
             increasing ? OverchargeColor.B : UnderflowColor.B,
             alpha);
-        for (int step = 0; step < segmentCount && remaining > 0.0f; step++)
+        for (int step = 0; step < filledSegments; step++)
         {
-            int index = increasing ? step : segmentCount - 1 - step;
-            float fraction = Mathf.Min(remaining, 1.0f);
-            Vector2 arc = CalculateSegmentArc(segmentCount, index, fraction, increasing);
-            DrawArc(center, radius, arc.X, arc.Y, 12, color, width, true);
-            remaining -= fraction;
+            int index = increasing ? segmentCount - 1 - step : step;
+            Vector2 arc = CalculateSegmentArc(segmentCount, index, 1.0f, increasing);
+            DrawArc(center, overflowRadius, arc.X, arc.Y, 12, color, width, true);
         }
     }
 

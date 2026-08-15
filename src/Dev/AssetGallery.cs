@@ -48,6 +48,24 @@ public partial class AssetGallery : Control
         new("Spend overcharge", 150, -25),
     };
 
+    private static readonly OverflowTierSpec[] OverflowTierStates =
+    {
+        new("Debt I", -25),
+        new("Debt II", -50),
+        new("Debt III", -75),
+        new("Debt IV", -100),
+        new("Overcharge I", 125),
+        new("Overcharge II", 150),
+        new("Overcharge III", 175),
+        new("Overcharge IV", 200),
+    };
+
+    private static readonly OverflowTierSpec[] OverflowContrastStates =
+    {
+        new("Debt II", -50),
+        new("Overcharge II", 150),
+    };
+
     private static readonly NamedPath[] Changes =
     {
         new("Really negative", "res://assets/icons/changes/really-negative.svg"),
@@ -122,9 +140,7 @@ public partial class AssetGallery : Control
         BuildFactions();
         BuildPowerBands();
         BuildLoyalty();
-        BuildLoyaltyOverflowStates();
         BuildLoyaltyConsequences();
-        BuildLoyaltyOverflowPreviews();
         BuildPowerConsequences();
         BuildPowerOverflowStates();
         BuildPowerOverflowPreviews();
@@ -423,7 +439,7 @@ public partial class AssetGallery : Control
     {
         VBoxContainer section = CreateSection(
             "PERSISTENT RESOURCE DEBT AND OVERCHARGE",
-            "Resolved unbounded values through the production resource controls; block tags remain capped to zero through four.");
+            "All four exact debt and overcharge tiers through the production resource controls; block tags remain capped to zero through four.");
 
         foreach (KingdomResourceId resourceId in Enum.GetValues<KingdomResourceId>())
         {
@@ -435,13 +451,13 @@ public partial class AssetGallery : Control
             section.AddChild(flow);
             Texture2D? texture = LoadTexture(sheetPath);
 
-            foreach (int value in new[] { -150, -100, -50, 150, 200, 250 })
+            foreach (OverflowTierSpec tier in OverflowTierStates)
             {
                 ResourceIndicator indicator = new();
                 indicator.Configure(displayName, texture, color);
-                indicator.SetValue(value);
+                indicator.SetValue(tier.Value);
                 flow.AddChild(CreatePreviewCard(
-                    value < 0 ? $"Debt / {value}" : $"Overcharge / {value}",
+                    $"{tier.Name} / {tier.Value}",
                     indicator,
                     sheetPath,
                     new Vector2(185.0f, 172.0f)));
@@ -592,66 +608,6 @@ public partial class AssetGallery : Control
         }
     }
 
-    private void BuildLoyaltyOverflowStates()
-    {
-        VBoxContainer section = CreateSection(
-            "PERSISTENT LOYALTY DEBT AND OVERCHARGE",
-            "Resolved unbounded Loyalty around the production face badge while event-facing bands remain zero through four.");
-        HFlowContainer flow = CreateFlow();
-        section.AddChild(flow);
-        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
-        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
-        Texture2D? portrait = LoadTexture(portraitPath);
-
-        foreach (int value in new[] { -150, -100, -50, 150, 200, 250 })
-        {
-            FactionIndicator indicator = new();
-            indicator.Configure(
-                "Military",
-                portrait,
-                HudAssets.GetFactionColor(FactionId.Military),
-                loyaltyTextures);
-            indicator.SetState(50, value);
-            flow.AddChild(CreatePreviewCard(
-                $"{FactionBands.GetLoyaltyBand(value)} / {value}",
-                indicator,
-                portraitPath,
-                new Vector2(185.0f, 190.0f)));
-        }
-    }
-
-    private void BuildLoyaltyOverflowPreviews()
-    {
-        VBoxContainer section = CreateSection(
-            "LOYALTY DEBT AND OVERCHARGE PREVIEWS",
-            "Production previews entering, deepening, and recovering persistent Loyalty debt or overcharge.");
-        HFlowContainer flow = CreateFlow();
-        section.AddChild(flow);
-        Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
-        string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
-        Texture2D? portrait = LoadTexture(portraitPath);
-
-        foreach (OverflowPreviewSpec preview in OverflowPreviewStates)
-        {
-            FactionIndicator indicator = new();
-            indicator.Configure(
-                "Military",
-                portrait,
-                HudAssets.GetFactionColor(FactionId.Military),
-                loyaltyTextures);
-            indicator.SetState(50, preview.Value);
-            indicator.SetConsequencePreview(
-                null,
-                preview.Delta,
-                $"Expected Loyalty: {preview.Name}");
-            flow.AddChild(CreatePreviewCard(
-                $"{preview.Name} / {preview.Value} to {preview.Value + preview.Delta}",
-                indicator,
-                portraitPath,
-                new Vector2(185.0f, 190.0f)));
-        }
-    }
-
     private void BuildPowerConsequences()
     {
         VBoxContainer section = CreateSection(
@@ -720,14 +676,14 @@ public partial class AssetGallery : Control
     {
         VBoxContainer section = CreateSection(
             "PERSISTENT POWER DEBT AND OVERCHARGE",
-            "Resolved unbounded Strength through the production faction control while event-facing Power bands remain zero through four.");
+            "All four exact Strength debt and overcharge tiers while event-facing Power bands remain zero through four.");
         HFlowContainer flow = CreateFlow();
         section.AddChild(flow);
         Texture2D?[] loyaltyTextures = LoadLoyaltyTextures();
         string portraitPath = HudAssets.GetFactionIconPath(FactionId.Military);
         Texture2D? portrait = LoadTexture(portraitPath);
 
-        foreach (int value in new[] { -150, -100, -50, 150, 200, 250 })
+        foreach (OverflowTierSpec tier in OverflowTierStates)
         {
             FactionIndicator indicator = new();
             indicator.Configure(
@@ -735,12 +691,36 @@ public partial class AssetGallery : Control
                 portrait,
                 HudAssets.GetFactionColor(FactionId.Military),
                 loyaltyTextures);
-            indicator.SetState(value, KingdomState.NeutralFactionLoyalty);
+            indicator.SetState(tier.Value, KingdomState.NeutralFactionLoyalty);
             flow.AddChild(CreatePreviewCard(
-                $"{FactionBands.GetPowerBand(value)} / {value}",
+                $"{tier.Name} / {tier.Value}",
                 indicator,
                 portraitPath,
                 new Vector2(185.0f, 190.0f)));
+        }
+
+        section.AddChild(DevUi.Label("FACTION COLOR CONTRAST", 19, DevUi.Text));
+        HFlowContainer contrastFlow = CreateFlow();
+        section.AddChild(contrastFlow);
+        foreach (FactionId factionId in Enum.GetValues<FactionId>())
+        {
+            string factionPath = HudAssets.GetFactionIconPath(factionId);
+            Texture2D? factionPortrait = LoadTexture(factionPath);
+            foreach (OverflowTierSpec tier in OverflowContrastStates)
+            {
+                FactionIndicator indicator = new();
+                indicator.Configure(
+                    factionId.ToString(),
+                    factionPortrait,
+                    HudAssets.GetFactionColor(factionId),
+                    loyaltyTextures);
+                indicator.SetState(tier.Value, KingdomState.NeutralFactionLoyalty);
+                contrastFlow.AddChild(CreatePreviewCard(
+                    $"{factionId} / {tier.Name}",
+                    indicator,
+                    factionPath,
+                    new Vector2(185.0f, 190.0f)));
+            }
         }
     }
 
@@ -1134,5 +1114,6 @@ public partial class AssetGallery : Control
     private sealed record NamedPath(string Name, string Path);
     private sealed record ConsequenceSpec(string Name, int Delta, int Magnitude);
     private sealed record OverflowPreviewSpec(string Name, int Value, int Delta);
+    private sealed record OverflowTierSpec(string Name, int Value);
     private sealed record InputAsset(string Name, string Path, string BbCode);
 }

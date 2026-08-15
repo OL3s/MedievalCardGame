@@ -771,7 +771,6 @@ public partial class GameScreen : Control
             int? strengthDelta = null;
             int? loyaltyDelta = null;
             int? projectedStrength = null;
-            int? projectedLoyalty = null;
             foreach ((FactionProperty property, int delta) in changes)
             {
                 if (property == FactionProperty.Power)
@@ -782,7 +781,6 @@ public partial class GameScreen : Control
                 else
                 {
                     loyaltyDelta = delta;
-                    projectedLoyalty = projectedFactions[(factionId, property)];
                 }
             }
 
@@ -793,8 +791,7 @@ public partial class GameScreen : Control
                 strengthDelta,
                 loyaltyDelta,
                 description,
-                projectedStrength,
-                projectedLoyalty);
+                projectedStrength);
         }
 
         UnfocusIndicatorsWithoutConsequences();

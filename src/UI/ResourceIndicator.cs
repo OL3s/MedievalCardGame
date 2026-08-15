@@ -16,6 +16,8 @@ public partial class ResourceIndicator : ConsequenceIndicator
     private const int FrameSize = 128;
     private const float IconSize = 30.0f;
     private const float RingRadius = 20.0f;
+    private const float OverflowWidth = 2.0f;
+    private const float OverflowRingInset = 5.0f;
     private readonly AtlasTexture _frameTexture = new();
     private string _displayName = string.Empty;
     private string _consequenceText = string.Empty;
@@ -65,7 +67,14 @@ public partial class ResourceIndicator : ConsequenceIndicator
             }
         }
 
-        DrawOverflow(center, RingRadius, SegmentCount, _value, 7.0f, 1.0f);
+        DrawOverflow(
+            center,
+            RingRadius,
+            SegmentCount,
+            _value,
+            OverflowWidth,
+            OverflowRingInset,
+            1.0f);
 
         DrawConsequencePreview(center);
 
@@ -218,13 +227,26 @@ public partial class ResourceIndicator : ConsequenceIndicator
         bool increasing = delta > 0;
         bool atEndpoint = (increasing && _frameIndex == FrameCount - 1)
             || (!increasing && _frameIndex == 0);
+        int previewSegment = CalculatePreviewSegment(_frameIndex, delta);
+        bool previewIncreasing = atEndpoint ? !increasing : increasing;
+        if (!increasing && _frameIndex == 0)
+        {
+            DrawRingSegmentFraction(
+                center,
+                previewSegment,
+                WithAlpha(LossPreviewKeylineColor, Mathf.Max(alpha, 0.62f)),
+                11.0f,
+                segmentFraction,
+                previewIncreasing);
+        }
+
         DrawRingSegmentFraction(
             center,
-            CalculatePreviewSegment(_frameIndex, delta),
+            previewSegment,
             previewColor,
             9.0f,
             segmentFraction,
-            atEndpoint ? !increasing : increasing);
+            previewIncreasing);
         if (projectedValue is < 0 or > MaximumDisplayValue)
         {
             DrawOverflow(
@@ -232,7 +254,8 @@ public partial class ResourceIndicator : ConsequenceIndicator
                 RingRadius,
                 SegmentCount,
                 projectedValue,
-                9.0f,
+                OverflowWidth,
+                OverflowRingInset,
                 Mathf.Max(alpha, 0.72f));
         }
     }
