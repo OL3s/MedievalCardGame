@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="7_deck_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="Resource_buy_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_buy_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_buy"]
+script = ExtResource("1_choice")
+PreviewText = "Buy recognition of the old border"
+ResultText = "Silver secures the ancient boundary, and the border lords retain their grazing lands."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_buy_gold"), SubResource("Resource_buy_nobility")])
+
+[sub_resource type="Resource" id="Resource_concede_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_concede_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_concede"]
+script = ExtResource("1_choice")
+PreviewText = "Concede the barren ridge"
+ResultText = "The stones remain where they stand, preserving peace while the border houses denounce the concession."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_concede_nobility"), SubResource("Resource_concede_peasantry")])
+
+[sub_resource type="Resource" id="Resource_seize_condition"]
+script = ExtResource("3_faction_condition")
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="Resource_seize_deck"]
+script = ExtResource("7_deck_effect")
+Operation = 2
+ReplacedOrRemovedDeckId = "peace"
+DeckId = "war"
+
+[sub_resource type="Resource" id="Resource_seize_power"]
+script = ExtResource("6_faction_effect")
+Change = 1
+
+[sub_resource type="Resource" id="Resource_seize_military"]
+script = ExtResource("6_faction_effect")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_seize_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_seize"]
+script = ExtResource("1_choice")
+PreviewText = "Seize the ridge by force"
+ResultText = "Royal troops cast down the foreign stones. The disputed march becomes a battlefield."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_seize_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_seize_deck"), SubResource("Resource_seize_power"), SubResource("Resource_seize_military"), SubResource("Resource_seize_nobility")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "the-disputed-march"
+Title = "The Disputed March"
+Description = "[img=32x32]res://assets/icons/decks/peace.svg[/img]
+[b]A neighboring duke has moved his boundary stones onto a barren ridge.[/b]
+The crown's border lords demand an answer."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_buy"), SubResource("Resource_concede"), SubResource("Resource_seize")])
+Cooldown = 3

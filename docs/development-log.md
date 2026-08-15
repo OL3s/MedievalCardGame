@@ -2,6 +2,36 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: MVP Event Foundation Authored
+
+Scope:
+
+- Authored and cataloged 114 new standalone `.tres` events, bringing production content to 136 events across 11 decks.
+- Completed the 25-event baseline allocation across Default, Peace, War, Single, Married, and Heir.
+- Added 60 faction-program events: five High-Power, five Low-Power, and five High-Loyalty cards for each faction.
+- Added `military-coup`, `noble-rebellion`, `church-interdict`, and `peasant-revolt` as persistent ten-event crisis decks with separate Hostile-Loyalty onset events.
+- Applied the shared `2/4/6/8/10` deck and onset weight curve from Frail through Dominant Power.
+- Gave every revolt broad pressure, weak-state opportunities, organized escalation, a Dominant terminal threat, and an always-drawable authored resolution.
+- Preserved five situation events and two follow-up-only events outside the 125-event foundation count.
+- Expanded the production manifest test to assert exact revolt resolutions, onset deck additions, all-band deck weights, all-band drawable coverage, and valid-choice fallbacks.
+- Added the complete production inventory to `docs/planned-events.md` and updated README and roadmap status.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 100 --seed 42
+godot --headless --path . -- --run-tests
+git diff --check
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. Interactive startup loaded the 136-event manifest. The 100-turn request resolved 67 decrees before an authored no-heir starvation death, exercised low-band faction content, started a Noble Rebellion, and retained valid choices throughout. All twelve deterministic checks passed, including the production portfolio and revolt-band coverage assertions. Four independent faction-content reviews found no remaining content defects after correcting three Military prose/effect mismatches.
+
+Next recommended task: run structured playtests across each faction band and revolt, then tune weights, cooldowns, outcome pressure, onset frequency, and dynasty length before promoting the portfolio from `Validated` to `Complete`.
+
 ## 2026-08-16: Tagged Event Schema and `.tres` Content Pipeline
 
 Scope:

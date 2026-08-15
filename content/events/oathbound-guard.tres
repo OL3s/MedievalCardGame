@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10"]
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+Metric = 4
+Comparison = 2
+LoyaltyBandValue = 4
+[sub_resource type="Resource" id="gold_loss"]
+script = ExtResource("6")
+ResourceId = 1
+Change = 3
+[sub_resource type="Resource" id="power_gain"]
+script = ExtResource("7")
+Change = 5
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Expand the household guard"
+ResultText = "A new permanent formation enters the crown's service."
+Effects = Array[ExtResource("5")]([SubResource("gold_loss"), SubResource("power_gain")])
+[sub_resource type="Resource" id="scaled_gold_gain"]
+script = ExtResource("8")
+ResourceId = 1
+BaseChange = 5
+[sub_resource type="Resource" id="power_loss"]
+script = ExtResource("7")
+Change = 1
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Send them against the brigands"
+ResultText = "The veterans restore toll collection and leave comrades on the road."
+Effects = Array[ExtResource("5")]([SubResource("scaled_gold_gain"), SubResource("power_loss")])
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("4")
+DeckId = "heir"
+[sub_resource type="Resource" id="mil_loyalty_gain"]
+script = ExtResource("7")
+Property = 1
+Change = 4
+[sub_resource type="Resource" id="nob_loyalty_gain"]
+script = ExtResource("7")
+FactionId = 1
+Property = 1
+Change = 5
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Assign guards to the heir"
+ResultText = "The succession gains visible protection from the army."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("5")]([SubResource("mil_loyalty_gain"), SubResource("nob_loyalty_gain")])
+[resource]
+script = ExtResource("10")
+Id = "oathbound-guard"
+Title = "The Oathbound Guard"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]Veterans petition to serve the royal household and dynasty directly.[/b]"
+BaseWeight = 4.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 4

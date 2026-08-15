@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7"]
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+[sub_resource type="Resource" id="power_minor_loss"]
+script = ExtResource("5")
+Change = 1
+[sub_resource type="Resource" id="loyalty_gain"]
+script = ExtResource("5")
+Property = 1
+Change = 5
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Offer pardons to deserters"
+ResultText = "Soldiers abandon the plot and return their weapons."
+Effects = Array[ExtResource("4")]([SubResource("power_minor_loss"), SubResource("loyalty_gain")])
+[sub_resource type="Resource" id="power_loss"]
+script = ExtResource("5")
+Change = 2
+[sub_resource type="Resource" id="loyalty_loss"]
+script = ExtResource("5")
+Property = 1
+Change = 2
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Raid the rebel headquarters"
+ResultText = "The attack scatters officers and costs many remaining soldiers."
+Effects = Array[ExtResource("4")]([SubResource("power_loss"), SubResource("loyalty_loss")])
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("3")
+FactionId = 3
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+[sub_resource type="Resource" id="peas_power_gain"]
+script = ExtResource("5")
+FactionId = 3
+Change = 4
+[sub_resource type="Resource" id="peas_loyalty_gain"]
+script = ExtResource("5")
+FactionId = 3
+Property = 1
+Change = 4
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Replace them with town watches"
+ResultText = "Cooperative towns secure streets the rebels can no longer hold."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("4")]([SubResource("peas_power_gain"), SubResource("peas_loyalty_gain")])
+[resource]
+script = ExtResource("7")
+Id = "coup-thin-ranks"
+Title = "Thin Rebel Ranks"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]The coup's leaders cannot hold every gate, barracks, and storehouse at once.[/b]"
+BaseWeight = 6.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 2

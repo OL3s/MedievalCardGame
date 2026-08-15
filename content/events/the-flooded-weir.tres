@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3_resource_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Resource_uphold_food"]
+script = ExtResource("5_resource_effect")
+Change = 2
+
+[sub_resource type="Resource" id="Resource_uphold_peasantry_power"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Change = 1
+
+[sub_resource type="Resource" id="Resource_uphold_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_uphold"]
+script = ExtResource("1_choice")
+PreviewText = "Uphold the baron's water right"
+ResultText = "The mill continues turning while drowned fields yield little and the villages curse the judgment."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_uphold_food"), SubResource("Resource_uphold_peasantry_power"), SubResource("Resource_uphold_nobility")])
+
+[sub_resource type="Resource" id="Resource_break_food"]
+script = ExtResource("5_resource_effect")
+Change = 4
+
+[sub_resource type="Resource" id="Resource_break_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_break_nobility_power"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_break"]
+script = ExtResource("1_choice")
+PreviewText = "Break the weir"
+ResultText = "The river returns to its banks, restoring the fields at the expense of the baron's mill."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_break_food"), SubResource("Resource_break_peasantry"), SubResource("Resource_break_nobility_power")])
+
+[sub_resource type="Resource" id="Resource_spillway_condition"]
+script = ExtResource("3_resource_condition")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Resource_spillway_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_spillway_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_spillway_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_spillway"]
+script = ExtResource("1_choice")
+PreviewText = "Build a royal spillway"
+ResultText = "Paid masons preserve both mill and fields beneath a new royal watercourse."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_spillway_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_spillway_gold"), SubResource("Resource_spillway_nobility"), SubResource("Resource_spillway_peasantry")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "the-flooded-weir"
+Title = "The Flooded Weir"
+Description = "[img=32x32]res://assets/icons/resources/food.svg[/img]
+[b]A baron's mill weir has flooded the fields of three villages.[/b]
+Both manor and village claim the river by ancient right."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_uphold"), SubResource("Resource_break"), SubResource("Resource_spillway")])
+Cooldown = 3

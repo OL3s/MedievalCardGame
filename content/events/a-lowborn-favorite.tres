@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="7_deck_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="Resource_ennoble_power"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_ennoble_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_ennoble_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_ennoble"]
+script = ExtResource("1_choice")
+PreviewText = "Ennoble the favorite"
+ResultText = "The favorite receives land and title, delighting common petitioners and offending ancient houses."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_ennoble_power"), SubResource("Resource_ennoble_nobility"), SubResource("Resource_ennoble_peasantry")])
+
+[sub_resource type="Resource" id="Resource_send_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_send_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_send"]
+script = ExtResource("1_choice")
+PreviewText = "Send the favorite away"
+ResultText = "The companion leaves court, restoring noble approval at the cost of goodwill beyond the palace."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_send_nobility"), SubResource("Resource_send_peasantry")])
+
+[sub_resource type="Resource" id="Resource_betrothal_condition"]
+script = ExtResource("3_faction_condition")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="Resource_betrothal_deck"]
+script = ExtResource("7_deck_effect")
+Operation = 2
+ReplacedOrRemovedDeckId = "single"
+DeckId = "married"
+
+[sub_resource type="Resource" id="Resource_betrothal_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_betrothal_church"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_betrothal"]
+script = ExtResource("1_choice")
+PreviewText = "Seal a lawful betrothal"
+ResultText = "The altar legitimizes the match, and preparations begin for a royal wedding."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_betrothal_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_betrothal_deck"), SubResource("Resource_betrothal_gold"), SubResource("Resource_betrothal_church")])
+NextEventId = "wedding-feast"
+
+[resource]
+script = ExtResource("9_event")
+Id = "a-lowborn-favorite"
+Title = "A Lowborn Favorite"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+[b]The unmarried ruler's favored companion has become the subject of court gossip.[/b]
+Ancient houses demand a reckoning."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_ennoble"), SubResource("Resource_send"), SubResource("Resource_betrothal")])
+Cooldown = 3

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="peas_power_gain"]
+script = ExtResource("6")
+FactionId = 3
+Change = 4
+
+[sub_resource type="Resource" id="peas_loyalty_gain"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="mil_loyalty_loss"]
+script = ExtResource("6")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Arm the market towns"
+ResultText = "Local militias take over patrols the royal army cannot maintain."
+Effects = Array[ExtResource("4")]([SubResource("peas_power_gain"), SubResource("peas_loyalty_gain"), SubResource("mil_loyalty_loss")])
+
+[sub_resource type="Resource" id="gold_loss"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Let commerce avoid the road"
+ResultText = "Caravans take long detours and royal toll income collapses."
+Effects = Array[ExtResource("4")]([SubResource("gold_loss"), SubResource("mil_loyalty_loss")])
+
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("3")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="nob_loyalty_gain"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="gold_gain"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Call noble escorts"
+ResultText = "Loyal retainers clear the road and restore its tolls."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("4")]([SubResource("nob_loyalty_gain"), SubResource("gold_gain")])
+
+[resource]
+script = ExtResource("8")
+Id = "bandits-on-the-kings-road"
+Title = "Bandits on the King's Road"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]Thin patrols cannot protect the road, and merchants demand another answer.[/b]"
+BaseWeight = 4.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 4

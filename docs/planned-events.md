@@ -9,7 +9,7 @@ This document tracks event inventory, thematic coverage, dependencies, and progr
 - Record additional faction, resource, deck, and mechanic coverage separately.
 - Count follow-up-only events separately from normal-draw targets.
 - Count revolt-onset events separately from the ten direct members of each revolt deck.
-- Treat the 22 migrated prototype events as review candidates until they satisfy the new portfolio conventions.
+- Credit the 15 reviewed migrated baseline events to their owning deck allocations. Retain five migrated situation events and two follow-ups outside the foundation count.
 
 ## Event Shape
 
@@ -31,6 +31,50 @@ Availability uses resource, Power, and Loyalty tags. Ordinary numeric outcomes u
 | Follow-up-only | Separate | Immediate continuity and aftermath |
 
 The first practical normal-draw portfolio is therefore 129 events before follow-up-only cards.
+
+## Production Inventory
+
+The production manifest currently contains 11 decks and 136 events: the 125-event foundation, four revolt onsets, five additional situation events, and two follow-up-only events. All entries below are authored, cataloged, and structurally validated. They still require broad playtesting and tuning before reaching `Complete`.
+
+### Baseline Events
+
+| Deck | Stable event IDs | Count |
+| --- | --- | ---: |
+| `default` | `lean-harvest`, `guild-charter`, `market-town-founded`, `noble-estates`, `monastery-scandal`, `royal-road`, `royal-muster`, `forest-law-judgment`, `the-flooded-weir` | 9 |
+| `peace` | `border-invasion`, `border-fort`, `foreign-merchants-quay`, `the-disputed-march` | 4 |
+| `war` | `campaign-supplies`, `bloody-battle`, `peace-envoy`, `the-empty-ranks` | 4 |
+| `single` | `marriage-proposal`, `the-unwed-household`, `a-lowborn-favorite` | 3 |
+| `married` | `household-accounts`, `the-consorts-abbey`, `the-dower-villages` | 3 |
+| `heir` | `heir-lessons`, `oaths-to-the-heir` | 2 |
+| **Total** | | **25** |
+
+### Faction Programs
+
+| Faction | High Power | Low Power | High Loyalty |
+| --- | --- | --- | --- |
+| Military | `grand-field-maneuvers`, `the-engineers-corps`, `the-occupied-city`, `the-supreme-command`, `the-closing-ring` | `bandits-on-the-kings-road`, `empty-watchtowers`, `the-shattered-companies`, `the-last-company`, `the-unguarded-coast` | `the-veterans-roll`, `the-safe-convoy`, `volunteers-at-the-breach`, `oathbound-guard`, `the-marshals-victory` |
+| Nobility | `barons-muster-the-shires`, `baronial-toll-roads`, `vassal-host-at-war`, `magnates-farm-the-taxes`, `peers-above-the-law` | `ruined-marcher-keeps`, `vacant-shire-courts`, `thin-vassal-banners`, `last-of-the-old-houses`, `empty-manor-ledgers` | `voluntary-noble-aid`, `lords-keep-the-peace`, `loyal-levies-arrive`, `oath-of-the-peerage`, `gift-of-the-estates` |
+| Church | `great-tithe-roll`, `monastic-granaries`, `cathedral-schools`, `courts-of-canon-law`, `roads-of-pilgrimage` | `parishes-without-priests`, `roofless-abbeys`, `uncopied-laws`, `vacant-sees`, `stolen-reliquaries` | `sermons-for-the-crown`, `abbey-relief-network`, `oaths-before-the-altar`, `crown-and-crozier`, `the-parish-rolls` |
+| Peasantry | `harvest-courts`, `canals-across-the-lowlands`, `market-week-charter`, `three-harvests-abundance`, `census-of-ten-thousand-hearths` | `fields-gone-fallow`, `broken-millstones`, `the-shrunken-tax-roll`, `the-empty-hamlets`, `the-last-oxen` | `hands-for-the-crown`, `the-honest-tithe`, `the-village-watch`, `granaries-of-the-commons`, `the-peoples-gift` |
+
+Each faction row contains five High-Power, five Low-Power, and five High-Loyalty events, for 60 faction-program events.
+
+### Revolt Events
+
+| Faction | Onset | Persistent deck | Direct R01-R10 event IDs |
+| --- | --- | --- | --- |
+| Military | `military-coup-begins` | `military-coup` | `coup-gates-under-arms`, `coup-barracks-arrears`, `coup-thin-ranks`, `coup-empty-wagons`, `coup-occupied-square`, `coup-arsenal-keys`, `coup-march-on-palace`, `coup-provincial-garrisons`, `coup-crown-at-swordpoint`, `coup-the-final-settlement` |
+| Nobility | `noble-rebellion-begins` | `noble-rebellion` | `rebellious-lords-withhold-taxes`, `rebels-command-the-roads`, `fractured-rebel-banners`, `exposed-rebel-granaries`, `courts-of-the-rebel-lords`, `the-rebel-vassal-host`, `rebels-blockade-the-rivers`, `the-pretender-is-crowned`, `rebel-lords-take-the-capital`, `settlement-of-the-rebellion` |
+| Church | `church-interdict-begins` | `church-interdict` | `interdict-unburied-dead`, `interdict-silent-bells`, `interdict-scattered-clergy`, `interdict-empty-cloisters`, `interdict-rival-courts`, `interdict-locked-granaries`, `interdict-rival-anointing`, `interdict-pilgrim-cordon`, `interdict-anointed-blade`, `interdict-concordat` |
+| Peasantry | `peasant-revolt-begins` | `peasant-revolt` | `revolt-withheld-dues`, `revolt-road-barricades`, `revolt-scattered-bands`, `revolt-hungry-camp`, `revolt-village-councils`, `revolt-burned-rolls`, `revolt-county-keep`, `revolt-seized-harvest`, `revolt-palace-overrun`, `revolt-final-settlement` |
+
+### Additional Events
+
+| Program | Stable event IDs | Count |
+| --- | --- | ---: |
+| Starvation | `starvation-begins`, `empty-markets`, `famine-labor`, `bread-riot-death` | 4 |
+| Household situation | `child-born` | 1 |
+| Follow-up-only | `succession-introduction`, `wedding-feast` | 2 |
 
 ## Long-Term Target
 
@@ -135,7 +179,7 @@ Each faction reserves ten direct deck members:
 
 Use plan IDs `MIL-R01..10`, `NOB-R01..10`, `CHR-R01..10`, and `PEA-R01..10`. Every PowerBand must leave at least one drawable event in each active revolt deck.
 
-## Migrated Prototype Review
+## Migrated Production Review
 
 | Stable event ID | Current owner | Proposed classification | Review note |
 | --- | --- | --- | --- |
@@ -162,7 +206,7 @@ Use plan IDs `MIL-R01..10`, `NOB-R01..10`, `CHR-R01..10`, and `PEA-R01..10`. Eve
 | `succession-introduction` | Follow-up | Follow-up-only | Succession acknowledgement |
 | `wedding-feast` | Follow-up | Follow-up-only | Marriage continuation |
 
-Candidate status does not reject playable migrated content. It means the event has not yet been credited toward the new production portfolio.
+The 15 baseline rows are credited in the production inventory. Situation and follow-up rows remain playable but are counted outside the 125-event foundation.
 
 ## Event Registry Fields
 

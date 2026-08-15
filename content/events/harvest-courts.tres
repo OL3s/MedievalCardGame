@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="6_scaled"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="RevoltInactive"]
+script = ExtResource("4_deck_condition")
+DeckId = "peasant-revolt"
+MustBeActive = false
+
+[sub_resource type="Resource" id="StoreFood"]
+script = ExtResource("6_scaled")
+ScalingFactionId = 3
+BaseChange = 5
+
+[sub_resource type="Resource" id="StoreLoyalty"]
+script = ExtResource("8_faction")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="StoreChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Fill the royal granaries"
+ResultText = "Wagons carry the crown's share into overflowing storehouses."
+Effects = Array[ExtResource("5_effect")]([SubResource("StoreFood"), SubResource("StoreLoyalty")])
+
+[sub_resource type="Resource" id="VillageFood"]
+script = ExtResource("7_resource")
+Change = 4
+
+[sub_resource type="Resource" id="VillageLoyalty"]
+script = ExtResource("8_faction")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="VillageChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Leave the surplus in the villages"
+ResultText = "Local barns fill first, strengthening village trust in the crown."
+Effects = Array[ExtResource("5_effect")]([SubResource("VillageFood"), SubResource("VillageLoyalty")])
+
+[resource]
+script = ExtResource("10_event")
+Id = "harvest-courts"
+Title = "The Harvest Courts"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Village reeves report an exceptional harvest and dispute how much belongs to the crown."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition"), SubResource("RevoltInactive")])
+Choices = Array[ExtResource("1_choice")]([SubResource("StoreChoice"), SubResource("VillageChoice")])
+Cooldown = 4

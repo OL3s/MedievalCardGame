@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="RecognizeGold"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="RecognizeLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="RecognizePower"]
+script = ExtResource("6_faction")
+FactionId = 3
+Change = 4
+
+[sub_resource type="Resource" id="RecognizeChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Recognize the councils"
+ResultText = "Royal recognition strengthens rural institutions and opens cautious negotiations."
+Effects = Array[ExtResource("4_effect")]([SubResource("RecognizeGold"), SubResource("RecognizeLoyalty"), SubResource("RecognizePower")])
+
+[sub_resource type="Resource" id="BreakPower"]
+script = ExtResource("6_faction")
+FactionId = 3
+Change = 2
+
+[sub_resource type="Resource" id="BreakLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="BreakChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Break the councils"
+ResultText = "Arrests destroy local organization and drive survivors underground."
+Effects = Array[ExtResource("4_effect")]([SubResource("BreakPower"), SubResource("BreakLoyalty")])
+
+[sub_resource type="Resource" id="OfficeGold"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="OfficeLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="OfficeChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Offer councilors royal offices"
+ResultText = "Several councilors defect, though the wider revolt continues."
+Effects = Array[ExtResource("4_effect")]([SubResource("OfficeGold"), SubResource("OfficeLoyalty")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "revolt-village-councils"
+Title = "The Village Councils"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Organized councils now administer rebel districts and issue decrees of their own."
+BaseWeight = 6.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition")])
+Choices = Array[ExtResource("1_choice")]([SubResource("RecognizeChoice"), SubResource("BreakChoice"), SubResource("OfficeChoice")])
+Cooldown = 2

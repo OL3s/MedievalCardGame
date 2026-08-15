@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Resource_enforce_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_enforce_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_enforce"]
+script = ExtResource("1_choice")
+PreviewText = "Enforce every due"
+ResultText = "The household receives its full revenue while resentment spreads through the dower lands."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_enforce_gold"), SubResource("Resource_enforce_peasantry")])
+
+[sub_resource type="Resource" id="Resource_remit_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_remit_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_remit"]
+script = ExtResource("1_choice")
+PreviewText = "Remit the winter dues"
+ResultText = "The villages keep their stores through winter, and the royal household bears the loss."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_remit_gold"), SubResource("Resource_remit_peasantry")])
+
+[sub_resource type="Resource" id="Resource_audit_condition"]
+script = ExtResource("3_faction_condition")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="Resource_audit_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_audit_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_audit_church"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_audit"]
+script = ExtResource("1_choice")
+PreviewText = "Order a monastic audit"
+ResultText = "Experienced church clerks expose false assessments and collect the lawful balance."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_audit_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_audit_gold"), SubResource("Resource_audit_peasantry"), SubResource("Resource_audit_church")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "the-dower-villages"
+Title = "The Dower Villages"
+Description = "[img=32x32]res://assets/icons/decks/married.svg[/img]
+[b]Villages assigned to the consort's household plead that winter dues are unbearable.[/b]
+The household stewards deny every charge."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_enforce"), SubResource("Resource_remit"), SubResource("Resource_audit")])
+Cooldown = 3

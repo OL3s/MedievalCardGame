@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="food_loss"]
+script = ExtResource("6")
+Change = 2
+
+[sub_resource type="Resource" id="power_gain"]
+script = ExtResource("7")
+Change = 5
+
+[sub_resource type="Resource" id="peas_loyalty_loss"]
+script = ExtResource("7")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Recruit frontier households"
+ResultText = "New local companies refill the abandoned towers."
+Effects = Array[ExtResource("5")]([SubResource("food_loss"), SubResource("power_gain"), SubResource("peas_loyalty_loss")])
+
+[sub_resource type="Resource" id="loyalty_loss"]
+script = ExtResource("7")
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="gold_gain"]
+script = ExtResource("6")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="power_loss"]
+script = ExtResource("7")
+Change = 1
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Shorten the defended frontier"
+ResultText = "Remote towers are dismantled and their garrisons withdrawn."
+Effects = Array[ExtResource("5")]([SubResource("power_loss"), SubResource("loyalty_loss"), SubResource("gold_gain")])
+
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("4")
+ResourceId = 1
+Comparison = 4
+BandValue = 2
+
+[sub_resource type="Resource" id="gold_loss"]
+script = ExtResource("6")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="loyalty_gain"]
+script = ExtResource("7")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Hire seasoned veterans"
+ResultText = "Paid veterans restore a viable chain of garrisons."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("5")]([SubResource("gold_loss"), SubResource("power_gain"), SubResource("loyalty_gain")])
+
+[resource]
+script = ExtResource("9")
+Id = "empty-watchtowers"
+Title = "Empty Watchtowers"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]Border towers stand vacant because the crown lacks soldiers to hold them.[/b]"
+BaseWeight = 4.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 4

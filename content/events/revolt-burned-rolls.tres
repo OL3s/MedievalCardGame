@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="PardonGold"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="PardonLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="PardonChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Pardon the arrears"
+ResultText = "The crown abandons old debts and weakens support for the rebellion."
+Effects = Array[ExtResource("4_effect")]([SubResource("PardonGold"), SubResource("PardonLoyalty")])
+
+[sub_resource type="Resource" id="RebuildGold"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="RebuildLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="RebuildChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Rebuild every roll"
+ResultText = "New assessments recover revenue and provoke fresh resistance."
+Effects = Array[ExtResource("4_effect")]([SubResource("RebuildGold"), SubResource("RebuildLoyalty")])
+
+[sub_resource type="Resource" id="GrainFood"]
+script = ExtResource("5_resource")
+Change = 5
+
+[sub_resource type="Resource" id="GrainLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="GrainChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Levy grain without records"
+ResultText = "Soldiers collect grain village by village."
+Effects = Array[ExtResource("4_effect")]([SubResource("GrainFood"), SubResource("GrainLoyalty")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "revolt-burned-rolls"
+Title = "The Burned Tax Rolls"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Organized rebels destroy tax rolls and expel the crown's clerks."
+BaseWeight = 6.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition")])
+Choices = Array[ExtResource("1_choice")]([SubResource("PardonChoice"), SubResource("RebuildChoice"), SubResource("GrainChoice")])
+Cooldown = 2

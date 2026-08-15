@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Resource_endow_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="Resource_endow_power"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Change = 5
+
+[sub_resource type="Resource" id="Resource_endow_loyalty"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_endow"]
+script = ExtResource("1_choice")
+PreviewText = "Endow the abbey"
+ResultText = "Stone, land, and royal silver establish a powerful new religious house."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_endow_gold"), SubResource("Resource_endow_power"), SubResource("Resource_endow_loyalty")])
+
+[sub_resource type="Resource" id="Resource_refuse_church"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_refuse_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_refuse"]
+script = ExtResource("1_choice")
+PreviewText = "Refuse the endowment"
+ResultText = "The treasury remains closed, pleasing secular lords and disappointing the bishops."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_refuse_church"), SubResource("Resource_refuse_nobility")])
+
+[sub_resource type="Resource" id="Resource_cofound_condition"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="Resource_cofound_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_cofound_power"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Change = 5
+
+[sub_resource type="Resource" id="Resource_cofound_church"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_cofound"]
+script = ExtResource("1_choice")
+PreviewText = "Invite noble co-founders"
+ResultText = "Loyal houses surrender rents and land to share the honor of the foundation."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_cofound_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_cofound_nobility"), SubResource("Resource_cofound_power"), SubResource("Resource_cofound_church")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "the-consorts-abbey"
+Title = "The Consort's Abbey"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+[b]The consort asks to found an abbey bearing the dynasty's name.[/b]
+Its brothers and sisters would pray for the royal dead."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_endow"), SubResource("Resource_refuse"), SubResource("Resource_cofound")])
+Cooldown = 3

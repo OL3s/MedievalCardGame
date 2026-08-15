@@ -122,8 +122,9 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 
 - [x] Establish unbounded resource, Power, and Loyalty debt/overcharge policy with faction availability restricted to tags `0..4`.
 - [x] Define the 125-event foundation, faction Power/Loyalty programs, and four ten-event revolt decks in [`docs/planned-events.md`](docs/planned-events.md).
+- [x] Author and catalog the complete 125-event foundation plus four faction-revolt onsets.
 - [ ] Tune faction response curves and debt/overcharge pressure.
-- [ ] Build event sets for all base decks and the first temporary situations.
+- [x] Build event sets for all base decks and the first temporary situations.
 - [ ] Add multi-event narrative arcs using `NextEvent` sparingly.
 - [ ] Add data-driven starvation, plague, rebellion, siege, intrigue, romance, and royal-ball loops.
 - [ ] Simulate long runs to detect dead states, dominant choices, and probability spikes.

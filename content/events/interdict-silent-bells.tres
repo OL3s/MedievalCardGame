@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7"]
+
+[sub_resource type="Resource" id="fund_gold"]
+script = ExtResource("4")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="fund_church"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="fund_choice"]
+script = ExtResource("1")
+PreviewText = "Fund permitted bell keepers"
+ResultText = "A few bells sound again under negotiated exemptions."
+Effects = Array[ExtResource("3")]([SubResource("fund_gold"), SubResource("fund_church")])
+
+[sub_resource type="Resource" id="crier_gold"]
+script = ExtResource("4")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="crier_nobility"]
+script = ExtResource("5")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="crier_church"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="crier_choice"]
+script = ExtResource("1")
+PreviewText = "Order town criers into every parish"
+ResultText = "Secular criers replace the silent towers and strengthen local government."
+Effects = Array[ExtResource("3")]([SubResource("crier_gold"), SubResource("crier_nobility"), SubResource("crier_church")])
+
+[sub_resource type="Resource" id="silence_peasantry"]
+script = ExtResource("5")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="silence_choice"]
+script = ExtResource("1")
+PreviewText = "Let the silence stand"
+ResultText = "The kingdom endures another season without its familiar signals."
+Effects = Array[ExtResource("3")]([SubResource("silence_peasantry")])
+
+[resource]
+script = ExtResource("7")
+Id = "interdict-silent-bells"
+Title = "The Silent Bells"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+No bells mark feasts, alarms, or hours, and towns struggle to keep common time."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1")]([SubResource("fund_choice"), SubResource("crier_choice"), SubResource("silence_choice")])
+Cooldown = 2

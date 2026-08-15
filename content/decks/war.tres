@@ -1,18 +1,27 @@
 [gd_resource type="Resource" script_class="DeckResource" format=3]
 
-[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_q45yr"]
-[ext_resource type="Resource" path="res://content/events/campaign-supplies.tres" id="2_em866"]
-[ext_resource type="Resource" path="res://content/events/bloody-battle.tres" id="3_t0euq"]
-[ext_resource type="Resource" path="res://content/events/peace-envoy.tres" id="4_jrty1"]
-[ext_resource type="Texture2D" path="res://assets/icons/decks/war.svg" id="5_ll40r"]
-[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_w35vh"]
-[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="7_7p56w"]
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1"]
+[ext_resource type="Resource" path="res://content/events/campaign-supplies.tres" id="2"]
+[ext_resource type="Resource" path="res://content/events/bloody-battle.tres" id="3"]
+[ext_resource type="Resource" path="res://content/events/peace-envoy.tres" id="4"]
+[ext_resource type="Resource" path="res://content/events/the-empty-ranks.tres" id="5"]
+[ext_resource type="Resource" path="res://content/events/the-occupied-city.tres" id="6"]
+[ext_resource type="Resource" path="res://content/events/the-closing-ring.tres" id="7"]
+[ext_resource type="Resource" path="res://content/events/the-shattered-companies.tres" id="8"]
+[ext_resource type="Resource" path="res://content/events/volunteers-at-the-breach.tres" id="9"]
+[ext_resource type="Resource" path="res://content/events/the-marshals-victory.tres" id="10"]
+[ext_resource type="Resource" path="res://content/events/vassal-host-at-war.tres" id="11"]
+[ext_resource type="Resource" path="res://content/events/thin-vassal-banners.tres" id="12"]
+[ext_resource type="Resource" path="res://content/events/loyal-levies-arrive.tres" id="13"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/war.svg" id="14"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="15"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="16"]
 
 [resource]
-script = ExtResource("7_7p56w")
+script = ExtResource("16")
 Id = "war"
 DisplayName = "War"
-Icon = ExtResource("5_ll40r")
+Icon = ExtResource("14")
 BaseWeight = 5.0
-Events = Array[ExtResource("1_q45yr")]([ExtResource("2_em866"), ExtResource("3_t0euq"), ExtResource("4_jrty1")])
+Events = Array[ExtResource("1")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 SuppressedDeckIds = PackedStringArray("peace")

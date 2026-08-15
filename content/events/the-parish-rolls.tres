@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 2
+LoyaltyBandValue = 4
+
+[sub_resource type="Resource" id="recruit_military"]
+script = ExtResource("6")
+Change = 5
+
+[sub_resource type="Resource" id="recruit_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="recruit_choice"]
+script = ExtResource("1")
+PreviewText = "Use the rolls for recruitment"
+ResultText = "Parish lists fill the levy with able recruits."
+Effects = Array[ExtResource("4")]([SubResource("recruit_military"), SubResource("recruit_peasantry")])
+
+[sub_resource type="Resource" id="assess_gold"]
+script = ExtResource("7")
+ResourceId = 1
+ScalingFactionId = 2
+BaseChange = 5
+
+[sub_resource type="Resource" id="assess_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="assess_choice"]
+script = ExtResource("1")
+PreviewText = "Assess the hidden revenues"
+ResultText = "Clerical records expose dues that royal collectors had missed."
+Effects = Array[ExtResource("4")]([SubResource("assess_gold"), SubResource("assess_peasantry")])
+
+[sub_resource type="Resource" id="erase_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="erase_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="erase_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="erase_choice"]
+script = ExtResource("1")
+PreviewText = "Erase the poorest debts"
+ResultText = "The crown strikes old obligations from the rolls before returning them."
+Effects = Array[ExtResource("4")]([SubResource("erase_gold"), SubResource("erase_peasantry"), SubResource("erase_church")])
+
+[resource]
+script = ExtResource("9")
+Id = "the-parish-rolls"
+Title = "The Parish Rolls"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Devoted clergy offer their parish rolls, revealing households, harvests, and obligations across the realm."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("recruit_choice"), SubResource("assess_choice"), SubResource("erase_choice")])
+Cooldown = 3

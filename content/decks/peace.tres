@@ -1,16 +1,25 @@
 [gd_resource type="Resource" script_class="DeckResource" format=3]
 
-[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_pke1m"]
-[ext_resource type="Resource" path="res://content/events/border-invasion.tres" id="2_vri0e"]
-[ext_resource type="Resource" path="res://content/events/border-fort.tres" id="3_2c8ej"]
-[ext_resource type="Texture2D" path="res://assets/icons/decks/peace.svg" id="4_q7rfn"]
-[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="5_a772m"]
-[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="6_s2mkh"]
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1"]
+[ext_resource type="Resource" path="res://content/events/border-invasion.tres" id="2"]
+[ext_resource type="Resource" path="res://content/events/border-fort.tres" id="3"]
+[ext_resource type="Resource" path="res://content/events/foreign-merchants-quay.tres" id="4"]
+[ext_resource type="Resource" path="res://content/events/the-disputed-march.tres" id="5"]
+[ext_resource type="Resource" path="res://content/events/the-engineers-corps.tres" id="6"]
+[ext_resource type="Resource" path="res://content/events/empty-watchtowers.tres" id="7"]
+[ext_resource type="Resource" path="res://content/events/the-unguarded-coast.tres" id="8"]
+[ext_resource type="Resource" path="res://content/events/the-safe-convoy.tres" id="9"]
+[ext_resource type="Resource" path="res://content/events/baronial-toll-roads.tres" id="10"]
+[ext_resource type="Resource" path="res://content/events/vacant-shire-courts.tres" id="11"]
+[ext_resource type="Resource" path="res://content/events/lords-keep-the-peace.tres" id="12"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/peace.svg" id="13"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="14"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="15"]
 
 [resource]
-script = ExtResource("6_s2mkh")
+script = ExtResource("15")
 Id = "peace"
 DisplayName = "Peace"
-Icon = ExtResource("4_q7rfn")
+Icon = ExtResource("13")
 BaseWeight = 3.0
-Events = Array[ExtResource("1_pke1m")]([ExtResource("2_vri0e"), ExtResource("3_2c8ej")])
+Events = Array[ExtResource("1")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])

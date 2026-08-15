@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 2
+
+[sub_resource type="Resource" id="elect_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 4
+
+[sub_resource type="Resource" id="elect_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="elect_choice"]
+script = ExtResource("1")
+PreviewText = "Let the chapters elect bishops"
+ResultText = "Local chapters fill the sees and rally behind the crown's restraint."
+Effects = Array[ExtResource("4")]([SubResource("elect_power"), SubResource("elect_loyalty")])
+
+[sub_resource type="Resource" id="install_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 4
+
+[sub_resource type="Resource" id="install_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="install_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="install_choice"]
+script = ExtResource("1")
+PreviewText = "Install royal clerks"
+ResultText = "Royal nominees restore the offices but inherit a resentful clergy."
+Effects = Array[ExtResource("4")]([SubResource("install_power"), SubResource("install_church"), SubResource("install_nobility")])
+
+[sub_resource type="Resource" id="vacant_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="vacant_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 1
+
+[sub_resource type="Resource" id="vacant_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="vacant_choice"]
+script = ExtResource("1")
+PreviewText = "Keep the sees vacant"
+ResultText = "The crown takes their revenues while the abandoned institutions decay."
+Effects = Array[ExtResource("4")]([SubResource("vacant_gold"), SubResource("vacant_power"), SubResource("vacant_loyalty")])
+
+[resource]
+script = ExtResource("8")
+Id = "vacant-sees"
+Title = "The Vacant Sees"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Several bishoprics stand empty, leaving church lands and courts without leadership."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("elect_choice"), SubResource("install_choice"), SubResource("vacant_choice")])
+Cooldown = 3

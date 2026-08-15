@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="DeckResource" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_event"]
+[ext_resource type="Resource" path="res://content/events/rebellious-lords-withhold-taxes.tres" id="2_r01"]
+[ext_resource type="Resource" path="res://content/events/rebels-command-the-roads.tres" id="3_r02"]
+[ext_resource type="Resource" path="res://content/events/fractured-rebel-banners.tres" id="4_r03"]
+[ext_resource type="Resource" path="res://content/events/exposed-rebel-granaries.tres" id="5_r04"]
+[ext_resource type="Resource" path="res://content/events/courts-of-the-rebel-lords.tres" id="6_r05"]
+[ext_resource type="Resource" path="res://content/events/the-rebel-vassal-host.tres" id="7_r06"]
+[ext_resource type="Resource" path="res://content/events/rebels-blockade-the-rivers.tres" id="8_r07"]
+[ext_resource type="Resource" path="res://content/events/the-pretender-is-crowned.tres" id="9_r08"]
+[ext_resource type="Resource" path="res://content/events/rebel-lords-take-the-capital.tres" id="10_r09"]
+[ext_resource type="Resource" path="res://content/events/settlement-of-the-rebellion.tres" id="11_r10"]
+[ext_resource type="Texture2D" path="res://assets/icons/factions/nobility.svg" id="12_icon"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="13_weight"]
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="14_faction_weight"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="15_deck"]
+
+[sub_resource type="Resource" id="Weight_weak"]
+script = ExtResource("14_faction_weight")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="Weight_established"]
+script = ExtResource("14_faction_weight")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="Weight_strong"]
+script = ExtResource("14_faction_weight")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="Weight_dominant"]
+script = ExtResource("14_faction_weight")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 4
+WeightChange = 2.0
+
+[resource]
+script = ExtResource("15_deck")
+Id = "noble-rebellion"
+DisplayName = "Noble Rebellion"
+Icon = ExtResource("12_icon")
+BaseWeight = 2.0
+WeightModifiers = Array[ExtResource("13_weight")]([SubResource("Weight_weak"), SubResource("Weight_established"), SubResource("Weight_strong"), SubResource("Weight_dominant")])
+Events = Array[ExtResource("1_event")]([ExtResource("2_r01"), ExtResource("3_r02"), ExtResource("4_r03"), ExtResource("5_r04"), ExtResource("6_r05"), ExtResource("7_r06"), ExtResource("8_r07"), ExtResource("9_r08"), ExtResource("10_r09"), ExtResource("11_r10")])

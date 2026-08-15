@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="StormMilitary"]
+script = ExtResource("6_faction")
+Change = 2
+
+[sub_resource type="Resource" id="StormPower"]
+script = ExtResource("6_faction")
+FactionId = 3
+Change = 2
+
+[sub_resource type="Resource" id="StormLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="StormChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Storm through the rebel lines"
+ResultText = "The garrison escapes through fields littered with soldiers and villagers."
+Effects = Array[ExtResource("4_effect")]([SubResource("StormMilitary"), SubResource("StormPower"), SubResource("StormLoyalty")])
+
+[sub_resource type="Resource" id="RansomGold"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="RansomLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="RansomChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Ransom the garrison"
+ResultText = "The captives return after the treasury funds a humiliating bargain."
+Effects = Array[ExtResource("4_effect")]([SubResource("RansomGold"), SubResource("RansomLoyalty")])
+
+[sub_resource type="Resource" id="AbandonNobility"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="AbandonPeasantry"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="AbandonChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Abandon the keep"
+ResultText = "The keep falls and the countryside celebrates a rebel victory."
+Effects = Array[ExtResource("4_effect")]([SubResource("AbandonNobility"), SubResource("AbandonPeasantry")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "revolt-county-keep"
+Title = "The County Keep Surrounded"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+A large rebel host surrounds a keep holding royal officials and noble families."
+BaseWeight = 7.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition")])
+Choices = Array[ExtResource("1_choice")]([SubResource("StormChoice"), SubResource("RansomChoice"), SubResource("AbandonChoice")])
+Cooldown = 2

@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 2
+PowerBandValue = 4
+
+[sub_resource type="Resource" id="charter_gold"]
+script = ExtResource("6")
+ResourceId = 1
+ScalingFactionId = 2
+BaseChange = 5
+
+[sub_resource type="Resource" id="charter_loyalty"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="charter_choice"]
+script = ExtResource("1")
+PreviewText = "Charter church hostels"
+ResultText = "Licensed hostels shelter pilgrims and channel their offerings."
+Effects = Array[ExtResource("4")]([SubResource("charter_gold"), SubResource("charter_loyalty")])
+
+[sub_resource type="Resource" id="tax_gold"]
+script = ExtResource("6")
+ResourceId = 1
+ScalingFactionId = 2
+BaseChange = 6
+
+[sub_resource type="Resource" id="tax_loyalty"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="tax_choice"]
+script = ExtResource("1")
+PreviewText = "Tax every pilgrim road"
+ResultText = "Royal toll houses profit from the faithful and provoke the clergy."
+Effects = Array[ExtResource("4")]([SubResource("tax_gold"), SubResource("tax_loyalty")])
+
+[sub_resource type="Resource" id="close_power"]
+script = ExtResource("5")
+FactionId = 2
+Change = 2
+
+[sub_resource type="Resource" id="close_peasantry"]
+script = ExtResource("5")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="close_choice"]
+script = ExtResource("1")
+PreviewText = "Close the disorderly shrines"
+ResultText = "Disreputable shrines are dismantled and their roads fall quiet."
+Effects = Array[ExtResource("4")]([SubResource("close_power"), SubResource("close_peasantry")])
+
+[resource]
+script = ExtResource("8")
+Id = "roads-of-pilgrimage"
+Title = "Roads of Pilgrimage"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Vast pilgrim roads enrich shrines and towns, but disorder follows the crowds."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("charter_choice"), SubResource("tax_choice"), SubResource("close_choice")])
+Cooldown = 3

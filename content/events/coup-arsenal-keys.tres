@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7"]
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+[sub_resource type="Resource" id="power_loss"]
+script = ExtResource("5")
+Change = 2
+[sub_resource type="Resource" id="loyalty_loss"]
+script = ExtResource("5")
+Property = 1
+Change = 2
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Order the arsenal sealed"
+ResultText = "Fighting destroys weapons and trained crews around the arsenal."
+Effects = Array[ExtResource("4")]([SubResource("power_loss"), SubResource("loyalty_loss")])
+[sub_resource type="Resource" id="loyalty_gain"]
+script = ExtResource("5")
+Property = 1
+Change = 2
+[sub_resource type="Resource" id="nob_loyalty_loss"]
+script = ExtResource("5")
+FactionId = 1
+Property = 1
+Change = 2
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Let the officers take inventory"
+ResultText = "The officers take the weapons, hardening the coup while the court loses leverage."
+Effects = Array[ExtResource("4")]([SubResource("loyalty_gain"), SubResource("nob_loyalty_loss")])
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+[sub_resource type="Resource" id="church_loyalty_loss"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 1
+[sub_resource type="Resource" id="power_minor_loss"]
+script = ExtResource("5")
+Change = 1
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Move the weapons through the crypts"
+ResultText = "Clergy hide part of the arsenal before the rebels arrive."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("4")]([SubResource("church_loyalty_loss"), SubResource("power_minor_loss"), SubResource("loyalty_loss")])
+[resource]
+script = ExtResource("7")
+Id = "coup-arsenal-keys"
+Title = "Keys to the Arsenal"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]The arsenal keeper asks whether to surrender the crown's weapons to the rebel command.[/b]"
+BaseWeight = 6.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 2

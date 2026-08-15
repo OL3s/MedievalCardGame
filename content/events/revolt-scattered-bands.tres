@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="7_deck"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="PardonFood"]
+script = ExtResource("5_resource")
+Change = 2
+
+[sub_resource type="Resource" id="PardonLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 6
+
+[sub_resource type="Resource" id="PardonDeck"]
+script = ExtResource("7_deck")
+Operation = 1
+ReplacedOrRemovedDeckId = "peasant-revolt"
+
+[sub_resource type="Resource" id="PardonChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Offer seed and a general pardon"
+ResultText = "Most bands surrender and return home to plant."
+Effects = Array[ExtResource("4_effect")]([SubResource("PardonFood"), SubResource("PardonLoyalty"), SubResource("PardonDeck")])
+
+[sub_resource type="Resource" id="HuntPower"]
+script = ExtResource("6_faction")
+FactionId = 3
+Change = 2
+
+[sub_resource type="Resource" id="HuntLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="HuntChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Hunt down the bands"
+ResultText = "Royal patrols destroy scattered groups but deepen rural hatred."
+Effects = Array[ExtResource("4_effect")]([SubResource("HuntPower"), SubResource("HuntLoyalty")])
+
+[sub_resource type="Resource" id="WaitGold"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="WaitLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="WaitChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Wait for them to disperse"
+ResultText = "Desertions grow, though raids continue to drain commerce."
+Effects = Array[ExtResource("4_effect")]([SubResource("WaitGold"), SubResource("WaitLoyalty")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "revolt-scattered-bands"
+Title = "Scattered Bands"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+The weakened revolt has split into hungry, poorly coordinated bands."
+BaseWeight = 6.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition")])
+Choices = Array[ExtResource("1_choice")]([SubResource("PardonChoice"), SubResource("HuntChoice"), SubResource("WaitChoice")])
+Cooldown = 2

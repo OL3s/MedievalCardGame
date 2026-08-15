@@ -44,7 +44,7 @@ The repository contains an early playable vertical slice:
 - A derived lifetime level using 35-percent compounding XP costs, with live projected progress and an animated terminal award.
 - Deterministic progression assertions for succession, scoring, levels, saves, profiles, and heir-safe game over.
 
-The current event and deck graph is editor-authored through standalone `.tres` resources and one stable manifest. Final art, audio, complete accessibility settings, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
+The current event and deck graph contains 11 editor-authored decks and 136 standalone `.tres` events registered through one stable manifest. This includes the 125-event foundation, four revolt onsets, retained starvation and household situations, and two follow-ups. Final art, audio, complete accessibility settings, playtesting, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
 
 ## Requirements
 

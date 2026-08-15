@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="2_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="3_deck"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_event"]
+
+[sub_resource type="Resource" id="Effect_gold_major_loss"]
+script = ExtResource("4_resource")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_major_gain"]
+script = ExtResource("5_faction")
+FactionId = 1
+Property = 1
+Change = 6
+
+[sub_resource type="Resource" id="Effect_remove_rebellion_charter"]
+script = ExtResource("3_deck")
+Operation = 1
+ReplacedOrRemovedDeckId = "noble-rebellion"
+
+[sub_resource type="Resource" id="Choice_charter"]
+script = ExtResource("1_choice")
+PreviewText = "Sign a charter of liberties"
+ResultText = "Royal silver and recognized privileges restore noble allegiance."
+Effects = Array[ExtResource("2_effect")]([SubResource("Effect_gold_major_loss"), SubResource("Effect_nobility_loyalty_major_gain"), SubResource("Effect_remove_rebellion_charter")])
+
+[sub_resource type="Resource" id="Effect_nobility_power_major_loss"]
+script = ExtResource("5_faction")
+FactionId = 1
+Change = 3
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_major_loss"]
+script = ExtResource("5_faction")
+FactionId = 1
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="Effect_military_power_loss"]
+script = ExtResource("5_faction")
+Change = 2
+
+[sub_resource type="Resource" id="Effect_remove_rebellion_force"]
+script = ExtResource("3_deck")
+Operation = 1
+ReplacedOrRemovedDeckId = "noble-rebellion"
+
+[sub_resource type="Resource" id="Choice_force"]
+script = ExtResource("1_choice")
+PreviewText = "Break the rebel houses"
+ResultText = "Estates, retainers, and royal soldiers are consumed in the final suppression."
+Effects = Array[ExtResource("2_effect")]([SubResource("Effect_nobility_power_major_loss"), SubResource("Effect_nobility_loyalty_major_loss"), SubResource("Effect_military_power_loss"), SubResource("Effect_remove_rebellion_force")])
+
+[sub_resource type="Resource" id="Effect_gold_loss"]
+script = ExtResource("4_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain_rights"]
+script = ExtResource("5_faction")
+FactionId = 1
+Property = 1
+Change = 6
+
+[sub_resource type="Resource" id="Effect_peasantry_loyalty_loss"]
+script = ExtResource("5_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_remove_rebellion_rights"]
+script = ExtResource("3_deck")
+Operation = 1
+ReplacedOrRemovedDeckId = "noble-rebellion"
+
+[sub_resource type="Resource" id="Choice_rights"]
+script = ExtResource("1_choice")
+PreviewText = "Confirm the disputed rights"
+ResultText = "The houses submit after winning concessions from crown and villages."
+Effects = Array[ExtResource("2_effect")]([SubResource("Effect_gold_loss"), SubResource("Effect_nobility_loyalty_gain_rights"), SubResource("Effect_peasantry_loyalty_loss"), SubResource("Effect_remove_rebellion_rights")])
+
+[resource]
+script = ExtResource("7_event")
+Id = "settlement-of-the-rebellion"
+Title = "The Final Settlement"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+Exhaustion brings royal envoys and rebel lords to one table for a final decree."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_charter"), SubResource("Choice_force"), SubResource("Choice_rights")])
+Cooldown = 4

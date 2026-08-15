@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="2_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="3_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="4_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="5_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="6_event"]
+
+[sub_resource type="Resource" id="Effect_gold_minor_loss"]
+script = ExtResource("3_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Effect_military_loyalty_gain"]
+script = ExtResource("4_faction")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_loss"]
+script = ExtResource("4_faction")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Choice_escort"]
+script = ExtResource("1_choice")
+PreviewText = "Escort the caravans"
+ResultText = "Soldiers reopen the road at considerable expense."
+Effects = Array[ExtResource("2_effect")]([SubResource("Effect_gold_minor_loss"), SubResource("Effect_military_loyalty_gain"), SubResource("Effect_nobility_loyalty_loss")])
+
+[sub_resource type="Resource" id="Effect_gold_moderate_loss"]
+script = ExtResource("3_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain"]
+script = ExtResource("4_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_pay"]
+script = ExtResource("1_choice")
+PreviewText = "Pay for passage"
+ResultText = "Rebel tolls buy safe conduct and a narrow pause."
+Effects = Array[ExtResource("2_effect")]([SubResource("Effect_gold_moderate_loss"), SubResource("Effect_nobility_loyalty_gain")])
+
+[sub_resource type="Resource" id="Effect_gold_loss_close"]
+script = ExtResource("3_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Effect_food_loss"]
+script = ExtResource("3_resource")
+Change = 1
+
+[sub_resource type="Resource" id="Choice_close"]
+script = ExtResource("1_choice")
+PreviewText = "Close the road entirely"
+ResultText = "Trade and provisions wither behind the barricades."
+Effects = Array[ExtResource("2_effect")]([SubResource("Effect_gold_loss_close"), SubResource("Effect_food_loss")])
+
+[resource]
+script = ExtResource("6_event")
+Id = "rebels-command-the-roads"
+Title = "Roads Under Noble Banners"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+Armed retainers stop royal carts and merchants at rebel checkpoints."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_escort"), SubResource("Choice_pay"), SubResource("Choice_close")])
+Cooldown = 4

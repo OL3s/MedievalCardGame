@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10"]
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+Metric = 4
+Comparison = 2
+LoyaltyBandValue = 4
+[sub_resource type="Resource" id="scaled_food_loss"]
+script = ExtResource("8")
+BaseChange = 2
+[sub_resource type="Resource" id="loyalty_gain"]
+script = ExtResource("6")
+Property = 1
+Change = 4
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Authorize the deep campaign"
+ResultText = "The devoted army advances on an immense train of supplies."
+Effects = Array[ExtResource("4")]([SubResource("scaled_food_loss"), SubResource("loyalty_gain")])
+[sub_resource type="Resource" id="loyalty_loss"]
+script = ExtResource("6")
+Property = 1
+Change = 1
+[sub_resource type="Resource" id="peace"]
+script = ExtResource("7")
+Operation = 2
+ReplacedOrRemovedDeckId = "war"
+DeckId = "peace"
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Use military pressure at the table"
+ResultText = "The enemy accepts a guarded peace before the next battle."
+Effects = Array[ExtResource("4")]([SubResource("loyalty_loss"), SubResource("peace")])
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+[sub_resource type="Resource" id="power_loss"]
+script = ExtResource("6")
+Change = 2
+[sub_resource type="Resource" id="gold_gain"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 5
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Execute the decisive maneuver"
+ResultText = "The enemy host breaks and leaves its treasury behind."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("4")]([SubResource("power_loss"), SubResource("gold_gain"), SubResource("peace")])
+[resource]
+script = ExtResource("10")
+Id = "the-marshals-victory"
+Title = "The Marshal's Victory"
+Description = "[img=32x32]res://assets/icons/decks/war.svg[/img]\n[b]The devoted marshal presents plans to end the war in the crown's name.[/b]"
+BaseWeight = 4.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 4

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_event"]
+
+[sub_resource type="Resource" id="Resource_enforce_nobility"]
+script = ExtResource("5_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_enforce_peasantry"]
+script = ExtResource("5_faction_effect")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_enforce"]
+script = ExtResource("1_choice")
+PreviewText = "Enforce the forest law"
+ResultText = "The poachers are punished, and the lords praise the crown's defense of ancient rights."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_enforce_nobility"), SubResource("Resource_enforce_peasantry")])
+
+[sub_resource type="Resource" id="Resource_pardon_peasantry"]
+script = ExtResource("5_faction_effect")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_pardon_nobility"]
+script = ExtResource("5_faction_effect")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_pardon"]
+script = ExtResource("1_choice")
+PreviewText = "Pardon the villagers"
+ResultText = "The prisoners return home beneath village cheers, while the forest lords condemn royal weakness."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_pardon_peasantry"), SubResource("Resource_pardon_nobility")])
+
+[sub_resource type="Resource" id="Resource_penance_condition"]
+script = ExtResource("3_faction_condition")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="Resource_penance_church"]
+script = ExtResource("5_faction_effect")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_penance_peasantry"]
+script = ExtResource("5_faction_effect")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_penance_nobility"]
+script = ExtResource("5_faction_effect")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_penance"]
+script = ExtResource("1_choice")
+PreviewText = "Commute the sentence to penance"
+ResultText = "The prisoners serve the abbey instead of the gallows, and the clergy proclaim a merciful judgment."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_penance_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_penance_church"), SubResource("Resource_penance_peasantry"), SubResource("Resource_penance_nobility")])
+
+[resource]
+script = ExtResource("7_event")
+Id = "forest-law-judgment"
+Title = "The King's Deer"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+[b]Hungry villagers have killed deer in a noble forest.[/b]
+The forester demands the ancient sentence."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_enforce"), SubResource("Resource_pardon"), SubResource("Resource_penance")])
+Cooldown = 3

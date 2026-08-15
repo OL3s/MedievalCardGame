@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="subsidize_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="subsidize_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 4
+
+[sub_resource type="Resource" id="subsidize_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="subsidize_choice"]
+script = ExtResource("1")
+PreviewText = "Subsidize the loyal houses"
+ResultText = "Protected monasteries reopen and gather dispersed clergy."
+Effects = Array[ExtResource("4")]([SubResource("subsidize_gold"), SubResource("subsidize_power"), SubResource("subsidize_loyalty")])
+
+[sub_resource type="Resource" id="shelter_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 1
+
+[sub_resource type="Resource" id="shelter_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="shelter_choice"]
+script = ExtResource("1")
+PreviewText = "Let villages shelter the monks"
+ResultText = "Local households absorb the brothers beyond episcopal supervision."
+Effects = Array[ExtResource("4")]([SubResource("shelter_power"), SubResource("shelter_peasantry")])
+
+[sub_resource type="Resource" id="collect_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="collect_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="collect_choice"]
+script = ExtResource("1")
+PreviewText = "Collect the vacant tithes"
+ResultText = "Royal collectors claim revenues from abandoned houses."
+Effects = Array[ExtResource("4")]([SubResource("collect_gold"), SubResource("collect_church")])
+
+[resource]
+script = ExtResource("8")
+Id = "interdict-empty-cloisters"
+Title = "Empty Cloisters"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Poor monasteries cannot sustain the ban, and their brothers disperse among nearby villages."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("subsidize_choice"), SubResource("shelter_choice"), SubResource("collect_choice")])
+Cooldown = 2

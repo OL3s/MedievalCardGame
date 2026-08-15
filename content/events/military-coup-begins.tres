@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9"]
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="10"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="11"]
+[sub_resource type="Resource" id="hostile"]
+script = ExtResource("3")
+Metric = 4
+Comparison = 2
+[sub_resource type="Resource" id="inactive"]
+script = ExtResource("4")
+DeckId = "military-coup"
+MustBeActive = false
+[sub_resource type="Resource" id="weight_weak"]
+script = ExtResource("10")
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+WeightChange = 2.0
+[sub_resource type="Resource" id="weight_established"]
+script = ExtResource("10")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+WeightChange = 2.0
+[sub_resource type="Resource" id="weight_strong"]
+script = ExtResource("10")
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+WeightChange = 2.0
+[sub_resource type="Resource" id="weight_dominant"]
+script = ExtResource("10")
+Metric = 3
+Comparison = 4
+PowerBandValue = 4
+WeightChange = 2.0
+[sub_resource type="Resource" id="add_coup"]
+script = ExtResource("8")
+DeckId = "military-coup"
+[sub_resource type="Resource" id="mil_loyalty_gain"]
+script = ExtResource("7")
+Property = 1
+Change = 4
+[sub_resource type="Resource" id="nob_loyalty_loss"]
+script = ExtResource("7")
+FactionId = 1
+Property = 1
+Change = 2
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Concede emergency command"
+ResultText = "The officers take control of the capital in the crown's name."
+Effects = Array[ExtResource("5")]([SubResource("add_coup"), SubResource("mil_loyalty_gain"), SubResource("nob_loyalty_loss")])
+[sub_resource type="Resource" id="gold_loss"]
+script = ExtResource("6")
+ResourceId = 1
+Change = 2
+[sub_resource type="Resource" id="mil_loyalty_loss"]
+script = ExtResource("7")
+Property = 1
+Change = 2
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Bar the palace gates"
+ResultText = "Paid guards hold the inner ward while the barracks revolt."
+Effects = Array[ExtResource("5")]([SubResource("add_coup"), SubResource("gold_loss"), SubResource("mil_loyalty_loss")])
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+[sub_resource type="Resource" id="power_loss"]
+script = ExtResource("7")
+Change = 2
+[sub_resource type="Resource" id="loyalty_minor_loss"]
+script = ExtResource("7")
+Property = 1
+Change = 1
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Dismiss the high command"
+ResultText = "Dismissed officers carry their remaining companies into mutiny."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("5")]([SubResource("add_coup"), SubResource("power_loss"), SubResource("loyalty_minor_loss")])
+[resource]
+script = ExtResource("11")
+Id = "military-coup-begins"
+Title = "The Marshal's Ultimatum"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]Officers occupy the capital's gates and demand authority over the crown.[/b]"
+BaseWeight = 2.0
+Conditions = Array[ExtResource("2")]([SubResource("hostile"), SubResource("inactive")])
+WeightModifiers = Array[ExtResource("9")]([SubResource("weight_weak"), SubResource("weight_established"), SubResource("weight_strong"), SubResource("weight_dominant")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 3

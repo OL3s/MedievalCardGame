@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 2
+
+[sub_resource type="Resource" id="recover_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="recover_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 5
+
+[sub_resource type="Resource" id="recover_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="recover_choice"]
+script = ExtResource("1")
+PreviewText = "Recover the relics by ransom"
+ResultText = "The recovered relics draw clergy and pilgrims back to the shrines."
+Effects = Array[ExtResource("4")]([SubResource("recover_gold"), SubResource("recover_power"), SubResource("recover_loyalty")])
+
+[sub_resource type="Resource" id="replace_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="replace_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="replace_choice"]
+script = ExtResource("1")
+PreviewText = "Commission humble replacements"
+ResultText = "Local craftsmen refill the shrines, though few believe the new stories."
+Effects = Array[ExtResource("4")]([SubResource("replace_gold"), SubResource("replace_loyalty")])
+
+[sub_resource type="Resource" id="abandon_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="abandon_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 2
+
+[sub_resource type="Resource" id="abandon_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="abandon_choice"]
+script = ExtResource("1")
+PreviewText = "Abandon the ruined shrines"
+ResultText = "The crown sells the remaining plate and leaves the sanctuaries empty."
+Effects = Array[ExtResource("4")]([SubResource("abandon_gold"), SubResource("abandon_power"), SubResource("abandon_loyalty")])
+
+[resource]
+script = ExtResource("8")
+Id = "stolen-reliquaries"
+Title = "The Empty Reliquaries"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Raiders have stripped poorly guarded shrines of relics and sacred vessels."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("recover_choice"), SubResource("replace_choice"), SubResource("abandon_choice")])
+Cooldown = 3

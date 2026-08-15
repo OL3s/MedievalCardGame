@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Resource_homage_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_homage_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_homage"]
+script = ExtResource("1_choice")
+PreviewText = "Host a splendid homage"
+ResultText = "Feasting and gifts soften the gathering, and the lords swear willingly before the heir."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_homage_gold"), SubResource("Resource_homage_nobility")])
+
+[sub_resource type="Resource" id="Resource_sureties_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_sureties_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_sureties"]
+script = ExtResource("1_choice")
+PreviewText = "Take sureties for every oath"
+ResultText = "The houses surrender silver as proof of loyalty, muttering that trust has become tribute."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_sureties_gold"), SubResource("Resource_sureties_nobility")])
+
+[sub_resource type="Resource" id="Resource_anoint_condition"]
+script = ExtResource("3_faction_condition")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="Resource_anoint_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_anoint_church"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_anoint_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_anoint"]
+script = ExtResource("1_choice")
+PreviewText = "Anoint the heir before the altar"
+ResultText = "The bishops bless the succession, lending sacred authority to the nobles' promises."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_anoint_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_anoint_gold"), SubResource("Resource_anoint_church"), SubResource("Resource_anoint_nobility")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "oaths-to-the-heir"
+Title = "Oaths to the Heir"
+Description = "[img=32x32]res://assets/icons/decks/heir.svg[/img]
+[b]The chancellor urges the crown to bind the great houses to the recognized successor.[/b]
+Every lord awaits the form of homage."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_homage"), SubResource("Resource_sureties"), SubResource("Resource_anoint")])
+Cooldown = 3

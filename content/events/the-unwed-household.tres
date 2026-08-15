@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3_resource_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Resource_cousin_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_cousin_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_cousin"]
+script = ExtResource("1_choice")
+PreviewText = "Entrust a noble cousin"
+ResultText = "A royal cousin fills the household with fashionable retainers and grateful noble clients."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_cousin_gold"), SubResource("Resource_cousin_nobility")])
+
+[sub_resource type="Resource" id="Resource_prior_church"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_prior_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_prior"]
+script = ExtResource("1_choice")
+PreviewText = "Appoint the cathedral prior"
+ResultText = "Clerks and confessors bring order to the palace, displacing several noble favorites."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_prior_church"), SubResource("Resource_prior_nobility")])
+
+[sub_resource type="Resource" id="Resource_balance_condition"]
+script = ExtResource("3_resource_condition")
+ResourceId = 1
+Comparison = 4
+BandValue = 3
+
+[sub_resource type="Resource" id="Resource_balance_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_balance_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_balance_church"]
+script = ExtResource("6_faction_effect")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_balance"]
+script = ExtResource("1_choice")
+PreviewText = "Balance both with paid offices"
+ResultText = "A costly settlement divides the household offices between court and chapel."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_balance_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_balance_gold"), SubResource("Resource_balance_nobility"), SubResource("Resource_balance_church")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "the-unwed-household"
+Title = "The Unwed Household"
+Description = "[img=32x32]res://assets/icons/decks/single.svg[/img]
+[b]With no consort to govern the royal household, its offices stand contested.[/b]
+Court and chapel each demand control."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_cousin"), SubResource("Resource_prior"), SubResource("Resource_balance")])
+Cooldown = 3

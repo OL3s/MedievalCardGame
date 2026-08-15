@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="hire_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="hire_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="hire_choice"]
+script = ExtResource("1")
+PreviewText = "Hire secular scribes"
+ResultText = "Paid clerks carry fresh copies of the law to every shire."
+Effects = Array[ExtResource("4")]([SubResource("hire_gold"), SubResource("hire_nobility")])
+
+[sub_resource type="Resource" id="restore_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="restore_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 5
+
+[sub_resource type="Resource" id="restore_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="restore_choice"]
+script = ExtResource("1")
+PreviewText = "Restore a royal scriptorium"
+ResultText = "A rebuilt writing house expands the Church's learned capacity."
+Effects = Array[ExtResource("4")]([SubResource("restore_gold"), SubResource("restore_power"), SubResource("restore_loyalty")])
+
+[sub_resource type="Resource" id="delay_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="delay_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="delay_choice"]
+script = ExtResource("1")
+PreviewText = "Tolerate the delays"
+ResultText = "Provincial lords interpret old copies while the chancery waits."
+Effects = Array[ExtResource("4")]([SubResource("delay_church"), SubResource("delay_nobility")])
+
+[resource]
+script = ExtResource("8")
+Id = "uncopied-laws"
+Title = "The Uncopied Laws"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Too few monastic scribes remain to copy decrees for the provinces."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("hire_choice"), SubResource("restore_choice"), SubResource("delay_choice")])
+Cooldown = 3

@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="purchase_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="purchase_food"]
+script = ExtResource("7")
+ScalingFactionId = 2
+BaseChange = 6
+
+[sub_resource type="Resource" id="purchase_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="purchase_choice"]
+script = ExtResource("1")
+PreviewText = "Purchase a release of grain"
+ResultText = "The abbots open an organized relief network under negotiated terms."
+Effects = Array[ExtResource("4")]([SubResource("purchase_gold"), SubResource("purchase_food"), SubResource("purchase_church")])
+
+[sub_resource type="Resource" id="seize_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 2
+
+[sub_resource type="Resource" id="seize_food"]
+script = ExtResource("5")
+Change = 6
+
+[sub_resource type="Resource" id="seize_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="seize_choice"]
+script = ExtResource("1")
+PreviewText = "Seize the monastic stores"
+ResultText = "Royal forces break the seals, distribute the grain, and cripple several houses."
+Effects = Array[ExtResource("4")]([SubResource("seize_power"), SubResource("seize_food"), SubResource("seize_church")])
+
+[sub_resource type="Resource" id="ration_food"]
+script = ExtResource("5")
+Change = 2
+
+[sub_resource type="Resource" id="ration_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="ration_choice"]
+script = ExtResource("1")
+PreviewText = "Ration the royal stores instead"
+ResultText = "The crown feeds selected towns while church granaries remain shut."
+Effects = Array[ExtResource("4")]([SubResource("ration_food"), SubResource("ration_peasantry")])
+
+[resource]
+script = ExtResource("9")
+Id = "interdict-locked-granaries"
+Title = "The Locked Granaries"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Monastic relief stores remain closed while hungry petitioners crowd their gates."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("purchase_choice"), SubResource("seize_choice"), SubResource("ration_choice")])
+Cooldown = 2

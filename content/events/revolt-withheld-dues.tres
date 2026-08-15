@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7_event"]
+
+[sub_resource type="Resource" id="CollectorsGold"]
+script = ExtResource("4_resource")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="CollectorsLoyalty"]
+script = ExtResource("5_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="CollectorsChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Send armed collectors"
+ResultText = "Collectors recover silver beneath drawn weapons."
+Effects = Array[ExtResource("3_effect")]([SubResource("CollectorsGold"), SubResource("CollectorsLoyalty")])
+
+[sub_resource type="Resource" id="SuspendGold"]
+script = ExtResource("4_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="SuspendLoyalty"]
+script = ExtResource("5_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="SuspendChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Suspend the dues"
+ResultText = "The treasury bears the loss while some villages reconsider the rebellion."
+Effects = Array[ExtResource("3_effect")]([SubResource("SuspendGold"), SubResource("SuspendLoyalty")])
+
+[sub_resource type="Resource" id="GrainFood"]
+script = ExtResource("4_resource")
+Change = 5
+
+[sub_resource type="Resource" id="GrainLoyalty"]
+script = ExtResource("5_faction")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="GrainChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Demand grain instead"
+ResultText = "Carts of seized grain reach the capital under hostile eyes."
+Effects = Array[ExtResource("3_effect")]([SubResource("GrainFood"), SubResource("GrainLoyalty")])
+
+[resource]
+script = ExtResource("7_event")
+Id = "revolt-withheld-dues"
+Title = "The Withheld Dues"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Rebel villages refuse rent, tax, and tithe."
+BaseWeight = 7.0
+Choices = Array[ExtResource("1_choice")]([SubResource("CollectorsChoice"), SubResource("SuspendChoice"), SubResource("GrainChoice")])
+Cooldown = 2

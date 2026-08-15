@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 2
+PowerBandValue = 4
+
+[sub_resource type="Resource" id="recognize_church"]
+script = ExtResource("7")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="recognize_nobility"]
+script = ExtResource("7")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="recognize_choice"]
+script = ExtResource("1")
+PreviewText = "Recognize the church courts"
+ResultText = "Royal recognition confirms the bishops' jurisdiction."
+Effects = Array[ExtResource("5")]([SubResource("recognize_church"), SubResource("recognize_nobility")])
+
+[sub_resource type="Resource" id="restore_church"]
+script = ExtResource("7")
+FactionId = 2
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="restore_nobility"]
+script = ExtResource("7")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="restore_choice"]
+script = ExtResource("1")
+PreviewText = "Restore every case to the crown"
+ResultText = "Royal judges reclaim the cases, and the bishops condemn the intrusion."
+Effects = Array[ExtResource("5")]([SubResource("restore_church"), SubResource("restore_nobility")])
+
+[sub_resource type="Resource" id="divide_condition"]
+script = ExtResource("4")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="divide_gold"]
+script = ExtResource("6")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="divide_church"]
+script = ExtResource("7")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="divide_nobility"]
+script = ExtResource("7")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="divide_choice"]
+script = ExtResource("1")
+PreviewText = "Divide the jurisdictions"
+ResultText = "A negotiated boundary preserves both courts at considerable expense."
+Conditions = Array[ExtResource("2")]([SubResource("divide_condition")])
+Effects = Array[ExtResource("5")]([SubResource("divide_gold"), SubResource("divide_church"), SubResource("divide_nobility")])
+
+[resource]
+script = ExtResource("9")
+Id = "courts-of-canon-law"
+Title = "Courts of Canon Law"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Church courts now hear disputes that once belonged before royal and noble judges."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("recognize_choice"), SubResource("restore_choice"), SubResource("divide_choice")])
+Cooldown = 3

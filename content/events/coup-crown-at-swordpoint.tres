@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/SuccessionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Effects/GameOverEffect.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10"]
+[sub_resource type="Resource" id="heir_active"]
+script = ExtResource("3")
+DeckId = "heir"
+[sub_resource type="Resource" id="succession"]
+script = ExtResource("6")
+RulerSpecificDeckIds = PackedStringArray("married")
+NewRelationshipDeckId = "single"
+IntroductionEventId = "succession-introduction"
+[sub_resource type="Resource" id="nob_loyalty_gain"]
+script = ExtResource("7")
+FactionId = 1
+Property = 1
+Change = 5
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Continue as the heir"
+ResultText = "The ruler is dead, but the heir escapes the occupied palace."
+Conditions = Array[ExtResource("2")]([SubResource("heir_active")])
+Effects = Array[ExtResource("5")]([SubResource("succession"), SubResource("nob_loyalty_gain")])
+[sub_resource type="Resource" id="heir_inactive"]
+script = ExtResource("3")
+DeckId = "heir"
+MustBeActive = false
+[sub_resource type="Resource" id="game_over"]
+script = ExtResource("8")
+Cause = 1
+Reason = "The ruler was killed in the military coup without an heir. The dynasty has ended."
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "The dynasty ends"
+ResultText = "No recognized heir survives the army's seizure of the crown."
+Conditions = Array[ExtResource("2")]([SubResource("heir_inactive")])
+Effects = Array[ExtResource("5")]([SubResource("game_over")])
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("4")
+Metric = 3
+Comparison = 2
+PowerBandValue = 4
+[resource]
+script = ExtResource("10")
+Id = "coup-crown-at-swordpoint"
+Title = "Crown at Swordpoint"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]The dominant army storms the throne room and kills the ruler beneath the royal standard.[/b]"
+BaseWeight = 6.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2")])
+Cooldown = 2

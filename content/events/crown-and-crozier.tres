@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 2
+LoyaltyBandValue = 4
+
+[sub_resource type="Resource" id="anoint_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="anoint_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="anoint_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="anoint_choice"]
+script = ExtResource("1")
+PreviewText = "Receive the great anointing"
+ResultText = "A splendid rite unites altar, court, and crowded streets behind the crown."
+Effects = Array[ExtResource("4")]([SubResource("anoint_gold"), SubResource("anoint_nobility"), SubResource("anoint_peasantry")])
+
+[sub_resource type="Resource" id="endow_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="endow_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 5
+
+[sub_resource type="Resource" id="endow_choice"]
+script = ExtResource("1")
+PreviewText = "Endow the loyal houses"
+ResultText = "Granted lands establish new religious houses devoted to the dynasty."
+Effects = Array[ExtResource("4")]([SubResource("endow_gold"), SubResource("endow_power")])
+
+[sub_resource type="Resource" id="humble_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="humble_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="humble_choice"]
+script = ExtResource("1")
+PreviewText = "Hold a humble rite"
+ResultText = "A restrained ceremony wins approval without enriching the hierarchy."
+Effects = Array[ExtResource("4")]([SubResource("humble_church"), SubResource("humble_peasantry")])
+
+[resource]
+script = ExtResource("8")
+Id = "crown-and-crozier"
+Title = "Crown and Crozier"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+The leading bishops propose a public anointing to proclaim the ruler's sacred legitimacy."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("anoint_choice"), SubResource("endow_choice"), SubResource("humble_choice")])
+Cooldown = 3

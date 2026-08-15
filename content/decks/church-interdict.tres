@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="DeckResource" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1"]
+[ext_resource type="Resource" path="res://content/events/interdict-unburied-dead.tres" id="2"]
+[ext_resource type="Resource" path="res://content/events/interdict-silent-bells.tres" id="3"]
+[ext_resource type="Resource" path="res://content/events/interdict-scattered-clergy.tres" id="4"]
+[ext_resource type="Resource" path="res://content/events/interdict-empty-cloisters.tres" id="5"]
+[ext_resource type="Resource" path="res://content/events/interdict-rival-courts.tres" id="6"]
+[ext_resource type="Resource" path="res://content/events/interdict-locked-granaries.tres" id="7"]
+[ext_resource type="Resource" path="res://content/events/interdict-rival-anointing.tres" id="8"]
+[ext_resource type="Resource" path="res://content/events/interdict-pilgrim-cordon.tres" id="9"]
+[ext_resource type="Resource" path="res://content/events/interdict-anointed-blade.tres" id="10"]
+[ext_resource type="Resource" path="res://content/events/interdict-concordat.tres" id="11"]
+[ext_resource type="Texture2D" path="res://assets/icons/factions/church.svg" id="12"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="13"]
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="14"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="15"]
+
+[sub_resource type="Resource" id="weak_weight"]
+script = ExtResource("14")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="established_weight"]
+script = ExtResource("14")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="strong_weight"]
+script = ExtResource("14")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="dominant_weight"]
+script = ExtResource("14")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 4
+WeightChange = 2.0
+
+[resource]
+script = ExtResource("15")
+Id = "church-interdict"
+DisplayName = "Church Interdict"
+Icon = ExtResource("12")
+BaseWeight = 2.0
+WeightModifiers = Array[ExtResource("13")]([SubResource("weak_weight"), SubResource("established_weight"), SubResource("strong_weight"), SubResource("dominant_weight")])
+Events = Array[ExtResource("1")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])

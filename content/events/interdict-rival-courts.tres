@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="recognize_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="recognize_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="recognize_choice"]
+script = ExtResource("1")
+PreviewText = "Recognize their judgments"
+ResultText = "Royal recognition restores order while conceding authority to the bishops."
+Effects = Array[ExtResource("4")]([SubResource("recognize_church"), SubResource("recognize_nobility")])
+
+[sub_resource type="Resource" id="forbid_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="forbid_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="forbid_choice"]
+script = ExtResource("1")
+PreviewText = "Forbid every summons"
+ResultText = "Royal judges challenge the church courts throughout the realm."
+Effects = Array[ExtResource("4")]([SubResource("forbid_church"), SubResource("forbid_nobility")])
+
+[sub_resource type="Resource" id="purchase_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="purchase_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="purchase_choice"]
+script = ExtResource("1")
+PreviewText = "Purchase a judicial truce"
+ResultText = "Paid arbiters suspend the contest without settling it."
+Effects = Array[ExtResource("4")]([SubResource("purchase_gold"), SubResource("purchase_church")])
+
+[resource]
+script = ExtResource("8")
+Id = "interdict-rival-courts"
+Title = "The Bishops' Courts"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Church courts reject royal writs and summon subjects under their own authority."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("recognize_choice"), SubResource("forbid_choice"), SubResource("purchase_choice")])
+Cooldown = 2

@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/SuccessionEffect.cs" id="6_succession"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/GameOverEffect.cs" id="8_game_over"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 2
+PowerBandValue = 4
+
+[sub_resource type="Resource" id="Condition_heir_active"]
+script = ExtResource("4_deck_condition")
+DeckId = "heir"
+
+[sub_resource type="Resource" id="Effect_succession"]
+script = ExtResource("6_succession")
+RulerSpecificDeckIds = PackedStringArray("married")
+NewRelationshipDeckId = "single"
+IntroductionEventId = "succession-introduction"
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_loss"]
+script = ExtResource("7_faction")
+FactionId = 1
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="Choice_succession"]
+script = ExtResource("1_choice")
+PreviewText = "Continue as the heir"
+ResultText = "The heir escapes and inherits a kingdom still in rebellion."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_heir_active")])
+Effects = Array[ExtResource("5_effect")]([SubResource("Effect_succession"), SubResource("Effect_nobility_loyalty_loss")])
+
+[sub_resource type="Resource" id="Condition_heir_inactive"]
+script = ExtResource("4_deck_condition")
+DeckId = "heir"
+MustBeActive = false
+
+[sub_resource type="Resource" id="Effect_game_over"]
+script = ExtResource("8_game_over")
+Cause = 1
+Reason = "The ruler died without an heir after the rebel lords seized the capital."
+
+[sub_resource type="Resource" id="Choice_game_over"]
+script = ExtResource("1_choice")
+PreviewText = "The dynasty ends"
+ResultText = "No recognized heir survives the fall of the palace."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_heir_inactive")])
+Effects = Array[ExtResource("5_effect")]([SubResource("Effect_game_over")])
+
+[resource]
+script = ExtResource("10_event")
+Id = "rebel-lords-take-the-capital"
+Title = "The Capital Falls"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+Rebel retainers breach the palace and kill the ruler beneath the torn royal standard."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_succession"), SubResource("Choice_game_over")])
+Cooldown = 4
+MaximumAppearances = 1

@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="endow_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="endow_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 5
+
+[sub_resource type="Resource" id="endow_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="endow_choice"]
+script = ExtResource("1")
+PreviewText = "Endow schools throughout the realm"
+ResultText = "New schools, libraries, and teaching houses expand the clerical network."
+Effects = Array[ExtResource("4")]([SubResource("endow_gold"), SubResource("endow_power"), SubResource("endow_loyalty")])
+
+[sub_resource type="Resource" id="reserve_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="reserve_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="reserve_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="reserve_choice"]
+script = ExtResource("1")
+PreviewText = "Reserve graduates for royal service"
+ResultText = "The best-trained clerks enter the chancery, angering their former masters."
+Effects = Array[ExtResource("4")]([SubResource("reserve_gold"), SubResource("reserve_church"), SubResource("reserve_nobility")])
+
+[sub_resource type="Resource" id="cloister_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="cloister_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="cloister_choice"]
+script = ExtResource("1")
+PreviewText = "Keep learning within the cloister"
+ResultText = "The bishops retain their scholars and guard their privileges closely."
+Effects = Array[ExtResource("4")]([SubResource("cloister_church"), SubResource("cloister_nobility")])
+
+[resource]
+script = ExtResource("8")
+Id = "cathedral-schools"
+Title = "Masters of the Cathedral Schools"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Cathedral schools educate most of the realm's clerks, and their masters seek a royal charter."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("endow_choice"), SubResource("reserve_choice"), SubResource("cloister_choice")])
+Cooldown = 3

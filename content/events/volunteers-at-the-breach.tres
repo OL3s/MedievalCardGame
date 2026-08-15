@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9"]
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+[sub_resource type="Resource" id="power_moderate_loss"]
+script = ExtResource("7")
+Change = 2
+[sub_resource type="Resource" id="loyalty_moderate_gain"]
+script = ExtResource("7")
+Property = 1
+Change = 5
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Trust the captains to hold"
+ResultText = "The breach survives, but many loyal soldiers fall there."
+Effects = Array[ExtResource("5")]([SubResource("power_moderate_loss"), SubResource("loyalty_moderate_gain")])
+[sub_resource type="Resource" id="food_loss"]
+script = ExtResource("6")
+Change = 2
+[sub_resource type="Resource" id="power_minor_loss"]
+script = ExtResource("7")
+Change = 1
+[sub_resource type="Resource" id="loyalty_minor_gain"]
+script = ExtResource("7")
+Property = 1
+Change = 4
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Rotate the line through the night"
+ResultText = "Full wagons preserve more soldiers as fresh companies enter the breach."
+Effects = Array[ExtResource("5")]([SubResource("food_loss"), SubResource("power_minor_loss"), SubResource("loyalty_minor_gain")])
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("4")
+ResourceId = 1
+Comparison = 4
+BandValue = 2
+[sub_resource type="Resource" id="gold_loss"]
+script = ExtResource("6")
+ResourceId = 1
+Change = 3
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Support them with paid engines"
+ResultText = "Artillery breaks the attack before it reaches the loyal companies."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("5")]([SubResource("gold_loss"), SubResource("loyalty_moderate_gain")])
+[resource]
+script = ExtResource("9")
+Id = "volunteers-at-the-breach"
+Title = "Volunteers at the Breach"
+Description = "[img=32x32]res://assets/icons/decks/war.svg[/img]\n[b]Loyal companies ask to hold a broken section of the battle line.[/b]"
+BaseWeight = 4.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 4

@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="great_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="great_food"]
+script = ExtResource("7")
+ScalingFactionId = 2
+BaseChange = 6
+
+[sub_resource type="Resource" id="great_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="great_choice"]
+script = ExtResource("1")
+PreviewText = "Fund a great distribution"
+ResultText = "Monastic carts carry royal grain and alms across the realm."
+Effects = Array[ExtResource("4")]([SubResource("great_gold"), SubResource("great_food"), SubResource("great_peasantry")])
+
+[sub_resource type="Resource" id="poor_food"]
+script = ExtResource("7")
+ScalingFactionId = 2
+BaseChange = 5
+
+[sub_resource type="Resource" id="poor_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="poor_choice"]
+script = ExtResource("1")
+PreviewText = "Direct aid to the poorest shires"
+ResultText = "The abbeys concentrate their stores where hunger is greatest."
+Effects = Array[ExtResource("4")]([SubResource("poor_food"), SubResource("poor_peasantry")])
+
+[sub_resource type="Resource" id="hospice_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="hospice_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 5
+
+[sub_resource type="Resource" id="hospice_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="hospice_choice"]
+script = ExtResource("1")
+PreviewText = "Build permanent hospices"
+ResultText = "New endowed houses expand the Church's charitable reach."
+Effects = Array[ExtResource("4")]([SubResource("hospice_gold"), SubResource("hospice_power"), SubResource("hospice_loyalty")])
+
+[resource]
+script = ExtResource("9")
+Id = "abbey-relief-network"
+Title = "The Abbey Relief Network"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Friendly abbots offer their houses, carts, and granaries for a kingdom-wide relief effort."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("great_choice"), SubResource("poor_choice"), SubResource("hospice_choice")])
+Cooldown = 3

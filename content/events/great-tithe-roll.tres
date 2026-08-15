@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="open_gold"]
+script = ExtResource("8")
+ResourceId = 1
+ScalingFactionId = 2
+BaseChange = 5
+
+[sub_resource type="Resource" id="open_loyalty"]
+script = ExtResource("7")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="open_choice"]
+script = ExtResource("1")
+PreviewText = "Open the roll to royal collectors"
+ResultText = "Clerical records guide the collectors from parish to parish."
+Effects = Array[ExtResource("5")]([SubResource("open_gold"), SubResource("open_loyalty")])
+
+[sub_resource type="Resource" id="abbots_gold"]
+script = ExtResource("8")
+ResourceId = 1
+ScalingFactionId = 2
+BaseChange = 4
+
+[sub_resource type="Resource" id="abbots_loyalty"]
+script = ExtResource("7")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="abbots_choice"]
+script = ExtResource("1")
+PreviewText = "Let the abbots collect it"
+ResultText = "The abbots deliver a measured share while retaining control of the tithe."
+Effects = Array[ExtResource("5")]([SubResource("abbots_gold"), SubResource("abbots_loyalty")])
+
+[sub_resource type="Resource" id="exempt_condition"]
+script = ExtResource("4")
+Comparison = 1
+BandValue = 1
+
+[sub_resource type="Resource" id="exempt_food"]
+script = ExtResource("6")
+Change = 4
+
+[sub_resource type="Resource" id="exempt_peasantry"]
+script = ExtResource("7")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="exempt_church"]
+script = ExtResource("7")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="exempt_choice"]
+script = ExtResource("1")
+PreviewText = "Exempt the hungry parishes"
+ResultText = "The poorest parishes keep their grain and bless the crown's restraint."
+Conditions = Array[ExtResource("2")]([SubResource("exempt_condition")])
+Effects = Array[ExtResource("5")]([SubResource("exempt_food"), SubResource("exempt_peasantry"), SubResource("exempt_church")])
+
+[resource]
+script = ExtResource("10")
+Id = "great-tithe-roll"
+Title = "The Great Tithe Roll"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+The clergy have compiled every rent, tithe, and glebe into one ledger, and ask how the crown will use it."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("open_choice"), SubResource("abbots_choice"), SubResource("exempt_choice")])
+Cooldown = 3

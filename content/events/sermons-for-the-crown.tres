@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="levy_military"]
+script = ExtResource("6")
+Change = 4
+
+[sub_resource type="Resource" id="levy_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="levy_choice"]
+script = ExtResource("1")
+PreviewText = "Preach duty to the levy"
+ResultText = "Parish sermons bring fresh volunteers to the mustering fields."
+Effects = Array[ExtResource("5")]([SubResource("levy_military"), SubResource("levy_peasantry")])
+
+[sub_resource type="Resource" id="peace_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="peace_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="peace_choice"]
+script = ExtResource("1")
+PreviewText = "Preach peace among the estates"
+ResultText = "Clergy reconcile local feuds and calm the villages."
+Effects = Array[ExtResource("5")]([SubResource("peace_nobility"), SubResource("peace_peasantry")])
+
+[sub_resource type="Resource" id="heir_condition"]
+script = ExtResource("4")
+DeckId = "heir"
+
+[sub_resource type="Resource" id="heir_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="heir_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="heir_choice"]
+script = ExtResource("1")
+PreviewText = "Praise the royal succession"
+ResultText = "The clergy present the bloodline as part of the realm's sacred order."
+Conditions = Array[ExtResource("2")]([SubResource("heir_condition")])
+Effects = Array[ExtResource("5")]([SubResource("heir_nobility"), SubResource("heir_church")])
+
+[resource]
+script = ExtResource("8")
+Id = "sermons-for-the-crown"
+Title = "Sermons for the Crown"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Loyal bishops offer the kingdom's pulpits for one coordinated royal message."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("levy_choice"), SubResource("peace_choice"), SubResource("heir_choice")])
+Cooldown = 3

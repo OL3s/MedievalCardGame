@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="open_food"]
+script = ExtResource("7")
+ScalingFactionId = 2
+BaseChange = 6
+
+[sub_resource type="Resource" id="open_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="open_choice"]
+script = ExtResource("1")
+PreviewText = "Open every granary by royal writ"
+ResultText = "Royal officers distribute the abbeys' stores despite clerical protests."
+Effects = Array[ExtResource("4")]([SubResource("open_food"), SubResource("open_loyalty")])
+
+[sub_resource type="Resource" id="purchase_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="purchase_food"]
+script = ExtResource("7")
+ScalingFactionId = 2
+BaseChange = 5
+
+[sub_resource type="Resource" id="purchase_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="purchase_choice"]
+script = ExtResource("1")
+PreviewText = "Purchase the grain at fair measure"
+ResultText = "The monasteries supply an orderly relief effort under royal protection."
+Effects = Array[ExtResource("4")]([SubResource("purchase_gold"), SubResource("purchase_food"), SubResource("purchase_loyalty")])
+
+[sub_resource type="Resource" id="abbots_food"]
+script = ExtResource("7")
+ScalingFactionId = 2
+BaseChange = 4
+
+[sub_resource type="Resource" id="abbots_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="abbots_peasantry"]
+script = ExtResource("6")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="abbots_choice"]
+script = ExtResource("1")
+PreviewText = "Leave relief to the abbots"
+ResultText = "The abbots choose which villages receive bread and claim the gratitude."
+Effects = Array[ExtResource("4")]([SubResource("abbots_food"), SubResource("abbots_church"), SubResource("abbots_peasantry")])
+
+[resource]
+script = ExtResource("9")
+Id = "monastic-granaries"
+Title = "Granaries Behind Cloister Walls"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Monastic barns hold reserves across the realm while neighboring villages petition for relief."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("open_choice"), SubResource("purchase_choice"), SubResource("abbots_choice")])
+Cooldown = 3

@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="6_deck"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9_weight"]
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="10_faction_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="11_event"]
+
+[sub_resource type="Resource" id="HostileCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 4
+Comparison = 2
+
+[sub_resource type="Resource" id="RevoltInactive"]
+script = ExtResource("4_deck_condition")
+DeckId = "peasant-revolt"
+MustBeActive = false
+
+[sub_resource type="Resource" id="WeakWeight"]
+script = ExtResource("10_faction_weight")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="EstablishedWeight"]
+script = ExtResource("10_faction_weight")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="StrongWeight"]
+script = ExtResource("10_faction_weight")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="DominantWeight"]
+script = ExtResource("10_faction_weight")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 4
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="EldersDeck"]
+script = ExtResource("6_deck")
+DeckId = "peasant-revolt"
+
+[sub_resource type="Resource" id="EldersGold"]
+script = ExtResource("7_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="EldersLoyalty"]
+script = ExtResource("8_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="EldersChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Call the village elders"
+ResultText = "The elders accept talks, but they no longer command every armed village."
+Effects = Array[ExtResource("5_effect")]([SubResource("EldersDeck"), SubResource("EldersGold"), SubResource("EldersLoyalty")])
+
+[sub_resource type="Resource" id="OutlawDeck"]
+script = ExtResource("6_deck")
+DeckId = "peasant-revolt"
+
+[sub_resource type="Resource" id="OutlawPeasantry"]
+script = ExtResource("8_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="OutlawMilitary"]
+script = ExtResource("8_faction")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="OutlawChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Proclaim every rebel an outlaw"
+ResultText = "The decree unites scattered resistance against the crown."
+Effects = Array[ExtResource("5_effect")]([SubResource("OutlawDeck"), SubResource("OutlawPeasantry"), SubResource("OutlawMilitary")])
+
+[sub_resource type="Resource" id="YieldDeck"]
+script = ExtResource("6_deck")
+DeckId = "peasant-revolt"
+
+[sub_resource type="Resource" id="YieldGold"]
+script = ExtResource("7_resource")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="YieldLoyalty"]
+script = ExtResource("8_faction")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="YieldChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Yield the disputed levy"
+ResultText = "The levy is withdrawn, yet the mobilized villages refuse to disband."
+Effects = Array[ExtResource("5_effect")]([SubResource("YieldDeck"), SubResource("YieldGold"), SubResource("YieldLoyalty")])
+
+[resource]
+script = ExtResource("11_event")
+Id = "peasant-revolt-begins"
+Title = "The Bells of Defiance"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Tax collectors are expelled, manor records burn, and village bells summon armed crowds."
+BaseWeight = 2.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("HostileCondition"), SubResource("RevoltInactive")])
+WeightModifiers = Array[ExtResource("9_weight")]([SubResource("WeakWeight"), SubResource("EstablishedWeight"), SubResource("StrongWeight"), SubResource("DominantWeight")])
+Choices = Array[ExtResource("1_choice")]([SubResource("EldersChoice"), SubResource("OutlawChoice"), SubResource("YieldChoice")])
+Cooldown = 4

@@ -1,0 +1,137 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9"]
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="10"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="11"]
+
+[sub_resource type="Resource" id="hostile_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 2
+
+[sub_resource type="Resource" id="inactive_condition"]
+script = ExtResource("4")
+DeckId = "church-interdict"
+MustBeActive = false
+
+[sub_resource type="Resource" id="weak_weight"]
+script = ExtResource("10")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="established_weight"]
+script = ExtResource("10")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="strong_weight"]
+script = ExtResource("10")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="dominant_weight"]
+script = ExtResource("10")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 4
+WeightChange = 2.0
+
+[sub_resource type="Resource" id="seek_deck"]
+script = ExtResource("6")
+DeckId = "church-interdict"
+
+[sub_resource type="Resource" id="seek_gold"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="seek_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="seek_choice"]
+script = ExtResource("1")
+PreviewText = "Seek terms from the bishops"
+ResultText = "Royal envoys depart beneath silent church towers."
+Effects = Array[ExtResource("5")]([SubResource("seek_deck"), SubResource("seek_gold"), SubResource("seek_loyalty")])
+
+[sub_resource type="Resource" id="defy_deck"]
+script = ExtResource("6")
+DeckId = "church-interdict"
+
+[sub_resource type="Resource" id="defy_church"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="defy_nobility"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="defy_choice"]
+script = ExtResource("1")
+PreviewText = "Defy the sentence"
+ResultText = "The crown denounces the ban, and both authorities prepare for a long struggle."
+Effects = Array[ExtResource("5")]([SubResource("defy_deck"), SubResource("defy_church"), SubResource("defy_nobility")])
+
+[sub_resource type="Resource" id="seize_deck"]
+script = ExtResource("6")
+DeckId = "church-interdict"
+
+[sub_resource type="Resource" id="seize_gold"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="seize_power"]
+script = ExtResource("8")
+FactionId = 2
+Change = 1
+
+[sub_resource type="Resource" id="seize_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="seize_choice"]
+script = ExtResource("1")
+PreviewText = "Seize episcopal revenues"
+ResultText = "Royal officers occupy church estates and carry away their revenues."
+Effects = Array[ExtResource("5")]([SubResource("seize_deck"), SubResource("seize_gold"), SubResource("seize_power"), SubResource("seize_loyalty")])
+
+[resource]
+script = ExtResource("11")
+Id = "church-interdict-begins"
+Title = "The Kingdom Under Interdict"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Bishops close the churches, silence the bells, and forbid public sacraments until the crown submits."
+BaseWeight = 2.0
+Conditions = Array[ExtResource("2")]([SubResource("hostile_condition"), SubResource("inactive_condition")])
+WeightModifiers = Array[ExtResource("9")]([SubResource("weak_weight"), SubResource("established_weight"), SubResource("strong_weight"), SubResource("dominant_weight")])
+Choices = Array[ExtResource("1")]([SubResource("seek_choice"), SubResource("defy_choice"), SubResource("seize_choice")])
+Cooldown = 8

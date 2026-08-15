@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="Effect_military_power_loss"]
+script = ExtResource("6_faction")
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_power_loss"]
+script = ExtResource("6_faction")
+FactionId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_food_loss"]
+script = ExtResource("5_resource")
+Change = 1
+
+[sub_resource type="Resource" id="Choice_storm"]
+script = ExtResource("1_choice")
+PreviewText = "Storm the crossings"
+ResultText = "The army takes the bridges after costly fighting."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_military_power_loss"), SubResource("Effect_nobility_power_loss"), SubResource("Effect_food_loss")])
+
+[sub_resource type="Resource" id="Effect_gold_major_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_ransom"]
+script = ExtResource("1_choice")
+PreviewText = "Ransom safe passage"
+ResultText = "Heavy payments reopen the river temporarily."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_major_loss"), SubResource("Effect_nobility_loyalty_gain")])
+
+[sub_resource type="Resource" id="Effect_food_moderate_loss"]
+script = ExtResource("5_resource")
+Change = 2
+
+[sub_resource type="Resource" id="Effect_gold_moderate_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Choice_reroute"]
+script = ExtResource("1_choice")
+PreviewText = "Reroute the kingdom's trade"
+ResultText = "Long roads preserve independence but waste food and silver."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_food_moderate_loss"), SubResource("Effect_gold_moderate_loss")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "rebels-blockade-the-rivers"
+Title = "The River Blockade"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+Fortified noble bridges choke the movement of grain and royal revenue."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_storm"), SubResource("Choice_ransom"), SubResource("Choice_reroute")])
+Cooldown = 4

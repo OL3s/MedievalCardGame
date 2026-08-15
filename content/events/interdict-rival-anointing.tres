@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="arrest_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="arrest_military"]
+script = ExtResource("6")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="arrest_choice"]
+script = ExtResource("1")
+PreviewText = "Arrest the legate"
+ResultText = "Soldiers seize the legate, turning condemnation into open confrontation."
+Effects = Array[ExtResource("4")]([SubResource("arrest_church"), SubResource("arrest_military")])
+
+[sub_resource type="Resource" id="buy_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="buy_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="buy_choice"]
+script = ExtResource("1")
+PreviewText = "Buy the claimant's withdrawal"
+ResultText = "The claimant renounces the blessing after receiving a royal settlement."
+Effects = Array[ExtResource("4")]([SubResource("buy_gold"), SubResource("buy_nobility")])
+
+[sub_resource type="Resource" id="invite_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="invite_church"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="invite_choice"]
+script = ExtResource("1")
+PreviewText = "Invite the legate to negotiate"
+ResultText = "The legate enters the capital under safe conduct."
+Effects = Array[ExtResource("4")]([SubResource("invite_gold"), SubResource("invite_church")])
+
+[resource]
+script = ExtResource("8")
+Id = "interdict-rival-anointing"
+Title = "A Rival Anointing"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+A papal legate blesses a rival claimant and calls the ruler unfit to wear the crown."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("arrest_choice"), SubResource("buy_choice"), SubResource("invite_choice")])
+Cooldown = 2

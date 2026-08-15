@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Resource_conscript_military"]
+script = ExtResource("6_faction_effect")
+Change = 5
+
+[sub_resource type="Resource" id="Resource_conscript_power"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Change = 2
+
+[sub_resource type="Resource" id="Resource_conscript_loyalty"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Resource_conscript"]
+script = ExtResource("1_choice")
+PreviewText = "Conscript the villages"
+ResultText = "New levies fill the ranks, leaving farms short of hands and villages bitter toward the crown."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_conscript_military"), SubResource("Resource_conscript_power"), SubResource("Resource_conscript_loyalty")])
+
+[sub_resource type="Resource" id="Resource_hire_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="Resource_hire_power"]
+script = ExtResource("6_faction_effect")
+Change = 5
+
+[sub_resource type="Resource" id="Resource_hire_loyalty"]
+script = ExtResource("6_faction_effect")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_hire"]
+script = ExtResource("1_choice")
+PreviewText = "Hire foreign spears"
+ResultText = "Free companies join the host for heavy pay, unsettling the soldiers who must serve beside them."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_hire_gold"), SubResource("Resource_hire_power"), SubResource("Resource_hire_loyalty")])
+
+[sub_resource type="Resource" id="Resource_banners_condition"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="Resource_banners_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_banners_military"]
+script = ExtResource("6_faction_effect")
+Change = 5
+
+[sub_resource type="Resource" id="Resource_banners"]
+script = ExtResource("1_choice")
+PreviewText = "Call the loyal banners"
+ResultText = "Supportive lords send their private retainers into the royal host."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_banners_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_banners_nobility"), SubResource("Resource_banners_military")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "the-empty-ranks"
+Title = "The Empty Ranks"
+Description = "[img=32x32]res://assets/icons/decks/war.svg[/img]
+[b]Desertion and battle losses have thinned the royal host.[/b]
+The marshal needs soldiers before the coming campaign."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_conscript"), SubResource("Resource_hire"), SubResource("Resource_banners")])
+Cooldown = 3

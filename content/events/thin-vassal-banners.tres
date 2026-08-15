@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="4_resource_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="Effect_military_power_gain"]
+script = ExtResource("7_faction")
+Change = 4
+
+[sub_resource type="Resource" id="Effect_peasantry_power_loss"]
+script = ExtResource("7_faction")
+FactionId = 3
+Change = 1
+
+[sub_resource type="Resource" id="Effect_peasantry_loyalty_loss"]
+script = ExtResource("7_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Choice_recruit"]
+script = ExtResource("1_choice")
+PreviewText = "Recruit from the villages"
+ResultText = "New soldiers fill the ranks at the expense of rural labor and goodwill."
+Effects = Array[ExtResource("5_effect")]([SubResource("Effect_military_power_gain"), SubResource("Effect_peasantry_power_loss"), SubResource("Effect_peasantry_loyalty_loss")])
+
+[sub_resource type="Resource" id="Effect_food_loss"]
+script = ExtResource("6_resource")
+Change = 1
+
+[sub_resource type="Resource" id="Effect_military_loyalty_loss"]
+script = ExtResource("7_faction")
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="Choice_shorten"]
+script = ExtResource("1_choice")
+PreviewText = "Shorten the campaign"
+ResultText = "The army yields ground rather than exhaust the realm."
+Effects = Array[ExtResource("5_effect")]([SubResource("Effect_food_loss"), SubResource("Effect_military_loyalty_loss")])
+
+[sub_resource type="Resource" id="Condition_gold"]
+script = ExtResource("4_resource_condition")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="Effect_gold_loss"]
+script = ExtResource("6_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_power_gain"]
+script = ExtResource("7_faction")
+FactionId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Choice_retinues"]
+script = ExtResource("1_choice")
+PreviewText = "Rebuild the noble retinues"
+ResultText = "Royal money equips new household troops."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_gold")])
+Effects = Array[ExtResource("5_effect")]([SubResource("Effect_gold_loss"), SubResource("Effect_nobility_power_gain")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "thin-vassal-banners"
+Title = "Thin Vassal Banners"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+The nobles answer the war summons with too few riders to hold the line."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_recruit"), SubResource("Choice_shorten"), SubResource("Choice_retinues")])
+Cooldown = 4

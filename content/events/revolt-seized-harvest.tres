@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="SeizeFood"]
+script = ExtResource("5_resource")
+Change = 6
+
+[sub_resource type="Resource" id="SeizePower"]
+script = ExtResource("6_faction")
+FactionId = 3
+Change = 2
+
+[sub_resource type="Resource" id="SeizeLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="SeizeChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Seize the grain by force"
+ResultText = "Royal troops recover the stores after destroying farms and rebel crews."
+Effects = Array[ExtResource("4_effect")]([SubResource("SeizeFood"), SubResource("SeizePower"), SubResource("SeizeLoyalty")])
+
+[sub_resource type="Resource" id="PurchaseGold"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="PurchaseFood"]
+script = ExtResource("5_resource")
+Change = 5
+
+[sub_resource type="Resource" id="PurchaseLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="PurchaseChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Purchase part of the harvest"
+ResultText = "A costly exchange supplies the towns and opens contact with moderates."
+Effects = Array[ExtResource("4_effect")]([SubResource("PurchaseGold"), SubResource("PurchaseFood"), SubResource("PurchaseLoyalty")])
+
+[sub_resource type="Resource" id="BurnFood"]
+script = ExtResource("5_resource")
+Change = 3
+
+[sub_resource type="Resource" id="BurnLoyalty"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="BurnChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Burn the rebel stores"
+ResultText = "Flames deny the grain to both rebellion and kingdom."
+Effects = Array[ExtResource("4_effect")]([SubResource("BurnFood"), SubResource("BurnLoyalty")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "revolt-seized-harvest"
+Title = "The Seized Harvest"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Rebel councils control the season's grain and threaten to starve loyal towns."
+BaseWeight = 7.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition")])
+Choices = Array[ExtResource("1_choice")]([SubResource("SeizeChoice"), SubResource("PurchaseChoice"), SubResource("BurnChoice")])
+Cooldown = 2

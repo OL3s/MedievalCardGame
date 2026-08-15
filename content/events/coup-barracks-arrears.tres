@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+[sub_resource type="Resource" id="gold_loss"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 3
+[sub_resource type="Resource" id="loyalty_gain"]
+script = ExtResource("6")
+Property = 1
+Change = 5
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Pay the claimed arrears"
+ResultText = "Silver quiets some barracks without ending the coup."
+Effects = Array[ExtResource("4")]([SubResource("gold_loss"), SubResource("loyalty_gain")])
+[sub_resource type="Resource" id="loyalty_loss"]
+script = ExtResource("6")
+Property = 1
+Change = 2
+[sub_resource type="Resource" id="nob_loyalty_gain"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Publish the army ledgers"
+ResultText = "Evidence of the officers' theft divides the ranks."
+Effects = Array[ExtResource("4")]([SubResource("loyalty_loss"), SubResource("nob_loyalty_gain")])
+[sub_resource type="Resource" id="c3_condition"]
+script = ExtResource("3")
+Comparison = 4
+BandValue = 2
+[sub_resource type="Resource" id="food_loss"]
+script = ExtResource("5")
+Change = 2
+[sub_resource type="Resource" id="loyalty_major_gain"]
+script = ExtResource("6")
+Property = 1
+Change = 6
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("1")
+PreviewText = "Feed the common soldiers"
+ResultText = "Royal provisions win sympathy below the officer corps."
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Effects = Array[ExtResource("4")]([SubResource("food_loss"), SubResource("loyalty_major_gain")])
+[resource]
+script = ExtResource("8")
+Id = "coup-barracks-arrears"
+Title = "The Barracks' Arrears"
+Description = "[img=32x32]res://assets/icons/factions/military.svg[/img]\n[b]Mutinous companies claim unpaid wages justify their seizure of royal offices.[/b]"
+BaseWeight = 6.0
+Choices = Array[ExtResource("1")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+Cooldown = 2

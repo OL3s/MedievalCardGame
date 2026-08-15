@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="6_scaled"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 4
+Comparison = 2
+LoyaltyBandValue = 4
+
+[sub_resource type="Resource" id="Effect_scaled_gold_gain"]
+script = ExtResource("6_scaled")
+ResourceId = 1
+ScalingFactionId = 1
+BaseChange = 5
+
+[sub_resource type="Resource" id="Choice_treasury"]
+script = ExtResource("1_choice")
+PreviewText = "Fill the treasury"
+ResultText = "Estate revenues arrive freely under noble seals."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_scaled_gold_gain")])
+
+[sub_resource type="Resource" id="Effect_scaled_food_gain"]
+script = ExtResource("6_scaled")
+ScalingFactionId = 1
+BaseChange = 5
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain"]
+script = ExtResource("5_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_granaries"]
+script = ExtResource("1_choice")
+PreviewText = "Fill the granaries"
+ResultText = "Noble carts carry grain from every loyal manor."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_scaled_food_gain"), SubResource("Effect_nobility_loyalty_gain")])
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain_decline"]
+script = ExtResource("5_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_decline"]
+script = ExtResource("1_choice")
+PreviewText = "Decline the gift"
+ResultText = "The houses praise a sovereign who would not exploit their devotion."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_nobility_loyalty_gain_decline")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "gift-of-the-estates"
+Title = "Gift of the Estates"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+The nobles place the surplus of their estates at the crown's disposal."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_treasury"), SubResource("Choice_granaries"), SubResource("Choice_decline")])
+Cooldown = 4

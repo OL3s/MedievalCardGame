@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7_scaled"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="Effect_military_power_gain"]
+script = ExtResource("6_faction")
+Change = 5
+
+[sub_resource type="Resource" id="Effect_scaled_food_loss"]
+script = ExtResource("7_scaled")
+ScalingFactionId = 1
+BaseChange = 1
+
+[sub_resource type="Resource" id="Choice_front"]
+script = ExtResource("1_choice")
+PreviewText = "Commit every banner"
+ResultText = "The host reinforces the army and consumes the campaign stores."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_military_power_gain"), SubResource("Effect_scaled_food_loss")])
+
+[sub_resource type="Resource" id="Effect_scaled_gold_gain"]
+script = ExtResource("7_scaled")
+ResourceId = 1
+ScalingFactionId = 1
+BaseChange = 5
+
+[sub_resource type="Resource" id="Effect_military_loyalty_loss"]
+script = ExtResource("6_faction")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Choice_scutage"]
+script = ExtResource("1_choice")
+PreviewText = "Collect scutage instead"
+ResultText = "Wealthy houses buy exemption with substantial silver."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_scaled_gold_gain"), SubResource("Effect_military_loyalty_loss")])
+
+[sub_resource type="Resource" id="Effect_gold_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_power_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Change = 4
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_commands"]
+script = ExtResource("1_choice")
+PreviewText = "Grant the lords independent commands"
+ResultText = "New retinues form around empowered noble captains."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_loss"), SubResource("Effect_nobility_power_gain"), SubResource("Effect_nobility_loyalty_gain")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "vassal-host-at-war"
+Title = "The Vassal Host"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+Thousands of noble retainers await orders while their provisions burden the countryside."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_front"), SubResource("Choice_scutage"), SubResource("Choice_commands")])
+Cooldown = 4

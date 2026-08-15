@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7_scaled"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 2
+PowerBandValue = 4
+
+[sub_resource type="Resource" id="Effect_scaled_gold_major_gain"]
+script = ExtResource("7_scaled")
+ResourceId = 1
+ScalingFactionId = 1
+BaseChange = 6
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Effect_peasantry_loyalty_loss"]
+script = ExtResource("6_faction")
+FactionId = 3
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="Choice_farms"]
+script = ExtResource("1_choice")
+PreviewText = "Grant the tax farms"
+ResultText = "Noble collectors fill the treasury and scour the villages."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_scaled_gold_major_gain"), SubResource("Effect_nobility_loyalty_gain"), SubResource("Effect_peasantry_loyalty_loss")])
+
+[sub_resource type="Resource" id="Effect_gold_gain"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Effect_nobility_power_loss"]
+script = ExtResource("6_faction")
+FactionId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_major_loss"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="Choice_auditors"]
+script = ExtResource("1_choice")
+PreviewText = "Send royal auditors"
+ResultText = "Crown officers dismantle private tax courts and seize their rolls."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_gain"), SubResource("Effect_nobility_power_loss"), SubResource("Effect_nobility_loyalty_major_loss")])
+
+[sub_resource type="Resource" id="Effect_gold_minor_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_minor_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_uncollected"]
+script = ExtResource("1_choice")
+PreviewText = "Leave the taxes uncollected"
+ResultText = "The houses keep their reach and welcome the reprieve."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_minor_loss"), SubResource("Effect_nobility_loyalty_minor_gain")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "magnates-farm-the-taxes"
+Title = "The Magnates' Levy"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+The greatest houses offer to collect the kingdom's taxes through their own vast machinery."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_farms"), SubResource("Choice_auditors"), SubResource("Choice_uncollected")])
+Cooldown = 4

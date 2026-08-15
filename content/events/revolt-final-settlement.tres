@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="6_deck"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="PeaceGold"]
+script = ExtResource("4_resource")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="PeaceLoyalty"]
+script = ExtResource("5_faction")
+FactionId = 3
+Property = 1
+Change = 6
+
+[sub_resource type="Resource" id="PeaceDeck"]
+script = ExtResource("6_deck")
+Operation = 1
+ReplacedOrRemovedDeckId = "peasant-revolt"
+
+[sub_resource type="Resource" id="PeaceChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Pay restitution and proclaim peace"
+ResultText = "Compensation and amnesty bring the rebel banners down."
+Effects = Array[ExtResource("3_effect")]([SubResource("PeaceGold"), SubResource("PeaceLoyalty"), SubResource("PeaceDeck")])
+
+[sub_resource type="Resource" id="RightsNobility"]
+script = ExtResource("5_faction")
+FactionId = 1
+Property = 1
+Change = 3
+
+[sub_resource type="Resource" id="RightsPeasantry"]
+script = ExtResource("5_faction")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="RightsDeck"]
+script = ExtResource("6_deck")
+Operation = 1
+ReplacedOrRemovedDeckId = "peasant-revolt"
+
+[sub_resource type="Resource" id="RightsChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Grant the villages common rights"
+ResultText = "A royal charter ends the revolt while angering landholders."
+Effects = Array[ExtResource("3_effect")]([SubResource("RightsNobility"), SubResource("RightsPeasantry"), SubResource("RightsDeck")])
+
+[sub_resource type="Resource" id="CrushPower"]
+script = ExtResource("5_faction")
+FactionId = 3
+Change = 3
+
+[sub_resource type="Resource" id="CrushPeasantry"]
+script = ExtResource("5_faction")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="CrushMilitary"]
+script = ExtResource("5_faction")
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="CrushDeck"]
+script = ExtResource("6_deck")
+Operation = 1
+ReplacedOrRemovedDeckId = "peasant-revolt"
+
+[sub_resource type="Resource" id="CrushChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Crush the remaining armies"
+ResultText = "The revolt ends through executions, flight, and the destruction of rural communities."
+Effects = Array[ExtResource("3_effect")]([SubResource("CrushPower"), SubResource("CrushPeasantry"), SubResource("CrushMilitary"), SubResource("CrushDeck")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "revolt-final-settlement"
+Title = "The Final Settlement"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Exhausted envoys from both sides demand terms that will end the uprising."
+BaseWeight = 4.0
+Choices = Array[ExtResource("1_choice")]([SubResource("PeaceChoice"), SubResource("RightsChoice"), SubResource("CrushChoice")])
+Cooldown = 3

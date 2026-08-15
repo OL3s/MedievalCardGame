@@ -1,17 +1,19 @@
 [gd_resource type="Resource" script_class="DeckResource" format=3]
 
-[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_wg8aw"]
-[ext_resource type="Resource" path="res://content/events/child-born.tres" id="2_0bmqr"]
-[ext_resource type="Resource" path="res://content/events/household-accounts.tres" id="3_nx3np"]
-[ext_resource type="Texture2D" path="res://assets/icons/decks/married.svg" id="4_c2gtt"]
-[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="5_ijbgi"]
-[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="6_5ocfu"]
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1"]
+[ext_resource type="Resource" path="res://content/events/child-born.tres" id="2"]
+[ext_resource type="Resource" path="res://content/events/household-accounts.tres" id="3"]
+[ext_resource type="Resource" path="res://content/events/the-consorts-abbey.tres" id="4"]
+[ext_resource type="Resource" path="res://content/events/the-dower-villages.tres" id="5"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/married.svg" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="8"]
 
 [resource]
-script = ExtResource("6_5ocfu")
+script = ExtResource("8")
 Id = "married"
 DisplayName = "Royal Household"
-Icon = ExtResource("4_c2gtt")
+Icon = ExtResource("6")
 BaseWeight = 2.0
-Events = Array[ExtResource("1_wg8aw")]([ExtResource("2_0bmqr"), ExtResource("3_nx3np")])
+Events = Array[ExtResource("1")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
 SuppressedDeckIds = PackedStringArray("single")

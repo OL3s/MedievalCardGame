@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="6_scaled"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10_event"]
+
+[sub_resource type="Resource" id="LoyaltyCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 4
+Comparison = 2
+LoyaltyBandValue = 4
+
+[sub_resource type="Resource" id="RevoltInactive"]
+script = ExtResource("4_deck_condition")
+DeckId = "peasant-revolt"
+MustBeActive = false
+
+[sub_resource type="Resource" id="AcceptGold"]
+script = ExtResource("7_resource")
+ResourceId = 1
+Change = 6
+
+[sub_resource type="Resource" id="AcceptLoyalty"]
+script = ExtResource("8_faction")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="AcceptChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Accept the gift"
+ResultText = "The treasury receives the countryside's remarkable offering."
+Effects = Array[ExtResource("5_effect")]([SubResource("AcceptGold"), SubResource("AcceptLoyalty")])
+
+[sub_resource type="Resource" id="IrrigationGold"]
+script = ExtResource("7_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="IrrigationFood"]
+script = ExtResource("6_scaled")
+ScalingFactionId = 3
+BaseChange = 5
+
+[sub_resource type="Resource" id="IrrigationPower"]
+script = ExtResource("8_faction")
+FactionId = 3
+Change = 5
+
+[sub_resource type="Resource" id="IrrigationChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Invest it in irrigation"
+ResultText = "The gift funds channels that improve today's crop and future capacity."
+Effects = Array[ExtResource("5_effect")]([SubResource("IrrigationGold"), SubResource("IrrigationFood"), SubResource("IrrigationPower")])
+
+[sub_resource type="Resource" id="SeedGold"]
+script = ExtResource("7_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="SeedFood"]
+script = ExtResource("6_scaled")
+ScalingFactionId = 3
+BaseChange = 4
+
+[sub_resource type="Resource" id="SeedLoyalty"]
+script = ExtResource("8_faction")
+FactionId = 3
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="SeedChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Return it as seed"
+ResultText = "Royal carts return the gift to the villages for planting."
+Effects = Array[ExtResource("5_effect")]([SubResource("SeedGold"), SubResource("SeedFood"), SubResource("SeedLoyalty")])
+
+[resource]
+script = ExtResource("10_event")
+Id = "the-peoples-gift"
+Title = "The People's Gift"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Villages send carts of coin and seed as a voluntary gift to the crown."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("LoyaltyCondition"), SubResource("RevoltInactive")])
+Choices = Array[ExtResource("1_choice")]([SubResource("AcceptChoice"), SubResource("IrrigationChoice"), SubResource("SeedChoice")])
+Cooldown = 4

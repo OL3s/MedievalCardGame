@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction_effect"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Resource_free_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_free_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_free"]
+script = ExtResource("1_choice")
+PreviewText = "Grant the free quay"
+ResultText = "Foreign hulls crowd the harbor and enrich the crown, bypassing the tolls of nearby lords."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_free_gold"), SubResource("Resource_free_nobility")])
+
+[sub_resource type="Resource" id="Resource_tolls_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Resource_tolls_nobility"]
+script = ExtResource("6_faction_effect")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_tolls"]
+script = ExtResource("1_choice")
+PreviewText = "Preserve the noble tolls"
+ResultText = "The old toll houses remain secure, but many foreign ships seek another harbor."
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_tolls_gold"), SubResource("Resource_tolls_nobility")])
+
+[sub_resource type="Resource" id="Resource_carters_condition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="Resource_carters_gold"]
+script = ExtResource("5_resource_effect")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Resource_carters_peasantry"]
+script = ExtResource("6_faction_effect")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Resource_carters"]
+script = ExtResource("1_choice")
+PreviewText = "Entrust the trade to village carters"
+ResultText = "Loyal carters carry foreign wares inland, spreading profit beyond the quay."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Resource_carters_condition")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Resource_carters_gold"), SubResource("Resource_carters_peasantry")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "foreign-merchants-quay"
+Title = "Merchants at the Quay"
+Description = "[img=32x32]res://assets/icons/resources/gold.svg[/img]
+[b]Foreign merchants request a season free of noble tolls.[/b]
+In return, they promise to bring their trade to the royal quay."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1_choice")]([SubResource("Resource_free"), SubResource("Resource_tolls"), SubResource("Resource_carters")])
+Cooldown = 3

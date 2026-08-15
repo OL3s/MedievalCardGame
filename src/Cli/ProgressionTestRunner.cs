@@ -682,12 +682,100 @@ public static class ProgressionTestRunner
     private static void TestContentManifestRoundTrip()
     {
         ContentCatalog production = LoadProductionCatalog();
-        AssertEqual(7, production.Decks.Count, "production deck count");
-        AssertEqual(22, production.Events.Count, "production event count");
+        AssertEqual(11, production.Decks.Count, "production deck count");
+        AssertEqual(136, production.Events.Count, "production event count");
         Assert(
             production.Events.Values.All(eventResource =>
                 eventResource.ResourcePath.StartsWith("res://content/events/", StringComparison.Ordinal)),
             "A production event is not a standalone content resource.");
+
+        Dictionary<string, string> revoltResolutions = new(StringComparer.Ordinal)
+        {
+            ["military-coup"] = "coup-the-final-settlement",
+            ["noble-rebellion"] = "settlement-of-the-rebellion",
+            ["church-interdict"] = "interdict-concordat",
+            ["peasant-revolt"] = "revolt-final-settlement",
+        };
+        Dictionary<string, FactionId> revoltFactions = new(StringComparer.Ordinal)
+        {
+            ["military-coup"] = FactionId.Military,
+            ["noble-rebellion"] = FactionId.Nobility,
+            ["church-interdict"] = FactionId.Church,
+            ["peasant-revolt"] = FactionId.Peasantry,
+        };
+        EventResolver resolver = new();
+        EventSelector selector = new(new RandomNumberGenerator(), resolver);
+        foreach ((string revoltDeckId, string resolutionId) in revoltResolutions)
+        {
+            Assert(
+                production.TryGetDeck(revoltDeckId, out DeckResource? revoltDeck),
+                $"Missing revolt deck {revoltDeckId}.");
+            AssertEqual(10, revoltDeck!.Events.Count, $"{revoltDeckId} direct event count");
+            Assert(
+                production.TryGetEvent(resolutionId, out EventAbstract? resolution)
+                && revoltDeck.Events.Contains(resolution!),
+                $"Revolt deck {revoltDeckId} is missing its exact authored resolution.");
+            Assert(
+                resolution!.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                    effect.Operation == DeckOperation.Remove
+                    && effect.ReplacedOrRemovedDeckId == revoltDeckId)),
+                $"A {resolutionId} choice does not remove {revoltDeckId}.");
+
+            foreach ((int power, float expectedWeight) in new[]
+                     {
+                         (10, 2.0f),
+                         (30, 4.0f),
+                         (50, 6.0f),
+                         (70, 8.0f),
+                         (90, 10.0f),
+                     })
+            {
+                KingdomState revoltState = production.CreateInitialState();
+                revoltState.AddDeck(revoltDeck);
+                revoltState.SetFactionValue(revoltFactions[revoltDeckId], FactionProperty.Power, power);
+                AssertEqual(
+                    expectedWeight,
+                    selector.CalculateDeckWeight(revoltDeck, revoltState),
+                    $"{revoltDeckId} weight at {power} Power");
+                List<EventAbstract> eligible = revoltDeck.Events
+                    .Where(eventResource => ConditionEvaluator.AllMet(eventResource.Conditions, revoltState))
+                    .ToList();
+                Assert(eligible.Count >= 3, $"{revoltDeckId} has inadequate coverage at {power} Power.");
+                Assert(
+                    eligible.All(eventResource => resolver.GetActiveChoices(eventResource, revoltState).Count > 0),
+                    $"{revoltDeckId} contains an eligible event without a fallback at {power} Power.");
+            }
+        }
+
+        Dictionary<string, string> revoltOnsets = new(StringComparer.Ordinal)
+        {
+            ["military-coup-begins"] = "military-coup",
+            ["noble-rebellion-begins"] = "noble-rebellion",
+            ["church-interdict-begins"] = "church-interdict",
+            ["peasant-revolt-begins"] = "peasant-revolt",
+        };
+        Assert(production.TryGetDeck("default", out DeckResource? defaultDeck), "Missing default deck.");
+        foreach ((string onsetId, string revoltDeckId) in revoltOnsets)
+        {
+            Assert(
+                production.TryGetEvent(onsetId, out EventAbstract? onset)
+                && defaultDeck!.Events.Contains(onset!),
+                $"Missing default-deck revolt onset {onsetId}.");
+            Assert(
+                onset!.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                    effect.Operation == DeckOperation.Add
+                    && effect.DeckId == revoltDeckId)),
+                $"An {onsetId} choice does not start {revoltDeckId}.");
+            KingdomState onsetState = production.CreateInitialState();
+            onsetState.SetFactionValue(
+                revoltFactions[revoltDeckId],
+                FactionProperty.Loyalty,
+                0);
+            Assert(
+                ConditionEvaluator.AllMet(onset.Conditions, onsetState),
+                $"Revolt onset {onsetId} is unavailable for its Hostile faction.");
+        }
+
         Assert(production.TryGetEvent("marriage-proposal", out EventAbstract? marriage), "Missing marriage event.");
         Assert(production.TryGetEvent("wedding-feast", out EventAbstract? wedding), "Missing wedding follow-up.");
         Assert(

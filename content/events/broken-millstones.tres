@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="RevoltInactive"]
+script = ExtResource("4_deck_condition")
+DeckId = "peasant-revolt"
+MustBeActive = false
+
+[sub_resource type="Resource" id="RebuildGold"]
+script = ExtResource("6_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="RebuildFood"]
+script = ExtResource("6_resource")
+Change = 5
+
+[sub_resource type="Resource" id="RebuildPower"]
+script = ExtResource("7_faction")
+FactionId = 3
+Change = 4
+
+[sub_resource type="Resource" id="RebuildChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Rebuild the mills"
+ResultText = "New millstones restore local productive capacity."
+Effects = Array[ExtResource("5_effect")]([SubResource("RebuildGold"), SubResource("RebuildFood"), SubResource("RebuildPower")])
+
+[sub_resource type="Resource" id="RequisitionFood"]
+script = ExtResource("6_resource")
+Change = 4
+
+[sub_resource type="Resource" id="RequisitionNobility"]
+script = ExtResource("7_faction")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="RequisitionPeasantry"]
+script = ExtResource("7_faction")
+FactionId = 3
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="RequisitionChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Requisition the lords' mills"
+ResultText = "Manorial mills serve the villages under angry noble supervision."
+Effects = Array[ExtResource("5_effect")]([SubResource("RequisitionFood"), SubResource("RequisitionNobility"), SubResource("RequisitionPeasantry")])
+
+[sub_resource type="Resource" id="CopeFood"]
+script = ExtResource("6_resource")
+Change = 1
+
+[sub_resource type="Resource" id="CopeLoyalty"]
+script = ExtResource("7_faction")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="CopeChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Leave each household to cope"
+ResultText = "Families grind by hand and blame the crown for their hardship."
+Effects = Array[ExtResource("5_effect")]([SubResource("CopeFood"), SubResource("CopeLoyalty")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "broken-millstones"
+Title = "Broken Millstones"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Abandoned mills leave the surviving villages unable to grind their grain efficiently."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition"), SubResource("RevoltInactive")])
+Choices = Array[ExtResource("1_choice")]([SubResource("RebuildChoice"), SubResource("RequisitionChoice"), SubResource("CopeChoice")])
+Cooldown = 4

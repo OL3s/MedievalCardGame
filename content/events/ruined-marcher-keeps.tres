@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 1
+PowerBandValue = 1
+
+[sub_resource type="Resource" id="Effect_gold_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_power_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Change = 5
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_repairs"]
+script = ExtResource("1_choice")
+PreviewText = "Subsidize their repairs"
+ResultText = "Crown silver restores walls, garrisons, and noble confidence."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_loss"), SubResource("Effect_nobility_power_gain"), SubResource("Effect_nobility_loyalty_gain")])
+
+[sub_resource type="Resource" id="Effect_nobility_power_loss"]
+script = ExtResource("6_faction")
+FactionId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_loss"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Choice_abandon"]
+script = ExtResource("1_choice")
+PreviewText = "Abandon the keeps"
+ResultText = "Roofs collapse and the remaining garrisons disperse."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_nobility_power_loss"), SubResource("Effect_nobility_loyalty_loss")])
+
+[sub_resource type="Resource" id="Condition_military"]
+script = ExtResource("3_faction_condition")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="Effect_gold_minor_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Effect_military_loyalty_gain"]
+script = ExtResource("6_faction")
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Choice_soldiers"]
+script = ExtResource("1_choice")
+PreviewText = "Install royal soldiers"
+ResultText = "The army occupies the keeps in the crown's name."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_military")])
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_minor_loss"), SubResource("Effect_military_loyalty_gain")])
+
+[resource]
+script = ExtResource("8_event")
+Id = "ruined-marcher-keeps"
+Title = "Ruined Marcher Keeps"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+Lesser lords cannot maintain the keeps that guard the interior roads."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_repairs"), SubResource("Choice_abandon"), SubResource("Choice_soldiers")])
+Cooldown = 4

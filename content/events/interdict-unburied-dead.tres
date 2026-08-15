@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="7"]
+
+[sub_resource type="Resource" id="pay_gold"]
+script = ExtResource("4")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="pay_church"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="pay_choice"]
+script = ExtResource("1")
+PreviewText = "Pay for licensed burials"
+ResultText = "Selected priests return under costly royal guarantees."
+Effects = Array[ExtResource("3")]([SubResource("pay_gold"), SubResource("pay_church")])
+
+[sub_resource type="Resource" id="lay_church"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="lay_peasantry"]
+script = ExtResource("5")
+FactionId = 3
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="lay_choice"]
+script = ExtResource("1")
+PreviewText = "Authorize lay burials"
+ResultText = "Village elders bury the dead without clerical rites."
+Effects = Array[ExtResource("3")]([SubResource("lay_church"), SubResource("lay_peasantry")])
+
+[sub_resource type="Resource" id="take_gold"]
+script = ExtResource("4")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="take_church"]
+script = ExtResource("5")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="take_choice"]
+script = ExtResource("1")
+PreviewText = "Take the burial dues"
+ResultText = "Royal officers collect the abandoned fees as resentment deepens."
+Effects = Array[ExtResource("3")]([SubResource("take_gold"), SubResource("take_church")])
+
+[resource]
+script = ExtResource("7")
+Id = "interdict-unburied-dead"
+Title = "The Unburied Dead"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Priests refuse burial rites, and grieving families gather outside locked churchyards."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1")]([SubResource("pay_choice"), SubResource("lay_choice"), SubResource("take_choice")])
+Cooldown = 2

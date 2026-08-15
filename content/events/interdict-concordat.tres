@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="9"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10"]
+
+[sub_resource type="Resource" id="penance_remove"]
+script = ExtResource("6")
+Operation = 1
+ReplacedOrRemovedDeckId = "church-interdict"
+
+[sub_resource type="Resource" id="penance_gold"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="penance_church"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 6
+
+[sub_resource type="Resource" id="penance_choice"]
+script = ExtResource("1")
+PreviewText = "Perform public penance"
+ResultText = "The ruler's penance brings back bells, rites, and open churches."
+Effects = Array[ExtResource("5")]([SubResource("penance_remove"), SubResource("penance_gold"), SubResource("penance_church")])
+
+[sub_resource type="Resource" id="restore_condition"]
+script = ExtResource("3")
+ResourceId = 1
+Comparison = 4
+BandValue = 1
+
+[sub_resource type="Resource" id="restore_remove"]
+script = ExtResource("6")
+Operation = 1
+ReplacedOrRemovedDeckId = "church-interdict"
+
+[sub_resource type="Resource" id="restore_gold"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="restore_power"]
+script = ExtResource("8")
+FactionId = 2
+Change = 4
+
+[sub_resource type="Resource" id="restore_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="restore_choice"]
+script = ExtResource("1")
+PreviewText = "Restore the seized church estates"
+ResultText = "A written concordat restores church property and limits future censures."
+Conditions = Array[ExtResource("2")]([SubResource("restore_condition")])
+Effects = Array[ExtResource("5")]([SubResource("restore_remove"), SubResource("restore_gold"), SubResource("restore_power"), SubResource("restore_loyalty")])
+
+[sub_resource type="Resource" id="force_condition"]
+script = ExtResource("4")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="force_remove"]
+script = ExtResource("6")
+Operation = 1
+ReplacedOrRemovedDeckId = "church-interdict"
+
+[sub_resource type="Resource" id="force_church_power"]
+script = ExtResource("8")
+FactionId = 2
+Change = 3
+
+[sub_resource type="Resource" id="force_military_power"]
+script = ExtResource("8")
+Change = 1
+
+[sub_resource type="Resource" id="force_church_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="force_choice"]
+script = ExtResource("1")
+PreviewText = "Break the hierarchy by force"
+ResultText = "Royal troops dismantle the organized ban and compel the remaining clergy to reopen churches."
+Conditions = Array[ExtResource("2")]([SubResource("force_condition")])
+Effects = Array[ExtResource("5")]([SubResource("force_remove"), SubResource("force_church_power"), SubResource("force_military_power"), SubResource("force_church_loyalty")])
+
+[resource]
+script = ExtResource("10")
+Id = "interdict-concordat"
+Title = "The Concordat"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Weariness divides court and clergy, and both sides are finally prepared to end the interdict."
+BaseWeight = 4.0
+Choices = Array[ExtResource("1")]([SubResource("penance_choice"), SubResource("restore_choice"), SubResource("force_choice")])
+Cooldown = 1

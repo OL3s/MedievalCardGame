@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7_scaled"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="Effect_military_power_gain"]
+script = ExtResource("6_faction")
+Change = 5
+
+[sub_resource type="Resource" id="Effect_scaled_food_loss"]
+script = ExtResource("7_scaled")
+ScalingFactionId = 1
+BaseChange = 1
+
+[sub_resource type="Resource" id="Choice_front"]
+script = ExtResource("1_choice")
+PreviewText = "Send them to the front"
+ResultText = "Fresh levies reinforce the army and draw from estate stores."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_military_power_gain"), SubResource("Effect_scaled_food_loss")])
+
+[sub_resource type="Resource" id="Effect_gold_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Choice_exemptions"]
+script = ExtResource("1_choice")
+PreviewText = "Reward them with exemptions"
+ResultText = "The levies remain ready while the houses receive tax relief."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_loss"), SubResource("Effect_nobility_loyalty_gain")])
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_minor_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="Effect_military_loyalty_loss"]
+script = ExtResource("6_faction")
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Choice_shires"]
+script = ExtResource("1_choice")
+PreviewText = "Keep them guarding their shires"
+ResultText = "Noble support deepens, but the royal officers resent the decision."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_nobility_loyalty_minor_gain"), SubResource("Effect_military_loyalty_loss")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "loyal-levies-arrive"
+Title = "The Loyal Levies"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+The houses send troops before the crown's summons has finished crossing the realm."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_front"), SubResource("Choice_exemptions"), SubResource("Choice_shires")])
+Cooldown = 4

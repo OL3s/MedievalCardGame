@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="7_faction"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="PowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 2
+
+[sub_resource type="Resource" id="RevoltInactive"]
+script = ExtResource("4_deck_condition")
+DeckId = "peasant-revolt"
+MustBeActive = false
+
+[sub_resource type="Resource" id="BuyGold"]
+script = ExtResource("6_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="BuyFood"]
+script = ExtResource("6_resource")
+Change = 4
+
+[sub_resource type="Resource" id="BuyPower"]
+script = ExtResource("7_faction")
+FactionId = 3
+Change = 4
+
+[sub_resource type="Resource" id="BuyChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Buy new teams"
+ResultText = "Royal purchases restore animals, tools, and productive capacity."
+Effects = Array[ExtResource("5_effect")]([SubResource("BuyGold"), SubResource("BuyFood"), SubResource("BuyPower")])
+
+[sub_resource type="Resource" id="SlaughterFood"]
+script = ExtResource("6_resource")
+Change = 5
+
+[sub_resource type="Resource" id="SlaughterPower"]
+script = ExtResource("7_faction")
+FactionId = 3
+Change = 1
+
+[sub_resource type="Resource" id="SlaughterChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Slaughter the oxen for food"
+ResultText = "The immediate hunger eases, but next season's ploughs stand idle."
+Effects = Array[ExtResource("5_effect")]([SubResource("SlaughterFood"), SubResource("SlaughterPower")])
+
+[sub_resource type="Resource" id="ChurchCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="ChurchGold"]
+script = ExtResource("6_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="ChurchPower"]
+script = ExtResource("7_faction")
+FactionId = 3
+Change = 4
+
+[sub_resource type="Resource" id="ChurchLoyalty"]
+script = ExtResource("7_faction")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="ChurchChoice"]
+script = ExtResource("1_choice")
+PreviewText = "Seek monastery teams"
+ResultText = "Monasteries lend animals and help reopen the fields."
+Conditions = Array[ExtResource("2_condition")]([SubResource("ChurchCondition")])
+Effects = Array[ExtResource("5_effect")]([SubResource("ChurchGold"), SubResource("ChurchPower"), SubResource("ChurchLoyalty")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "the-last-oxen"
+Title = "The Last Oxen"
+Description = "[img=32x32]res://assets/icons/factions/peasantry.svg[/img]
+Several districts share their final teams of plough oxen."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("PowerCondition"), SubResource("RevoltInactive")])
+Choices = Array[ExtResource("1_choice")]([SubResource("BuyChoice"), SubResource("SlaughterChoice"), SubResource("ChurchChoice")])
+Cooldown = 4

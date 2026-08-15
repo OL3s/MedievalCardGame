@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="DeckResource" format=3]
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1"]
+[ext_resource type="Resource" path="res://content/events/coup-gates-under-arms.tres" id="2"]
+[ext_resource type="Resource" path="res://content/events/coup-barracks-arrears.tres" id="3"]
+[ext_resource type="Resource" path="res://content/events/coup-thin-ranks.tres" id="4"]
+[ext_resource type="Resource" path="res://content/events/coup-empty-wagons.tres" id="5"]
+[ext_resource type="Resource" path="res://content/events/coup-occupied-square.tres" id="6"]
+[ext_resource type="Resource" path="res://content/events/coup-arsenal-keys.tres" id="7"]
+[ext_resource type="Resource" path="res://content/events/coup-march-on-palace.tres" id="8"]
+[ext_resource type="Resource" path="res://content/events/coup-provincial-garrisons.tres" id="9"]
+[ext_resource type="Resource" path="res://content/events/coup-crown-at-swordpoint.tres" id="10"]
+[ext_resource type="Resource" path="res://content/events/coup-the-final-settlement.tres" id="11"]
+[ext_resource type="Texture2D" path="res://assets/icons/factions/military.svg" id="12"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="13"]
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="14"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="15"]
+[sub_resource type="Resource" id="weight_weak"]
+script = ExtResource("14")
+Metric = 3
+Comparison = 4
+PowerBandValue = 1
+WeightChange = 2.0
+[sub_resource type="Resource" id="weight_established"]
+script = ExtResource("14")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+WeightChange = 2.0
+[sub_resource type="Resource" id="weight_strong"]
+script = ExtResource("14")
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+WeightChange = 2.0
+[sub_resource type="Resource" id="weight_dominant"]
+script = ExtResource("14")
+Metric = 3
+Comparison = 4
+PowerBandValue = 4
+WeightChange = 2.0
+[resource]
+script = ExtResource("15")
+Id = "military-coup"
+DisplayName = "Military Coup"
+Icon = ExtResource("12")
+BaseWeight = 2.0
+WeightModifiers = Array[ExtResource("13")]([SubResource("weight_weak"), SubResource("weight_established"), SubResource("weight_strong"), SubResource("weight_dominant")])
+Events = Array[ExtResource("1")]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])

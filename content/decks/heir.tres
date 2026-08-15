@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="DeckResource" format=3]
 
-[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1_v8osl"]
-[ext_resource type="Resource" path="res://content/events/heir-lessons.tres" id="2_ki8cv"]
-[ext_resource type="Texture2D" path="res://assets/icons/decks/heir.svg" id="3_aoel0"]
-[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="4_abxys"]
-[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="5_0wfyq"]
+[ext_resource type="Script" path="res://src/Data/EventAbstract.cs" id="1"]
+[ext_resource type="Resource" path="res://content/events/heir-lessons.tres" id="2"]
+[ext_resource type="Resource" path="res://content/events/oaths-to-the-heir.tres" id="3"]
+[ext_resource type="Resource" path="res://content/events/oath-of-the-peerage.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/icons/decks/heir.svg" id="5"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/DeckResource.cs" id="7"]
 
 [resource]
-script = ExtResource("5_0wfyq")
+script = ExtResource("7")
 Id = "heir"
 DisplayName = "Heir"
-Icon = ExtResource("3_aoel0")
+Icon = ExtResource("5")
 BaseWeight = 2.0
-Events = Array[ExtResource("1_v8osl")]([ExtResource("2_ki8cv")])
+Events = Array[ExtResource("1")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])

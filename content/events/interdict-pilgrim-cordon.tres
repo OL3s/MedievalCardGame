@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="7"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="8"]
+
+[sub_resource type="Resource" id="event_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="force_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="force_church_power"]
+script = ExtResource("6")
+FactionId = 2
+Change = 2
+
+[sub_resource type="Resource" id="force_military_power"]
+script = ExtResource("6")
+Change = 1
+
+[sub_resource type="Resource" id="force_church_loyalty"]
+script = ExtResource("6")
+FactionId = 2
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="force_choice"]
+script = ExtResource("1")
+PreviewText = "Break the cordon by force"
+ResultText = "Royal troops clear the roads after fighting church retainers."
+Conditions = Array[ExtResource("2")]([SubResource("force_condition")])
+Effects = Array[ExtResource("4")]([SubResource("force_church_power"), SubResource("force_military_power"), SubResource("force_church_loyalty")])
+
+[sub_resource type="Resource" id="conduct_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="conduct_choice"]
+script = ExtResource("1")
+PreviewText = "Pay for safe conduct"
+ResultText = "Church seals allow royal merchants through at a punishing price."
+Effects = Array[ExtResource("4")]([SubResource("conduct_gold")])
+
+[sub_resource type="Resource" id="divert_gold"]
+script = ExtResource("5")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="divert_food"]
+script = ExtResource("5")
+Change = 1
+
+[sub_resource type="Resource" id="divert_nobility"]
+script = ExtResource("6")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="divert_choice"]
+script = ExtResource("1")
+PreviewText = "Divert trade around the shrines"
+ResultText = "Longer roads keep commerce moving but exhaust carts and stores."
+Effects = Array[ExtResource("4")]([SubResource("divert_gold"), SubResource("divert_food"), SubResource("divert_nobility")])
+
+[resource]
+script = ExtResource("8")
+Id = "interdict-pilgrim-cordon"
+Title = "The Pilgrim Cordon"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+Armed retainers of the great abbeys close pilgrimage roads and inspect royal traffic."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2")]([SubResource("event_condition")])
+Choices = Array[ExtResource("1")]([SubResource("force_choice"), SubResource("conduct_choice"), SubResource("divert_choice")])
+Cooldown = 2

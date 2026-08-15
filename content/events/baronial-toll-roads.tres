@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5_resource"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6_faction"]
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="7_scaled"]
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_weight"]
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="9_event"]
+
+[sub_resource type="Resource" id="Condition_event"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
+[sub_resource type="Resource" id="Effect_scaled_gold_gain"]
+script = ExtResource("7_scaled")
+ResourceId = 1
+ScalingFactionId = 1
+BaseChange = 5
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_minor_loss"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Choice_claim"]
+script = ExtResource("1_choice")
+PreviewText = "Claim the royal share"
+ResultText = "A broad stream of toll silver reaches the treasury."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_scaled_gold_gain"), SubResource("Effect_nobility_loyalty_minor_loss")])
+
+[sub_resource type="Resource" id="Effect_gold_minor_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 1
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_moderate_gain"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="Choice_confirm"]
+script = ExtResource("1_choice")
+PreviewText = "Confirm the old tolls"
+ResultText = "The houses keep their privileges and renew their support."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_minor_loss"), SubResource("Effect_nobility_loyalty_moderate_gain")])
+
+[sub_resource type="Resource" id="Effect_gold_moderate_loss"]
+script = ExtResource("5_resource")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="Effect_peasantry_power_gain"]
+script = ExtResource("6_faction")
+FactionId = 3
+Change = 4
+
+[sub_resource type="Resource" id="Effect_nobility_loyalty_minor_loss_road"]
+script = ExtResource("6_faction")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="Choice_road"]
+script = ExtResource("1_choice")
+PreviewText = "Build a rival royal road"
+ResultText = "Paid labor opens a crown road beyond baronial control."
+Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_moderate_loss"), SubResource("Effect_peasantry_power_gain"), SubResource("Effect_nobility_loyalty_minor_loss_road")])
+
+[resource]
+script = ExtResource("9_event")
+Id = "baronial-toll-roads"
+Title = "The Barons' Roads"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+Noble tollhouses command the safest trade routes and offer the crown a share."
+BaseWeight = 5.0
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_event")])
+Choices = Array[ExtResource("1_choice")]([SubResource("Choice_claim"), SubResource("Choice_confirm"), SubResource("Choice_road")])
+Cooldown = 4
