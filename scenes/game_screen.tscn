@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/UI/GameScreen.cs" id="1_screen"]
 [ext_resource type="Script" path="res://src/UI/EventCard.cs" id="2_card"]
 [ext_resource type="Texture2D" path="res://assets/icons/input/menu.svg" id="3_menu"]
+[ext_resource type="Script" path="res://src/UI/DynastyShield.cs" id="4_shield"]
 
 [sub_resource type="StyleBoxFlat" id="Style_header"]
 bg_color = Color(0.075, 0.057, 0.048, 0.96)
@@ -91,6 +92,12 @@ theme_override_constants/margin_bottom = 10
 [node name="Row" type="HBoxContainer" parent="Header/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 12
+
+[node name="DynastyShield" type="Control" parent="Header/Margin/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+script = ExtResource("4_shield")
 
 [node name="Title" type="Label" parent="Header/Margin/Row"]
 layout_mode = 2

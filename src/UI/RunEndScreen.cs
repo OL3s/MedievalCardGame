@@ -14,6 +14,7 @@ public partial class RunEndScreen : Control
     private const float XpAwardAnimationDuration = 1.8f;
 
     private Label _headingLabel = null!;
+    private DynastyShield _dynastyShield = null!;
     private Label _reasonLabel = null!;
     private RichTextLabel _summaryLabel = null!;
     private Label _awardLabel = null!;
@@ -31,6 +32,7 @@ public partial class RunEndScreen : Control
     public override void _Ready()
     {
         _headingLabel = GetNode<Label>("%RunEndHeading");
+        _dynastyShield = GetNode<DynastyShield>("%DynastyShield");
         _reasonLabel = GetNode<Label>("%RunEndReason");
         _summaryLabel = GetNode<RichTextLabel>("%RunSummaryLabel");
         _awardLabel = GetNode<Label>("%AwardLabel");
@@ -112,6 +114,7 @@ public partial class RunEndScreen : Control
 
     private void PresentFinalization(RunFinalization finalization)
     {
+        _dynastyShield.SetDesign(finalization.Summary.ShieldDesign);
         _headingLabel.Text = finalization.Kind == DynastyEndKind.GameOver
             ? "DYNASTY ENDED"
             : "RUN ABANDONED";

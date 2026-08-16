@@ -42,6 +42,7 @@ The repository contains an early playable vertical slice:
 - Dynasty XP calculated as total resolved decrees multiplied by the number of rulers reached.
 - A persistent player profile with idempotent completed-dynasty awards and full dynasty history.
 - A derived lifetime level using 35-percent compounding XP costs, with live projected progress and a dedicated run-end screen that animates awards across level thresholds.
+- A persistent generated dynasty shield drawn from 98,304 readable shape, pattern, color, and charge combinations and reused across Continue, gameplay, run end, and History.
 - Deterministic progression assertions for succession, scoring, levels, saves, profiles, and heir-safe game over.
 
 The current event and deck graph contains 11 editor-authored decks and 136 standalone `.tres` events registered through one stable manifest. This includes the 125-event foundation, four revolt onsets, retained starvation and household situations, and two follow-ups. Final art, audio, complete accessibility settings, playtesting, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
@@ -136,7 +137,7 @@ With a gamepad, tilt the left stick to drag the card and inspect the aligned dec
 
 Control hints show only the last meaningful input type and switch immediately after a click/drag, touch gesture, key press, or deliberate gamepad stick/button input. Mobile starts with Touch hints; desktop starts with Gamepad hints when a controller is already connected, otherwise Keyboard. Connecting a controller selects Gamepad, while disconnecting the active controller falls back only when no replacement remains. Hints pair short text with generic physical-position SVG glyphs instead of assuming one controller brand. Main-menu buttons, Options, and confirmations receive visible focus and support arrow-key or D-pad navigation plus the normal accept button. Escape, controller cancel, and Android Back return from gameplay; in the lobby they close the abandon confirmation, History, or Options first, then exit from the top level.
 
-The gameplay header shows the current turn and reign above projected dynasty XP embedded in the projected lifetime level bar. The main menu shows permanent lifetime XP and level progress; Dynasty History lists finished runs. A no-heir ending or confirmed abandonment makes the current projected XP permanent, then opens the dedicated run-end screen and animates the lifetime bar through any crossed levels.
+The gameplay header pairs the dynasty's generated shield with the current turn and reign above projected dynasty XP embedded in the projected lifetime level bar. The active-run menu repeats that shield beside Continue, while Dynasty History pairs every finished record with its permanent shield. A no-heir ending or confirmed abandonment makes the current projected XP permanent, then opens the dedicated shield-bearing run-end screen and animates the lifetime bar through any crossed levels.
 
 ## Project Map
 

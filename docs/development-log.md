@@ -2,6 +2,42 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Persistent Generated Dynasty Heraldry
+
+Scope:
+
+- Added a version-1 dynasty heraldry generator seeded independently from the canonical stable run ID through SHA-256.
+- Combined eight shield silhouettes, eight field patterns, twelve field colors, twenty-four bold charges, and sixty-four validated field/charge color pairs for `98,304` readable designs.
+- Added the production `DynastyShield` vector control with clipped field geometry, coarse small-size charges, dark outer contour, aged-gold keyline, and pointer pass-through.
+- Persisted the generated five-part design in `GameSession`, autosaves, run summaries, and completed profile records so later generator revisions cannot alter an existing dynasty's identity.
+- Bumped autosaves to version `6` with deterministic version-5 shield migration, and profiles to version `3` with deterministic version-1/2 migration.
+- Added validated Continue metadata so the active-run menu can show the saved shield, turn, and reign without constructing a session.
+- Added the same shield at `50x50` in gameplay, `62x62` beside Continue, `64x64` in scrollable History cards, and `116x116` at run end.
+- Replaced text-only Dynasty History with reverse-chronological shield-bearing cards while preserving ending, date, lifespans, multiplier, and XP.
+- Added a generated Asset Gallery section covering all twenty-four charges, three production sizes, and the complete eight-by-eight shape/pattern matrix.
+- Expanded deterministic tests for frozen GUID fixtures, canonical IDs, combination arithmetic, sampled distribution, color contrast, exact save/profile round trips, schema migration, Continue metadata, and all four UI bindings.
+
+Decisions:
+
+- Heraldry is immutable presentation identity, not kingdom state, and never affects event selection, scoring, or the gameplay RNG stream.
+- Existing version-5 saves and version-1/2 profiles derive the frozen version-1 design from their run ID exactly once; current schemas persist the result explicitly.
+- All sixty-four allowed ordered color pairs retain at least `3:1` contrast against both the base field and its pattern shade.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --path . --audio-driver Dummy --rendering-method gl_compatibility -- --capture-asset-gallery /tmp/opencode/medieval-gallery-heraldry-final-2
+git diff --check
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. Interactive startup and seeded autoplay passed, and all fourteen deterministic checks passed. The renderer-backed gallery produced eleven pages with `37/37` image coverage; manual review confirmed all charges, every shape/pattern pairing, compact readability, field clipping, border layering, and high-contrast color treatment.
+
 ## 2026-08-16: Scored Abandonment and Dedicated Run End
 
 Scope:

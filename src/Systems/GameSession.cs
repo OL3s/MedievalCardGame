@@ -20,6 +20,7 @@ public sealed class GameSession
     public IReadOnlyList<EventChoice> ActiveChoices { get; private set; } = Array.Empty<EventChoice>();
     public int Generation { get; private set; } = 1;
     public string RunId { get; }
+    public DynastyShieldDesign ShieldDesign { get; }
     public ulong RandomSeed { get; }
     public ulong RandomState => _random.State;
     public bool IsGameOver { get; private set; }
@@ -40,6 +41,7 @@ public sealed class GameSession
             randomState: null,
             generation: 1,
             runId: Guid.NewGuid().ToString("D"),
+            shieldDesign: null,
             completedReignLifespans: null,
             lastAppearanceTurns: null,
             appearanceCounts: null)
@@ -52,6 +54,7 @@ public sealed class GameSession
         ulong? randomState,
         int generation,
         string runId,
+        DynastyShieldDesign? shieldDesign,
         IReadOnlyList<int>? completedReignLifespans,
         IReadOnlyDictionary<string, int>? lastAppearanceTurns,
         IReadOnlyDictionary<string, int>? appearanceCounts)
@@ -59,6 +62,11 @@ public sealed class GameSession
         State = state;
         Generation = generation;
         RunId = runId;
+        ShieldDesign = shieldDesign ?? DynastyHeraldry.Generate(runId);
+        if (!DynastyHeraldry.IsValidDesign(ShieldDesign))
+        {
+            throw new ArgumentException("A session requires valid dynasty heraldry.", nameof(shieldDesign));
+        }
 
         if (completedReignLifespans is not null)
         {
@@ -101,7 +109,9 @@ public sealed class GameSession
         GameLog.Info(
             "SESSION",
             $"{(randomState.HasValue ? "Restored" : "Started")} seed={RandomSeed} "
-            + $"rngState={RandomState} reign={Generation}");
+            + $"rngState={RandomState} reign={Generation} "
+            + $"shield={ShieldDesign.Shape}/{ShieldDesign.Pattern}/{ShieldDesign.FieldColor}/"
+            + $"{ShieldDesign.Charge}/{ShieldDesign.ChargeColor}");
         LogStateSnapshot();
     }
 
@@ -111,6 +121,7 @@ public sealed class GameSession
         ulong randomSeed,
         ulong randomState,
         string runId,
+        DynastyShieldDesign shieldDesign,
         IReadOnlyList<int> completedReignLifespans,
         IReadOnlyDictionary<string, int> lastAppearanceTurns,
         IReadOnlyDictionary<string, int> appearanceCounts)
@@ -140,6 +151,7 @@ public sealed class GameSession
             randomState,
             generation,
             runId,
+            shieldDesign,
             completedReignLifespans,
             lastAppearanceTurns,
             appearanceCounts);
@@ -309,7 +321,7 @@ public sealed class GameSession
             throw new InvalidOperationException("A run summary is available only after dynasty game over.");
         }
 
-        return new DynastyRunSummary(RunId, _completedReignLifespans);
+        return new DynastyRunSummary(RunId, _completedReignLifespans, shieldDesign: ShieldDesign);
     }
 
     public DynastyRunSummary GetAbandonedRunSummary()
@@ -323,7 +335,11 @@ public sealed class GameSession
         {
             CurrentReignResolvedDecrees,
         };
-        return new DynastyRunSummary(RunId, lifespans, DynastyEndKind.Abandoned);
+        return new DynastyRunSummary(
+            RunId,
+            lifespans,
+            DynastyEndKind.Abandoned,
+            ShieldDesign);
     }
 
     private bool Present(EventAbstract eventResource)

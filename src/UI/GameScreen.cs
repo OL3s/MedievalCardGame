@@ -48,6 +48,7 @@ public partial class GameScreen : Control
     private Label _deckHeading = null!;
     private Control _choiceHintLayer = null!;
     private EventCard _eventCard = null!;
+    private DynastyShield _dynastyShield = null!;
     private Label _runLabel = null!;
     private ProgressBar _levelProgressBar = null!;
     private Label _xpLabel = null!;
@@ -74,6 +75,7 @@ public partial class GameScreen : Control
         _deckHeading = GetNode<Label>("%DeckHeading");
         _choiceHintLayer = GetNode<Control>("%ChoiceHintLayer");
         _eventCard = GetNode<EventCard>("%EventCard");
+        _dynastyShield = GetNode<DynastyShield>("%DynastyShield");
         _runLabel = GetNode<Label>("%RunLabel");
         _levelProgressBar = GetNode<ProgressBar>("%LevelProgressBar");
         _xpLabel = GetNode<Label>("%XpLabel");
@@ -169,6 +171,7 @@ public partial class GameScreen : Control
         }
 
         _session = Session;
+        _dynastyShield.SetDesign(_session.ShieldDesign);
         _resolvingChoice = false;
         _resultPanel.Visible = false;
         _restartButton.Visible = false;

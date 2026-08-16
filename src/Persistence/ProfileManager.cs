@@ -7,7 +7,7 @@ namespace MedievalCardGame.Persistence;
 
 public sealed class ProfileManager
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -69,7 +69,8 @@ public sealed class ProfileManager
             summary.RunId,
             DateTimeOffset.UtcNow,
             summary.RulerLifespans,
-            endKind: summary.EndKind);
+            endKind: summary.EndKind,
+            shieldDesign: summary.ShieldDesign);
         List<CompletedDynasty> dynasties = profile.CompletedDynasties.ToList();
         dynasties.Add(completed);
         PlayerProfile updated;
@@ -155,13 +156,22 @@ public sealed class ProfileManager
             DynastyEndKind? persistedEndKind = dto.Version == 1
                 ? DynastyEndKind.GameOver
                 : entry.EndKind;
-            if (!Guid.TryParse(entry.RunId, out _)
-                || !runIds.Add(entry.RunId)
+            if (!Guid.TryParse(entry.RunId, out _))
+            {
+                error = "The player profile contains an invalid completed dynasty.";
+                return false;
+            }
+
+            DynastyShieldDesign shieldDesign = dto.Version < 3
+                ? DynastyHeraldry.GenerateVersion1(entry.RunId)
+                : FromDto(entry.Shield);
+            if (!runIds.Add(entry.RunId)
                 || entry.CompletedAtUtc == default
                 || entry.ScoringVersion != CompletedDynasty.CurrentScoringVersion
                 || entry.RulerLifespans is null
                 || persistedEndKind is null
                 || !Enum.IsDefined(persistedEndKind.Value)
+                || !DynastyHeraldry.IsValidDesign(shieldDesign)
                 || entry.RulerLifespans.Count == 0
                 || entry.RulerLifespans
                     .Take(entry.RulerLifespans.Count - 1)
@@ -184,7 +194,8 @@ public sealed class ProfileManager
                     entry.CompletedAtUtc,
                     entry.RulerLifespans,
                     entry.ScoringVersion,
-                    endKind);
+                    endKind,
+                    shieldDesign);
             }
             catch (Exception exception) when (
                 exception is ArgumentException or OverflowException)
@@ -224,8 +235,32 @@ public sealed class ProfileManager
             ScoringVersion = dynasty.ScoringVersion,
             AwardedXp = dynasty.AwardedXp,
             EndKind = dynasty.EndKind,
+            Shield = ToDto(dynasty.ShieldDesign),
         };
     }
+
+    private static DynastyShieldDto ToDto(DynastyShieldDesign design) => new()
+    {
+        Shape = (int)design.Shape,
+        Pattern = (int)design.Pattern,
+        FieldColor = (int)design.FieldColor,
+        Charge = (int)design.Charge,
+        ChargeColor = (int)design.ChargeColor,
+    };
+
+    private static DynastyShieldDesign FromDto(DynastyShieldDto? dto) => dto is null
+        ? new DynastyShieldDesign(
+            (ShieldShape)(-1),
+            (ShieldPattern)(-1),
+            (HeraldicColor)(-1),
+            (HeraldicCharge)(-1),
+            (HeraldicColor)(-1))
+        : new DynastyShieldDesign(
+            (ShieldShape)dto.Shape,
+            (ShieldPattern)dto.Pattern,
+            (HeraldicColor)dto.FieldColor,
+            (HeraldicCharge)dto.Charge,
+            (HeraldicColor)dto.ChargeColor);
 
     private static void TryDeleteFile(string path)
     {

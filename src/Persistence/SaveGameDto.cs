@@ -16,6 +16,8 @@ public sealed class SaveGameDto
     [JsonRequired]
     public string RunId { get; set; } = string.Empty;
 
+    public DynastyShieldDto? Shield { get; set; }
+
     [JsonRequired]
     public List<int> CompletedReignLifespans { get; set; } = new();
 
@@ -51,4 +53,22 @@ public sealed class FactionSaveDto
 
     [JsonRequired]
     public int Loyalty { get; set; }
+}
+
+public sealed class DynastyShieldDto
+{
+    [JsonRequired]
+    public int Shape { get; set; }
+
+    [JsonRequired]
+    public int Pattern { get; set; }
+
+    [JsonRequired]
+    public int FieldColor { get; set; }
+
+    [JsonRequired]
+    public int Charge { get; set; }
+
+    [JsonRequired]
+    public int ChargeColor { get; set; }
 }

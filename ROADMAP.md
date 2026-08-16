@@ -49,6 +49,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Show turn/reign context, projected dynasty XP inside the level bar, and projected level progress during play.
 - [x] Show an ordered ruler breakdown, final multiplier, awarded XP, and lifetime level progress at dynasty end.
 - [x] Add a main-menu lifetime level bar and browsable completed-dynasty history.
+- [x] Generate and persist a high-variety dynasty shield identity across Continue, gameplay, run end, and History.
 - [x] Keep settings reset, content stalls, and autoplay from granting or deleting profile progression; confirmed abandonment awards the current projected dynasty XP.
 - [x] Add deterministic tests for reign boundaries, scoring, levels, save/profile validation, duplicate-award prevention, and heir-safe death.
 - [ ] Validate the complete new run -> heir -> succession -> no-heir death -> XP award -> history flow through the interactive UI.

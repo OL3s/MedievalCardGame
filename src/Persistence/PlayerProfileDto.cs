@@ -30,4 +30,6 @@ public sealed class CompletedDynastyDto
     public long AwardedXp { get; set; }
 
     public DynastyEndKind? EndKind { get; set; }
+
+    public DynastyShieldDto? Shield { get; set; }
 }

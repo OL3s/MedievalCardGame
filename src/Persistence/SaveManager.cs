@@ -10,7 +10,7 @@ namespace MedievalCardGame.Persistence;
 
 public sealed class SaveManager
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -29,6 +29,25 @@ public sealed class SaveManager
     public bool HasValidSave(ContentCatalog catalog, out string error)
     {
         return TryReadAndValidate(catalog, out _, out error);
+    }
+
+    public bool TryGetContinueRunInfo(
+        ContentCatalog catalog,
+        out ContinueRunInfo? runInfo,
+        out string error)
+    {
+        runInfo = null;
+        if (!TryReadAndValidate(catalog, out ValidatedSave? save, out error) || save is null)
+        {
+            return false;
+        }
+
+        runInfo = new ContinueRunInfo(
+            save.Dto.RunId,
+            save.Dto.CurrentTurn,
+            save.Dto.Generation,
+            save.ShieldDesign);
+        return true;
     }
 
     public bool TryLoad(ContentCatalog catalog, out GameSession? session, out string error)
@@ -51,6 +70,7 @@ public sealed class SaveManager
             save.Dto.RandomSeed,
             save.Dto.RandomState,
             save.Dto.RunId,
+            save.ShieldDesign,
             save.Dto.CompletedReignLifespans,
             save.Dto.LastAppearanceTurns,
             save.Dto.AppearanceCounts);
@@ -73,6 +93,7 @@ public sealed class SaveManager
             CurrentTurn = session.State.CurrentTurn,
             Generation = session.Generation,
             RunId = session.RunId,
+            Shield = ToDto(session.ShieldDesign),
             CompletedReignLifespans = session.GetCompletedReignLifespansSnapshot().ToList(),
             RandomSeed = session.RandomSeed,
             RandomState = session.RandomState,
@@ -219,7 +240,7 @@ public sealed class SaveManager
             return false;
         }
 
-        if (dto is null || dto.Version != CurrentVersion)
+        if (dto is null || dto.Version is < 5 or > CurrentVersion)
         {
             error = "The saved run uses an unsupported version.";
             return false;
@@ -237,6 +258,15 @@ public sealed class SaveManager
             || dto.CompletedReignLifespans.Any(lifespan => lifespan <= 0))
         {
             error = "The saved run has invalid reign history.";
+            return false;
+        }
+
+        DynastyShieldDesign shieldDesign = dto.Version == 5
+            ? DynastyHeraldry.GenerateVersion1(dto.RunId)
+            : FromDto(dto.Shield);
+        if (!DynastyHeraldry.IsValidDesign(shieldDesign))
+        {
+            error = "The saved run has invalid dynasty heraldry.";
             return false;
         }
 
@@ -294,7 +324,7 @@ public sealed class SaveManager
             return false;
         }
 
-        save = new ValidatedSave(dto, resources, factions, decks, events);
+        save = new ValidatedSave(dto, shieldDesign, resources, factions, decks, events);
         return true;
     }
 
@@ -442,10 +472,40 @@ public sealed class SaveManager
         }
     }
 
+    private static DynastyShieldDto ToDto(DynastyShieldDesign design) => new()
+    {
+        Shape = (int)design.Shape,
+        Pattern = (int)design.Pattern,
+        FieldColor = (int)design.FieldColor,
+        Charge = (int)design.Charge,
+        ChargeColor = (int)design.ChargeColor,
+    };
+
+    private static DynastyShieldDesign FromDto(DynastyShieldDto? dto) => dto is null
+        ? new DynastyShieldDesign(
+            (ShieldShape)(-1),
+            (ShieldPattern)(-1),
+            (HeraldicColor)(-1),
+            (HeraldicCharge)(-1),
+            (HeraldicColor)(-1))
+        : new DynastyShieldDesign(
+            (ShieldShape)dto.Shape,
+            (ShieldPattern)dto.Pattern,
+            (HeraldicColor)dto.FieldColor,
+            (HeraldicCharge)dto.Charge,
+            (HeraldicColor)dto.ChargeColor);
+
     private sealed record ValidatedSave(
         SaveGameDto Dto,
+        DynastyShieldDesign ShieldDesign,
         IReadOnlyDictionary<KingdomResourceId, int> Resources,
         IReadOnlyDictionary<FactionId, Vector2I> Factions,
         IReadOnlyList<DeckResource> ActiveDecks,
         IReadOnlyList<EventAbstract> QueuedEvents);
 }
+
+public sealed record ContinueRunInfo(
+    string RunId,
+    int CurrentTurn,
+    int Generation,
+    DynastyShieldDesign ShieldDesign);

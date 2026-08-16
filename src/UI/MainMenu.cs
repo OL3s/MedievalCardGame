@@ -2,6 +2,7 @@ using Godot;
 using MedievalCardGame.Application;
 using MedievalCardGame.Diagnostics;
 using MedievalCardGame.Domain;
+using MedievalCardGame.Persistence;
 
 namespace MedievalCardGame.UI;
 
@@ -14,6 +15,7 @@ public partial class MainMenu : Control
     public event Action? ExitRequested;
 
     public bool ContinueAvailable { get; set; }
+    public ContinueRunInfo? ContinueRunInfo { get; set; }
     public bool FocusDevToolsOnReady { get; set; }
     public string StatusText { get; set; } = string.Empty;
     public PlayerProfile Profile { get; set; } = PlayerProfile.Empty;
@@ -44,7 +46,10 @@ public partial class MainMenu : Control
     private ProgressBar _profileProgressBar = null!;
     private Label _profileLevelLabel = null!;
     private Label _profileXpLabel = null!;
-    private RichTextLabel _historyText = null!;
+    private Control _activeRunIdentity = null!;
+    private DynastyShield _activeRunShield = null!;
+    private Label _activeRunLabel = null!;
+    private VBoxContainer _historyEntries = null!;
     private RichTextLabel _navigationHint = null!;
     private BaseButton[] _mainControls = Array.Empty<BaseButton>();
     private BaseButton[] _optionsControls = Array.Empty<BaseButton>();
@@ -77,7 +82,10 @@ public partial class MainMenu : Control
         _profileProgressBar = GetNode<ProgressBar>("%ProfileProgressBar");
         _profileLevelLabel = GetNode<Label>("%ProfileLevelLabel");
         _profileXpLabel = GetNode<Label>("%ProfileXpLabel");
-        _historyText = GetNode<RichTextLabel>("%HistoryText");
+        _activeRunIdentity = GetNode<Control>("%ActiveRunIdentity");
+        _activeRunShield = GetNode<DynastyShield>("%ActiveRunShield");
+        _activeRunLabel = GetNode<Label>("%ActiveRunLabel");
+        _historyEntries = GetNode<VBoxContainer>("%HistoryEntries");
         _navigationHint = GetNode<RichTextLabel>("%NavigationHint");
         _mainControls =
         [
@@ -104,6 +112,12 @@ public partial class MainMenu : Control
         _continueButton.Visible = ContinueAvailable;
         _abandonRunButton.Visible = ContinueAvailable;
         _newRunButton.Visible = !ContinueAvailable;
+        _activeRunIdentity.Visible = ContinueAvailable && ContinueRunInfo is not null;
+        if (ContinueRunInfo is not null)
+        {
+            _activeRunShield.SetDesign(ContinueRunInfo.ShieldDesign);
+            _activeRunLabel.Text = $"CURRENT DYNASTY\nTURN {ContinueRunInfo.CurrentTurn}  ·  REIGN {ContinueRunInfo.Generation}";
+        }
         _continueButton.CustomMinimumSize = new Vector2(0.0f, 78.0f);
         _newRunButton.CustomMinimumSize = new Vector2(0.0f, 78.0f);
         _statusLabel.Text = StatusText;
@@ -349,22 +363,77 @@ public partial class MainMenu : Control
     {
         if (Profile.CompletedDynasties.Count == 0)
         {
-            _historyText.Text = "No completed dynasties yet.";
+            Label emptyLabel = new()
+            {
+                Text = "No completed dynasties yet.",
+                HorizontalAlignment = HorizontalAlignment.Center,
+            };
+            emptyLabel.AddThemeColorOverride("font_color", new Color("d1bea0"));
+            emptyLabel.AddThemeFontSizeOverride("font_size", 16);
+            _historyEntries.AddChild(emptyLabel);
             return;
         }
 
-        _historyText.Text = string.Join(
-            "\n\n",
-            Profile.CompletedDynasties.Reverse().Select((dynasty, reverseIndex) =>
-            {
-                int dynastyNumber = Profile.CompletedDynasties.Count - reverseIndex;
-                string lifespans = string.Join(" → ", dynasty.RulerLifespans);
-                string ending = dynasty.EndKind == DynastyEndKind.Abandoned
-                    ? "ABANDONED"
-                    : "DYNASTY ENDED";
-                return $"DYNASTY {dynastyNumber} · {ending} · {dynasty.CompletedAtUtc:yyyy-MM-dd}\n"
-                    + $"{lifespans}\n"
-                    + $"{dynasty.TotalDecrees} decrees ×{dynasty.RulerCount} = {dynasty.AwardedXp:N0} XP";
-            }));
+        foreach ((CompletedDynasty dynasty, int reverseIndex) in Profile.CompletedDynasties
+                     .Reverse()
+                     .Select((dynasty, index) => (dynasty, index)))
+        {
+            int dynastyNumber = Profile.CompletedDynasties.Count - reverseIndex;
+            _historyEntries.AddChild(CreateHistoryEntry(dynasty, dynastyNumber));
+        }
+    }
+
+    private static Control CreateHistoryEntry(CompletedDynasty dynasty, int dynastyNumber)
+    {
+        PanelContainer panel = new();
+        panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color("17110e"),
+            BorderColor = new Color("5c4328"),
+            BorderWidthLeft = 1,
+            BorderWidthTop = 1,
+            BorderWidthRight = 1,
+            BorderWidthBottom = 1,
+            CornerRadiusTopLeft = 10,
+            CornerRadiusTopRight = 10,
+            CornerRadiusBottomRight = 10,
+            CornerRadiusBottomLeft = 10,
+        });
+
+        MarginContainer margin = new();
+        margin.AddThemeConstantOverride("margin_left", 12);
+        margin.AddThemeConstantOverride("margin_top", 10);
+        margin.AddThemeConstantOverride("margin_right", 12);
+        margin.AddThemeConstantOverride("margin_bottom", 10);
+        panel.AddChild(margin);
+
+        HBoxContainer row = new();
+        row.AddThemeConstantOverride("separation", 12);
+        margin.AddChild(row);
+        DynastyShield shield = new()
+        {
+            Name = "DynastyShield",
+            CustomMinimumSize = new Vector2(64.0f, 64.0f),
+        };
+        shield.SetDesign(dynasty.ShieldDesign);
+        row.AddChild(shield);
+
+        string lifespans = string.Join(" → ", dynasty.RulerLifespans);
+        string ending = dynasty.EndKind == DynastyEndKind.Abandoned
+            ? "ABANDONED"
+            : "DYNASTY ENDED";
+        Label text = new()
+        {
+            Text = $"DYNASTY {dynastyNumber} · {ending} · {dynasty.CompletedAtUtc:yyyy-MM-dd}\n"
+                + $"{lifespans}\n"
+                + $"{dynasty.TotalDecrees} decrees ×{dynasty.RulerCount} = {dynasty.AwardedXp:N0} XP",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            VerticalAlignment = VerticalAlignment.Center,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        text.AddThemeColorOverride("font_color", new Color("d1bea0"));
+        text.AddThemeFontSizeOverride("font_size", 14);
+        row.AddChild(text);
+        return panel;
     }
 }

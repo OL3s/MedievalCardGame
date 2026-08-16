@@ -30,6 +30,7 @@ public sealed class CompletedDynasty
 
     public string RunId { get; }
     public DynastyEndKind EndKind { get; }
+    public DynastyShieldDesign ShieldDesign { get; }
     public DateTimeOffset CompletedAtUtc { get; }
     public IReadOnlyList<int> RulerLifespans { get; }
     public int ScoringVersion { get; }
@@ -42,7 +43,8 @@ public sealed class CompletedDynasty
         DateTimeOffset completedAtUtc,
         IEnumerable<int> rulerLifespans,
         int scoringVersion = CurrentScoringVersion,
-        DynastyEndKind endKind = DynastyEndKind.GameOver)
+        DynastyEndKind endKind = DynastyEndKind.GameOver,
+        DynastyShieldDesign? shieldDesign = null)
     {
         if (!Guid.TryParse(runId, out _))
         {
@@ -67,6 +69,11 @@ public sealed class CompletedDynasty
 
         RunId = runId;
         EndKind = endKind;
+        ShieldDesign = shieldDesign ?? DynastyHeraldry.Generate(runId);
+        if (!DynastyHeraldry.IsValidDesign(ShieldDesign))
+        {
+            throw new ArgumentException("A finished dynasty requires valid heraldry.", nameof(shieldDesign));
+        }
         CompletedAtUtc = completedAtUtc.ToUniversalTime();
         RulerLifespans = lifespans;
         ScoringVersion = scoringVersion;

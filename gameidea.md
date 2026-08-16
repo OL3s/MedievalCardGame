@@ -674,6 +674,22 @@ LevelCost(level) = round(100 x 1.35^(level - 1))
 
 The player GUI shows the level number and progress toward the next threshold. During a run it previews lifetime progression using the current projected dynasty award. XP becomes permanent when the dynasty ends through a ruler death without an heir or confirmed abandonment.
 
+DYNASTY HERALDRY
+
+Each dynasty receives one generated shield when its run is created. The shield is part of the dynasty's persistent identity and never changes during succession or after entering history.
+
+The version-1 generator combines:
+
+- 8 shield shapes
+- 8 field patterns
+- 12 field colors
+- 24 bold medieval charges
+- A contrasting charge color selected from 64 readable field/charge pairs
+
+Shape x Pattern x Field Color x Charge x Charge Color produces 98,304 readable combinations. Charges use crowns, beasts, weapons, towers, celestial, religious, maritime, and agrarian symbols that remain recognizable in the compact gameplay header.
+
+The generated design appears with Continue, in the gameplay header, on the run-end chronicle, and beside the completed dynasty in History. Heraldry is presentation identity only: it does not affect event selection, kingdom state, scoring, or gameplay RNG.
+
 
 DEATH AND SUCCESSION EVENTS
 
@@ -1163,6 +1179,7 @@ Other:
 - Current turn
 - Current reign
 - Stable dynasty run ID
+- Generated dynasty shield shape, field pattern/color, and charge/color
 - Completed ruler lifespans
 - Event RNG seed and state
 - Last event appearance turns for cooldowns

@@ -4,6 +4,7 @@ public sealed class DynastyRunSummary
 {
     public string RunId { get; }
     public DynastyEndKind EndKind { get; }
+    public DynastyShieldDesign ShieldDesign { get; }
     public IReadOnlyList<int> RulerLifespans { get; }
     public int RulerCount => RulerLifespans.Count;
     public long TotalDecrees { get; }
@@ -12,7 +13,8 @@ public sealed class DynastyRunSummary
     public DynastyRunSummary(
         string runId,
         IEnumerable<int> rulerLifespans,
-        DynastyEndKind endKind = DynastyEndKind.GameOver)
+        DynastyEndKind endKind = DynastyEndKind.GameOver,
+        DynastyShieldDesign? shieldDesign = null)
     {
         if (!Guid.TryParse(runId, out _))
         {
@@ -32,6 +34,11 @@ public sealed class DynastyRunSummary
 
         RunId = runId;
         EndKind = endKind;
+        ShieldDesign = shieldDesign ?? DynastyHeraldry.Generate(runId);
+        if (!DynastyHeraldry.IsValidDesign(ShieldDesign))
+        {
+            throw new ArgumentException("A finished dynasty requires valid heraldry.", nameof(shieldDesign));
+        }
         RulerLifespans = lifespans;
         TotalDecrees = lifespans.Aggregate(0L, (total, lifespan) => checked(total + lifespan));
         AwardedXp = DynastyProgression.CalculateDynastyXp(TotalDecrees, RulerCount);

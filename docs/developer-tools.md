@@ -19,6 +19,7 @@ The asset gallery recursively discovers SVG, PNG, JPEG, and WebP files under `re
 
 | Category | Gallery presentation |
 | --- | --- |
+| Dynasty heraldry | All 24 production charges, compact/large run-context sizes, and every shape × field-pattern pairing through `DynastyShield` |
 | Resource sheets | Native `640x128` strip and five production `ResourceIndicator` states |
 | Indicator focus | Default, focused, and unfocused production states for a faction and resource |
 | Resource consequences | Every resource with one-third, two-thirds, and full-segment gains/losses |

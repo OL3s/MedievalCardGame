@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Godot;
 using MedievalCardGame.Application;
 using MedievalCardGame.Content;
@@ -27,6 +28,7 @@ public static class ProgressionTestRunner
             ("level curve", TestLevelCurve),
             ("progression CLI contract", TestCommandLineContract),
             ("dynasty lifecycle and scoring", TestDynastyLifecycle),
+            ("deterministic dynasty heraldry", TestDynastyHeraldry),
             ("abandonment scoring and finalization", TestAbandonmentFinalization),
             ("heir-safe game over", TestHeirSafeGameOver),
             ("terminal content validation", TestTerminalContentValidation),
@@ -138,6 +140,80 @@ public static class ProgressionTestRunner
 
         Assert(threw, "Game over must reject an active heir.");
         Assert(!session.IsGameOver, "Rejected game over mutated terminal state.");
+    }
+
+    private static void TestDynastyHeraldry()
+    {
+        AssertEqual(DynastyHeraldry.Version1ShapeCount, Enum.GetValues<ShieldShape>().Length, "v1 shape count");
+        AssertEqual(DynastyHeraldry.Version1PatternCount, Enum.GetValues<ShieldPattern>().Length, "v1 pattern count");
+        AssertEqual(DynastyHeraldry.Version1ColorCount, Enum.GetValues<HeraldicColor>().Length, "v1 color count");
+        AssertEqual(DynastyHeraldry.Version1ChargeCount, Enum.GetValues<HeraldicCharge>().Length, "v1 charge count");
+        int expectedCombinations = DynastyHeraldry.Version1ShapeCount
+            * DynastyHeraldry.Version1PatternCount
+            * DynastyHeraldry.Version1ChargeCount
+            * ((4 * 8) + (8 * 4));
+        AssertEqual(expectedCombinations, DynastyHeraldry.CombinationCount, "heraldry combination count");
+        AssertEqual(
+            new DynastyShieldDesign(
+                ShieldShape.Heater,
+                ShieldPattern.Fess,
+                HeraldicColor.PaleBlue,
+                HeraldicCharge.Anchor,
+                HeraldicColor.Navy),
+            DynastyHeraldry.Generate("00000000-0000-0000-0000-000000000001"),
+            "first frozen heraldry fixture");
+        AssertEqual(
+            new DynastyShieldDesign(
+                ShieldShape.Swiss,
+                ShieldPattern.Bend,
+                HeraldicColor.Umber,
+                HeraldicCharge.Star,
+                HeraldicColor.PaleBlue),
+            DynastyHeraldry.Generate("01234567-89ab-cdef-0123-456789abcdef"),
+            "second frozen heraldry fixture");
+        AssertEqual(
+            DynastyHeraldry.Generate("01234567-89AB-CDEF-0123-456789ABCDEF"),
+            DynastyHeraldry.Generate("{01234567-89ab-cdef-0123-456789abcdef}"),
+            "canonical run ID heraldry");
+
+        HashSet<DynastyShieldDesign> designs = new();
+        HashSet<ShieldShape> shapes = new();
+        HashSet<ShieldPattern> patterns = new();
+        HashSet<HeraldicCharge> charges = new();
+        for (int index = 0; index < 2_048; index++)
+        {
+            DynastyShieldDesign design = DynastyHeraldry.Generate(
+                new Guid(index, 0, 0, new byte[8]).ToString("D"));
+            Assert(DynastyHeraldry.HasReadableContrast(design), "Generated shield lacks contrast.");
+            designs.Add(design);
+            shapes.Add(design.Shape);
+            patterns.Add(design.Pattern);
+            charges.Add(design.Charge);
+        }
+
+        Assert(designs.Count >= 1_950, "Generated shield sample has excessive collisions.");
+        AssertEqual(Enum.GetValues<ShieldShape>().Length, shapes.Count, "sampled shield shapes");
+        AssertEqual(Enum.GetValues<ShieldPattern>().Length, patterns.Count, "sampled shield patterns");
+        AssertEqual(Enum.GetValues<HeraldicCharge>().Length, charges.Count, "sampled shield charges");
+
+        foreach (HeraldicColor fieldColor in Enum.GetValues<HeraldicColor>())
+        {
+            foreach (HeraldicColor chargeColor in Enum.GetValues<HeraldicColor>())
+            {
+                DynastyShieldDesign design = new(
+                    ShieldShape.Heater,
+                    ShieldPattern.Saltire,
+                    fieldColor,
+                    HeraldicCharge.Crown,
+                    chargeColor);
+                if (DynastyHeraldry.HasReadableContrast(design))
+                {
+                    Assert(
+                        DynastyShield.CalculateMinimumContrast(design) >= 3.0,
+                        $"Low-contrast heraldry pair: {fieldColor}/{chargeColor}");
+                }
+            }
+        }
     }
 
     private static void TestAbandonmentFinalization()
@@ -254,12 +330,19 @@ public static class ProgressionTestRunner
             session.ApplySuccession(Array.Empty<string>(), null, null);
             state.AdvanceTurn();
 
+            DynastyShieldDesign persistedShield = new(
+                ShieldShape.Banner,
+                ShieldPattern.Saltire,
+                HeraldicColor.Ivory,
+                HeraldicCharge.Ship,
+                HeraldicColor.Navy);
             GameSession persistedSession = GameSession.Restore(
                 state,
                 session.Generation,
                 session.RandomSeed,
                 session.RandomState,
                 session.RunId,
+                persistedShield,
                 session.GetCompletedReignLifespansSnapshot(),
                 new Dictionary<string, int>(StringComparer.Ordinal)
                 {
@@ -272,12 +355,24 @@ public static class ProgressionTestRunner
 
             SaveManager manager = new(savePath);
             Assert(manager.SaveBetweenTurns(persistedSession, out string saveError), saveError);
+            Assert(
+                manager.TryGetContinueRunInfo(
+                    catalog,
+                    out ContinueRunInfo? continueRunInfo,
+                    out string continueError),
+                continueError);
+            Assert(continueRunInfo is not null, "Validated Continue metadata was null.");
+            AssertEqual(persistedSession.RunId, continueRunInfo!.RunId, "Continue run ID");
+            AssertEqual(persistedSession.State.CurrentTurn, continueRunInfo.CurrentTurn, "Continue turn");
+            AssertEqual(persistedSession.Generation, continueRunInfo.Generation, "Continue reign");
+            AssertEqual(persistedSession.ShieldDesign, continueRunInfo.ShieldDesign, "Continue shield");
             Assert(manager.TryLoad(catalog, out GameSession? restored, out string loadError), loadError);
             Assert(restored is not null, "The restored session was null.");
             AssertEqual(persistedSession.RunId, restored!.RunId, "run ID");
             AssertEqual(persistedSession.Generation, restored.Generation, "restored reign");
             AssertSequence(restored.GetCompletedReignLifespansSnapshot(), 12);
             AssertEqual(persistedSession.ProjectedDynastyXp, restored.ProjectedDynastyXp, "restored XP");
+            AssertEqual(persistedSession.ShieldDesign, restored.ShieldDesign, "restored shield");
             AssertEqual(-150, restored.State.GetResource(KingdomResourceId.Food), "restored resource debt");
             AssertEqual(
                 -40,
@@ -298,6 +393,15 @@ public static class ProgressionTestRunner
 
             SaveGameDto invalid = JsonSerializer.Deserialize<SaveGameDto>(
                 System.IO.File.ReadAllText(savePath))!;
+            invalid.Version = 5;
+            invalid.Shield = null;
+            System.IO.File.WriteAllText(savePath, JsonSerializer.Serialize(invalid));
+            Assert(manager.TryLoad(catalog, out GameSession? migrated, out string migrationError), migrationError);
+            AssertEqual(
+                DynastyHeraldry.Generate(persistedSession.RunId),
+                migrated!.ShieldDesign,
+                "version-5 shield migration");
+
             invalid.Version = 4;
             System.IO.File.WriteAllText(savePath, JsonSerializer.Serialize(invalid));
             Assert(
@@ -305,6 +409,28 @@ public static class ProgressionTestRunner
                 "The save manager accepted the signed-Loyalty save version.");
 
             invalid.Version = SaveManager.CurrentVersion;
+            invalid.Shield = null;
+            System.IO.File.WriteAllText(savePath, JsonSerializer.Serialize(invalid));
+            Assert(
+                !manager.HasValidSave(catalog, out _),
+                "The current save version accepted missing dynasty heraldry.");
+
+            invalid.Shield = new DynastyShieldDto
+            {
+                Shape = (int)persistedSession.ShieldDesign.Shape,
+                Pattern = (int)persistedSession.ShieldDesign.Pattern,
+                FieldColor = (int)persistedSession.ShieldDesign.FieldColor,
+                Charge = (int)persistedSession.ShieldDesign.Charge,
+                ChargeColor = (int)persistedSession.ShieldDesign.ChargeColor,
+            };
+            string validCurrentJson = JsonSerializer.Serialize(invalid);
+            JsonObject partialShieldSave = JsonNode.Parse(validCurrentJson)!.AsObject();
+            partialShieldSave["Shield"]!.AsObject().Remove("Shape");
+            System.IO.File.WriteAllText(savePath, partialShieldSave.ToJsonString());
+            Assert(
+                !manager.HasValidSave(catalog, out _),
+                "The current save version accepted a partial dynasty shield.");
+
             invalid.CompletedReignLifespans[0] = 0;
             System.IO.File.WriteAllText(savePath, JsonSerializer.Serialize(invalid));
             Assert(
@@ -986,7 +1112,16 @@ public static class ProgressionTestRunner
         {
             string profilePath = System.IO.Path.Combine(directory, "profile.json");
             ProfileManager manager = new(profilePath);
-            DynastyRunSummary summary = new(Guid.NewGuid().ToString("D"), new[] { 59, 24, 40 });
+            DynastyShieldDesign persistedShield = new(
+                ShieldShape.Round,
+                ShieldPattern.Chevron,
+                HeraldicColor.Forest,
+                HeraldicCharge.Stag,
+                HeraldicColor.Gold);
+            DynastyRunSummary summary = new(
+                Guid.NewGuid().ToString("D"),
+                new[] { 59, 24, 40 },
+                shieldDesign: persistedShield);
 
             Assert(
                 manager.Award(summary, out PlayerProfile first, out bool firstAwarded, out string firstError),
@@ -1005,6 +1140,7 @@ public static class ProgressionTestRunner
             Assert(reloadedManager.TryLoad(out PlayerProfile reloaded, out string loadError), loadError);
             AssertEqual(369L, reloaded.LifetimeXp, "reloaded lifetime XP");
             AssertSequence(reloaded.CompletedDynasties[0].RulerLifespans, 59, 24, 40);
+            AssertEqual(summary.ShieldDesign, reloaded.CompletedDynasties[0].ShieldDesign, "profile shield");
 
             PlayerProfileDto versionOne = JsonSerializer.Deserialize<PlayerProfileDto>(
                 System.IO.File.ReadAllText(profilePath))!;
@@ -1012,9 +1148,27 @@ public static class ProgressionTestRunner
             System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
             Assert(
                 !reloadedManager.TryLoad(out _, out _),
-                "A version-2 profile accepted a missing ending kind.");
+                "A version-3 profile accepted a missing ending kind.");
+
+            versionOne.CompletedDynasties[0].EndKind = DynastyEndKind.GameOver;
+            versionOne.CompletedDynasties[0].Shield = null;
+            System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
+            Assert(
+                !reloadedManager.TryLoad(out _, out _),
+                "A version-3 profile accepted missing dynasty heraldry.");
+
+            versionOne.Version = 2;
+            System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
+            Assert(
+                reloadedManager.TryLoad(out PlayerProfile versionTwo, out string versionTwoError),
+                versionTwoError);
+            AssertEqual(
+                DynastyHeraldry.Generate(summary.RunId),
+                versionTwo.CompletedDynasties[0].ShieldDesign,
+                "version-2 shield migration");
 
             versionOne.Version = 1;
+            versionOne.CompletedDynasties[0].EndKind = null;
             System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
             Assert(
                 reloadedManager.TryLoad(out PlayerProfile migrated, out string migrationError),
@@ -1061,18 +1215,31 @@ public static class ProgressionTestRunner
         Assert(!menu.GetNode<Button>("%HistoryButton").Disabled, "Dynasty History remained disabled.");
         menu.GetNode<Button>("%HistoryButton").EmitSignal(BaseButton.SignalName.Pressed);
         Assert(menu.GetNode<PanelContainer>("%HistoryPanel").Visible, "Dynasty History did not open.");
+        VBoxContainer historyEntries = menu.GetNode<VBoxContainer>("%HistoryEntries");
+        AssertEqual(1, historyEntries.GetChildCount(), "history shield entry count");
         Assert(
-            menu.GetNode<RichTextLabel>("%HistoryText").Text.Contains("369 XP", StringComparison.Ordinal),
-            "Dynasty History omitted the completed award.");
+            historyEntries.GetChild(0).FindChild("DynastyShield", recursive: true, owned: false)
+                is DynastyShield,
+            "Dynasty History omitted the completed shield.");
         tree.Root.RemoveChild(menu);
         menu.Free();
 
         MainMenu activeRunMenu = mainMenuScene.Instantiate<MainMenu>();
         activeRunMenu.ContinueAvailable = true;
+        activeRunMenu.ContinueRunInfo = new ContinueRunInfo(
+            "00000000-0000-0000-0000-000000000001",
+            12,
+            2,
+            DynastyHeraldry.Generate("00000000-0000-0000-0000-000000000001"));
         tree.Root.AddChild(activeRunMenu);
         Assert(activeRunMenu.GetNode<Button>("%ContinueButton").Visible, "Continue was hidden.");
         Assert(activeRunMenu.GetNode<Button>("%AbandonRunButton").Visible, "Abandon was hidden.");
         Assert(!activeRunMenu.GetNode<Button>("%NewRunButton").Visible, "New Run remained visible.");
+        Assert(activeRunMenu.GetNode<Control>("%ActiveRunIdentity").Visible, "Active shield row was hidden.");
+        AssertEqual(
+            DynastyHeraldry.Generate(activeRunMenu.ContinueRunInfo.RunId),
+            activeRunMenu.GetNode<DynastyShield>("%ActiveRunShield").Design,
+            "Continue shield design");
         activeRunMenu.GetNode<Button>("%AbandonRunButton").EmitSignal(BaseButton.SignalName.Pressed);
         Assert(
             activeRunMenu.GetNode<Control>("%AbandonRunConfirmation").Visible,
@@ -1082,11 +1249,16 @@ public static class ProgressionTestRunner
 
         GameScreen gameScreen = gameScreenScene!.Instantiate<GameScreen>();
         gameScreen.Profile = profile;
-        gameScreen.Session = new GameSession(LoadProductionCatalog().CreateInitialState(), randomSeed: 42);
+        GameSession gameSession = new(LoadProductionCatalog().CreateInitialState(), randomSeed: 42);
+        gameScreen.Session = gameSession;
         tree.Root.AddChild(gameScreen);
         AssertEqual("LV 3", gameScreen.GetNode<Label>("%LevelLabel").Text, "game level label");
         AssertEqual("TURN 1  ·  REIGN 1", gameScreen.GetNode<Label>("%RunLabel").Text, "game run label");
         AssertEqual("0 XP", gameScreen.GetNode<Label>("%XpLabel").Text, "game XP bar label");
+        AssertEqual(
+            DynastyHeraldry.Generate(gameSession.RunId),
+            gameScreen.GetNode<DynastyShield>("%DynastyShield").Design,
+            "gameplay shield design");
         Assert(
             !gameScreen.GetNode<TextureButton>("%MenuButton").Visible,
             "The gameplay header menu button should remain hidden.");
@@ -1112,6 +1284,10 @@ public static class ProgressionTestRunner
         tree.Root.AddChild(runEndScreen);
         AssertEqual("DYNASTY ENDED", runEndScreen.GetNode<Label>("%RunEndHeading").Text, "run-end heading");
         AssertEqual("+369 XP", runEndScreen.GetNode<Label>("%AwardLabel").Text, "run-end award");
+        AssertEqual(
+            DynastyHeraldry.Generate(summary.RunId),
+            runEndScreen.GetNode<DynastyShield>("%DynastyShield").Design,
+            "run-end shield design");
         runEndScreen._Process(2.0);
         AssertEqual("LV 3", runEndScreen.GetNode<Label>("%LevelLabel").Text, "run-end level");
         AssertEqual(134.0, runEndScreen.GetNode<ProgressBar>("%LevelProgressBar").Value, "run-end XP bar");

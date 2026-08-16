@@ -1,7 +1,8 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/UI/MainMenu.cs" id="1_menu"]
 [ext_resource type="Texture2D" path="res://assets/icons/factions/ruler.svg" id="2_ruler"]
+[ext_resource type="Script" path="res://src/UI/DynastyShield.cs" id="3_shield"]
 
 [sub_resource type="StyleBoxFlat" id="Style_menu_panel"]
 bg_color = Color(0.09, 0.066, 0.052, 0.98)
@@ -263,6 +264,27 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="ActiveRunIdentity" type="HBoxContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ActiveRunShield" type="Control" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices/ActiveRunIdentity"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(62, 62)
+layout_mode = 2
+script = ExtResource("3_shield")
+
+[node name="ActiveRunLabel" type="Label" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices/ActiveRunIdentity"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.67, 0.52, 1)
+theme_override_font_sizes/font_size = 14
+text = "CURRENT DYNASTY\nTURN 1  ·  REIGN 1"
+vertical_alignment = 1
+
 [node name="ContinueButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -449,15 +471,18 @@ theme_override_font_sizes/font_size = 25
 text = "DYNASTY HISTORY"
 horizontal_alignment = 1
 
-[node name="HistoryText" type="RichTextLabel" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel/HistoryVBox"]
+[node name="HistoryScroll" type="ScrollContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel/HistoryVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 290)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/default_color = Color(0.82, 0.75, 0.63, 1)
-theme_override_font_sizes/normal_font_size = 16
-text = "No completed dynasties yet."
-scroll_active = true
+horizontal_scroll_mode = 0
+
+[node name="HistoryEntries" type="VBoxContainer" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel/HistoryVBox/HistoryScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="HistoryBackButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/HistoryPanel/HistoryVBox"]
 unique_name_in_owner = true

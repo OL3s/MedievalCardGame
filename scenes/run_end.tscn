@@ -1,7 +1,7 @@
 [gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/UI/RunEndScreen.cs" id="1_screen"]
-[ext_resource type="Texture2D" path="res://assets/icons/factions/ruler.svg" id="2_ruler"]
+[ext_resource type="Script" path="res://src/UI/DynastyShield.cs" id="2_shield"]
 
 [sub_resource type="StyleBoxFlat" id="Style_panel"]
 bg_color = Color(0.09, 0.066, 0.052, 0.98)
@@ -137,12 +137,12 @@ custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="RulerMark" type="TextureRect" parent="SafeArea/MainColumn"]
-custom_minimum_size = Vector2(0, 116)
+[node name="DynastyShield" type="Control" parent="SafeArea/MainColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(116, 116)
 layout_mode = 2
-texture = ExtResource("2_ruler")
-expand_mode = 1
-stretch_mode = 5
+size_flags_horizontal = 4
+script = ExtResource("2_shield")
 
 [node name="RunEndHeading" type="Label" parent="SafeArea/MainColumn"]
 unique_name_in_owner = true

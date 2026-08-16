@@ -122,6 +122,7 @@ public partial class AssetGallery : Control
         DiscoverAssets("res://assets", _discoveredPaths);
         _discoveredPaths.Sort(StringComparer.Ordinal);
         BuildShell();
+        BuildDynastyShields();
         BuildResourceSheets();
         BuildIndicatorFocusStates();
         BuildResourceConsequences();
@@ -143,6 +144,121 @@ public partial class AssetGallery : Control
         RefreshPreviewGrounds();
         InputMethodTracker.Initialize();
         Callable.From(_backButton.GrabFocus).CallDeferred();
+    }
+
+    private void BuildDynastyShields()
+    {
+        VBoxContainer section = CreateSection(
+            "DYNASTY HERALDRY",
+            $"Deterministic production shields derived from run IDs. "
+                + $"{DynastyHeraldry.CombinationCount:N0} readable version-{DynastyHeraldry.Version} combinations.");
+        HFlowContainer flow = CreateFlow();
+        section.AddChild(flow);
+
+        for (int index = 0; index < Enum.GetValues<HeraldicCharge>().Length; index++)
+        {
+            HeraldicColor fieldColor = (HeraldicColor)(index % Enum.GetValues<HeraldicColor>().Length);
+            HeraldicColor chargeColor = fieldColor < HeraldicColor.Crimson
+                ? (HeraldicColor)(4 + (index % 8))
+                : (HeraldicColor)(index % 4);
+            DynastyShieldDesign design = new(
+                (ShieldShape)(index % Enum.GetValues<ShieldShape>().Length),
+                (ShieldPattern)(index % Enum.GetValues<ShieldPattern>().Length),
+                fieldColor,
+                (HeraldicCharge)index,
+                chargeColor);
+            DynastyShield shield = new()
+            {
+                CustomMinimumSize = new Vector2(112.0f, 112.0f),
+            };
+            shield.SetDesign(design);
+            flow.AddChild(CreatePreviewCard(
+                design.Charge.ToString(),
+                shield,
+                $"generated:shield-v{DynastyHeraldry.Version}",
+                new Vector2(175.0f, 175.0f)));
+        }
+
+        section.AddChild(DevUi.Label("RUN CONTEXT SIZES", 17, DevUi.Gold));
+        HFlowContainer sizes = CreateFlow();
+        section.AddChild(sizes);
+        DynastyShieldDesign contextDesign = DynastyHeraldry.Generate(
+            "01234567-89ab-cdef-0123-456789abcdef");
+        foreach ((string name, float size) in new[]
+                 {
+                     ("Gameplay / 50", 50.0f),
+                     ("History / 64", 64.0f),
+                     ("Run End / 116", 116.0f),
+                 })
+        {
+            DynastyShield shield = new()
+            {
+                CustomMinimumSize = Vector2.One * size,
+            };
+            shield.SetDesign(contextDesign);
+            sizes.AddChild(CreatePreviewCard(
+                name,
+                shield,
+                $"generated:shield-v{DynastyHeraldry.Version}",
+                new Vector2(175.0f, 175.0f)));
+        }
+
+        section.AddChild(DevUi.Label("SHAPE × FIELD PATTERN MATRIX", 17, DevUi.Gold));
+        HFlowContainer matrix = CreateFlow();
+        section.AddChild(matrix);
+        foreach (ShieldShape shape in Enum.GetValues<ShieldShape>())
+        {
+            foreach (ShieldPattern pattern in Enum.GetValues<ShieldPattern>())
+            {
+                DynastyShield shield = new()
+                {
+                    CustomMinimumSize = new Vector2(72.0f, 72.0f),
+                };
+                shield.SetDesign(new DynastyShieldDesign(
+                    shape,
+                    pattern,
+                    HeraldicColor.Gold,
+                    HeraldicCharge.Crown,
+                    HeraldicColor.Navy));
+                matrix.AddChild(CreatePreviewCard(
+                    $"{shape} / {pattern}",
+                    shield,
+                    $"generated:shield-v{DynastyHeraldry.Version}",
+                    new Vector2(145.0f, 150.0f)));
+            }
+        }
+
+        section.AddChild(DevUi.Label("EDGE-SAFE CHARGE MATRIX", 17, DevUi.Gold));
+        HFlowContainer edgeMatrix = CreateFlow();
+        section.AddChild(edgeMatrix);
+        HeraldicCharge[] broadCharges =
+        [
+            HeraldicCharge.Comet,
+            HeraldicCharge.Fish,
+            HeraldicCharge.Anchor,
+            HeraldicCharge.Ship,
+        ];
+        foreach (ShieldShape shape in Enum.GetValues<ShieldShape>())
+        {
+            foreach (HeraldicCharge charge in broadCharges)
+            {
+                DynastyShield shield = new()
+                {
+                    CustomMinimumSize = new Vector2(72.0f, 72.0f),
+                };
+                shield.SetDesign(new DynastyShieldDesign(
+                    shape,
+                    ShieldPattern.Saltire,
+                    HeraldicColor.PaleBlue,
+                    charge,
+                    HeraldicColor.Crimson));
+                edgeMatrix.AddChild(CreatePreviewCard(
+                    $"{shape} / {charge}",
+                    shield,
+                    $"generated:shield-v{DynastyHeraldry.Version}",
+                    new Vector2(145.0f, 150.0f)));
+            }
+        }
     }
 
     public override void _Input(InputEvent inputEvent)

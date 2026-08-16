@@ -208,7 +208,10 @@ public partial class Main : Node
 
     private void ShowMainMenu(string status = "", bool focusDevTools = false)
     {
-        bool continueAvailable = _saveManager!.HasValidSave(_catalog!, out string saveError);
+        bool continueAvailable = _saveManager!.TryGetContinueRunInfo(
+            _catalog!,
+            out ContinueRunInfo? continueRunInfo,
+            out string saveError);
         if (string.IsNullOrWhiteSpace(status)
             && _saveManager.SaveExists
             && !continueAvailable)
@@ -224,6 +227,7 @@ public partial class Main : Node
 
         MainMenu menu = MainMenuScene!.Instantiate<MainMenu>();
         menu.ContinueAvailable = continueAvailable;
+        menu.ContinueRunInfo = continueRunInfo;
         menu.FocusDevToolsOnReady = focusDevTools;
         menu.StatusText = status;
         menu.Profile = _profile;

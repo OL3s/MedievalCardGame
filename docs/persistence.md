@@ -14,6 +14,7 @@ CLI autoplay never probes, writes, or deletes the interactive autosave. The expl
 
 - Current turn and reign.
 - Stable dynasty run ID.
+- Immutable generated dynasty shield design: shape, field pattern/color, and charge/color.
 - Ordered completed ruler lifespans; the current ruler remains implicit until succession or game over.
 - Event RNG seed and exact RNG state.
 - Every resource ID and integer value.
@@ -32,6 +33,7 @@ Continue appears only when the file parses and passes validation. `SaveManager` 
 - Missing or unsupported versions.
 - Invalid turn/reign values.
 - Invalid run IDs, non-positive reign lifespans, or history inconsistent with turn/reign.
+- Missing, out-of-range, or insufficiently contrasting dynasty shield components.
 - Incomplete resource or faction sets.
 - Invalid integer structure; resource, Power, and Loyalty debt/overcharge are all valid persisted state.
 - Unknown or duplicate active deck IDs.
@@ -47,13 +49,14 @@ The active-run menu exposes Abandon Run only for a valid autosave and requires c
 
 `SaveManager` serializes to `autosave.json.tmp`, then atomically replaces the primary file. Content IDs resolve through the same `ContentCatalog` resource graph used to create a new run; placeholder deck or event resources are never reconstructed from IDs.
 
-The current autosave format version is `5`. Version `4` and earlier saves are intentionally unsupported because Loyalty moved from a signed `-100..100` scale to the shared unbounded `0..100` normal scale.
+The current autosave format version is `6`. Version `5` saves remain supported and deterministically receive their original run ID's version-1 shield during restoration. Version `4` and earlier saves remain unsupported because Loyalty moved from a signed `-100..100` scale to the shared unbounded `0..100` normal scale.
 
 ## Player Profile
 
-`user://profile.json` is independent from the active autosave and `user://settings.cfg`. Version `2` stores one record per finished dynasty and reads version `1` records as no-heir game-over endings:
+`user://profile.json` is independent from the active autosave and `user://settings.cfg`. Version `3` stores one record per finished dynasty. Versions `1` and `2` derive the same frozen version-1 shield from their stable run IDs during migration, and version `1` records remain no-heir game-over endings:
 
 - Stable run ID.
+- Immutable generated dynasty shield design.
 - UTC completion time.
 - Typed game-over or abandonment ending.
 - Ordered ruler lifespans; completed reigns are positive and only an abandoned current reign may be zero.
