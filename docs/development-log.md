@@ -2,6 +2,35 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Branded Splash and Android App Icon
+
+Scope:
+
+- Recreated the main menu's crowned ruler and two-line title as a clean `675x1200` portrait splash instead of cropping a device screenshot.
+- Retained an editable SVG splash source and exported the exact startup PNG consumed by Godot.
+- Added a full-frame legacy app icon plus adaptive foreground and plain background SVG layers derived from the same ruler artwork; the king fills most of the frame without a ring or decorative emblem.
+- Configured the project icon, full-size boot splash, and Android launcher icon paths.
+
+Decisions:
+
+- The menu's existing `ruler.svg` remains the visual source; the branding variants duplicate its vector geometry only to provide platform-specific canvases and safe padding.
+- The splash uses the logical portrait reference dimensions and menu background color so wider or taller phones can scale it without introducing a second layout system.
+- The editable SVG is retained beside the generated PNG. Regenerate the PNG with `inkscape assets/branding/splash.svg --export-type=png --export-filename=assets/branding/splash.png --export-width=675 --export-height=1200` after source edits.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --headless --path . --export-debug Android /tmp/opencode/medieval-branding.apk
+adb install -r /tmp/opencode/medieval-branding.apk
+```
+
+The warning-free build, editor import, signed Android export, seeded ten-decree autoplay, and all fifteen deterministic checks passed. The export no longer emits the missing-project-icon error. Interactive startup reached the application before reproducing the known Godot/Mono signal-11 headless shutdown crash. Physical-device captures on `A9VC6R5421000138` confirmed the branded splash during catalog loading, the subsequent complete menu, and the crowned-ruler launcher icon; the app process remained alive.
+
 ## 2026-08-16: Notch-Safe Gameplay Title
 
 Scope:

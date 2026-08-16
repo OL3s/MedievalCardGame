@@ -45,6 +45,7 @@ The repository contains an early playable vertical slice:
 - A persistent player profile with idempotent completed-dynasty awards and full dynasty history.
 - A derived lifetime level using 35-percent compounding XP costs, with live projected progress and a dedicated run-end screen that animates awards across level thresholds.
 - A persistent generated dynasty shield drawn from 98,304 readable shape, pattern, color, and charge combinations and reused across Continue, gameplay, run end, and History.
+- A portrait branded boot splash and legacy/adaptive Android launcher icons derived from the menu's crowned ruler mark.
 - Deterministic progression assertions for succession, scoring, levels, saves, profiles, and heir-safe game over.
 
 The current event and deck graph contains 13 decks and exactly 2,000 standalone `.tres` events registered through one stable manifest. It preserves the reviewed 136-event foundation and adds 1,864 deterministic matrix-authored events across the existing broad states, a 108-event Plague deck, and a 100-event Bankruptcy deck. Starvation and Bankruptcy use authored Depleted-on, Steady-off event loops whose deck-plus-event weights exceed 99 percent while one transition is pending; no numeric threshold mutates a deck directly. Plague remains a separate low-likelihood random onset. The expanded prose and balance still require broad playtesting and editorial review. See [`ROADMAP.md`](ROADMAP.md).
@@ -156,6 +157,7 @@ The gameplay header pairs the dynasty's generated shield with the current turn a
 | `assets/icons/input/` | Pointer, touch, keyboard, and gamepad control glyphs |
 | `assets/icons/loyalty/` | Qualitative Loyalty expression glyphs |
 | `assets/sprites/resources/` | Five-frame SVG sheets for realm values |
+| `assets/branding/` | Boot splash source/PNG and Android launcher icon layers |
 | `src/Domain/` | Runtime kingdom state and shared enums |
 | `src/Data/` | Data-driven event, deck, condition, modifier, and effect resources |
 | `src/Systems/` | Selection, resolution, deck, layout, and session rules |

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="675" height="1200" viewBox="0 0 675 1200">
+  <rect width="675" height="1200" fill="#070505"/>
+  <g transform="translate(217.5 300) scale(1.875)" stroke="#241916" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#704c83" d="M18 117c5-28 20-43 46-43s41 15 46 43H18z"/>
+    <path fill="#ead8ae" d="M34 85l30 21 30-21 7 13-37 24-37-24 7-13z"/>
+    <path fill="#d3a943" d="M59 102h10v16H59z" stroke-width="3"/>
+    <path fill="#db9f7e" d="M43 48c0-18 8-29 21-29s21 11 21 29c0 21-8 35-21 35S43 69 43 48z"/>
+    <path fill="#5c4631" d="M42 48c-4-19 4-32 22-32s26 13 22 32l-8-16H50l-8 16z"/>
+    <path fill="#5c4631" d="M48 62c5 5 10 7 16 7s11-2 16-7c-2 18-8 28-16 28S50 80 48 62z"/>
+    <path fill="none" d="M55 58c6 4 12 4 18 0"/>
+    <path fill="#d3a943" d="M37 28l-5-21 18 12L64 3l14 16L96 7l-5 21H37z"/>
+    <path fill="#efe1b5" d="M43 23l-2-8 11 7L64 10l12 12 11-7-2 8H43z" stroke-width="3"/>
+    <circle cx="51" cy="27" r="4" fill="#873d35" stroke-width="3"/>
+    <circle cx="64" cy="27" r="4" fill="#a8863f" stroke-width="3"/>
+    <circle cx="77" cy="27" r="4" fill="#587541" stroke-width="3"/>
+  </g>
+  <g fill="#efd08c" font-family="DejaVu Sans, sans-serif" font-size="82" font-weight="700" letter-spacing="2" text-anchor="middle">
+    <text x="337.5" y="620">FEUDAL</text>
+    <text x="337.5" y="706">SIMULATOR</text>
+  </g>
+</svg>

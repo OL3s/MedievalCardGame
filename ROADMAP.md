@@ -144,6 +144,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 ## Phase 6: Release Readiness
 
 - [x] Configure a runnable non-Gradle Android debug preset and verify APK export.
+- [x] Add branded boot splash and legacy/adaptive Android launcher icons.
 - [ ] Verify one-click deployment and launch on a physical Android device.
 - [ ] Configure production Android and desktop release presets.
 - [ ] Add release build automation and smoke tests.
