@@ -2,6 +2,35 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Native Huawei and Android Launcher Icon
+
+Scope:
+
+- Replaced the opaque-square classic icon with a generated `512x512` PNG containing a large royal-burgundy rounded tile, transparent outer corners, and the existing crowned king.
+- Kept the adaptive king inside Android's official centered `264px` safe zone and changed its background to the same rounded timber tile.
+- Added a dedicated monochrome king silhouette and configured it for Android 13+ themed icons.
+- Switched both the Godot project icon and classic Android launcher icon to the generated PNG while retaining editable SVG sources.
+
+Decisions:
+
+- The tested Huawei/Honor launcher reads the adaptive resources but applies a square mask. Transparent rounded corners therefore belong on its adaptive background as well as the classic fallback; launchers with stronger native masks still crop the same artwork normally.
+- The themed background is flat royal burgundy `#552c38`, complementing the purple cloak and aged-gold crown while separating the king's dark outline. No ring, border, or second emblem surrounds the king.
+- Regenerate the classic icon after source edits with `inkscape assets/branding/app-icon.svg --export-type=png --export-filename=assets/branding/app-icon.png --export-width=512 --export-height=512`.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --headless --path . --export-debug Android /tmp/opencode/medieval-burgundy-icon.apk
+adb install -r /tmp/opencode/medieval-burgundy-icon.apk
+```
+
+The warning-free build, editor imports, signed Android export, seeded ten-decree autoplay, and all fifteen deterministic checks passed. The exported adaptive-icon XML contains background, foreground, and monochrome resources. Interactive startup reached the application before reproducing the known Godot/Mono signal-11 headless shutdown crash. Physical captures on Huawei/Honor device `A9VC6R5421000138` confirmed rounded launcher edges, the burgundy background, an unclipped king, the branded splash, the complete menu transition, and a live app process.
+
 ## 2026-08-16: Branded Splash and Android App Icon
 
 Scope:
