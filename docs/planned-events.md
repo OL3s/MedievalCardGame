@@ -185,7 +185,7 @@ Use plan IDs `MIL-R01..10`, `NOB-R01..10`, `CHR-R01..10`, and `PEA-R01..10`. Eve
 | --- | --- | --- | --- |
 | `lean-harvest` | `default` | Baseline candidate | Peasantry/Food identity; add a gated production response later |
 | `guild-charter` | `default` | Baseline candidate | Nobility/Gold identity |
-| `market-town-founded` | `default` | Baseline candidate | On-draw acknowledgement exception |
+| `market-town-founded` | `default` | Baseline candidate | Single-choice unavoidable-outcome example |
 | `noble-estates` | `default` | Baseline candidate | Two fallbacks plus resource-gated response |
 | `monastery-scandal` | `default` | Baseline candidate | Church institutional Power example |
 | `royal-road` | `default` | Baseline candidate | Peasantry labor example |

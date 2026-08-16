@@ -250,7 +250,6 @@ Shared data:
 - BaseWeight
 - Conditions[]
 - WeightModifiers[]
-- OnDrawEffects[]
 - Choices[]
 - Cooldown
 - MaximumAppearances
@@ -772,15 +771,13 @@ The Heir deck stores the broad fact that a successor exists.
 NextEvent stores the specific immediate narrative.
 
 
-ON-DRAW EFFECTS
+DRAW PRESENTATION
 
-OnDrawEffects[] happen when the event appears.
+Drawing and presenting an event never changes kingdom state.
 
-Most effects should remain inside choices.
+All resource, faction, deck, queue, succession, and game-over effects belong to choices and execute only after player commitment.
 
-Use OnDrawEffects only when the event appearing itself must change the state.
-
-An event that simply happens uses OnDrawEffects and one unconditional acknowledgement choice. It does not require a separate event class.
+An unavoidable occurrence uses one unconditional choice carrying the occurrence's effects. It does not require a separate event class.
 
 
 CHOICE SYSTEM

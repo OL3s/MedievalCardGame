@@ -163,7 +163,6 @@ public sealed class ContentCatalog
         foreach (EventAbstract eventResource in _events.Values)
         {
             ResolveConditions(eventResource.Id, "event", eventResource.Conditions);
-            ResolveEffects(eventResource.Id, "on draw", eventResource.OnDrawEffects);
             foreach ((EventChoice choice, int index) in eventResource.Choices.Select(
                          (choice, index) => (choice, index)))
             {
@@ -274,13 +273,6 @@ public sealed class ContentCatalog
     {
         foreach (EventAbstract eventResource in _events.Values)
         {
-            if (eventResource.OnDrawEffects.Any(effect =>
-                    effect is SuccessionEffect or GameOverEffect))
-            {
-                throw new InvalidOperationException(
-                    $"Event {eventResource.Id} places a succession or game-over effect on draw.");
-            }
-
             List<EventChoice> successionChoices = eventResource.Choices
                 .Where(choice => choice.Effects.Any(effect => effect is SuccessionEffect))
                 .ToList();
@@ -470,7 +462,6 @@ public sealed class ContentCatalog
     {
         foreach (EventAbstract eventResource in _events.Values)
         {
-            ValidateEffects(eventResource.Id, "on draw", eventResource.OnDrawEffects);
             foreach ((EventChoice choice, int index) in eventResource.Choices.Select(
                          (choice, index) => (choice, index)))
             {

@@ -1,6 +1,5 @@
 using Godot;
 using MedievalCardGame.Data.Conditions;
-using MedievalCardGame.Data.Effects;
 using MedievalCardGame.Data.Weights;
 
 namespace MedievalCardGame.Data;
@@ -18,7 +17,6 @@ public abstract partial class EventAbstract : Resource
     public float BaseWeight { get; set; } = 1.0f;
     [Export] public Godot.Collections.Array<ConditionAbstract> Conditions { get; set; } = new();
     [Export] public Godot.Collections.Array<WeightModifierAbstract> WeightModifiers { get; set; } = new();
-    [Export] public Godot.Collections.Array<EffectAbstract> OnDrawEffects { get; set; } = new();
     [Export] public Godot.Collections.Array<EventChoice> Choices { get; set; } = new();
     [Export(PropertyHint.Range, "0,1000,1,or_greater")]
     public int Cooldown { get; set; }

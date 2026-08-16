@@ -1,6 +1,5 @@
 using Godot;
 using MedievalCardGame.Data;
-using MedievalCardGame.Data.Effects;
 using MedievalCardGame.Diagnostics;
 using MedievalCardGame.Domain;
 
@@ -344,20 +343,6 @@ public sealed class GameSession
 
     private bool Present(EventAbstract eventResource)
     {
-        foreach (EffectAbstract effect in eventResource.OnDrawEffects)
-        {
-            if (effect is null)
-            {
-                GameLog.Warning("EFFECT", $"event={eventResource.Id} contains a null on-draw effect");
-                continue;
-            }
-
-            GameLog.Detail(
-                "EFFECT",
-                $"event={eventResource.Id} applyingOnDraw={effect.GetType().Name}");
-            effect.Apply(this);
-        }
-
         IReadOnlyList<EventChoice> activeChoices = _resolver.GetActiveChoices(eventResource, State);
         if (IsGameOver || activeChoices.Count == 0)
         {

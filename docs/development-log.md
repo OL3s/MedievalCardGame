@@ -2,6 +2,35 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Choice-Only Event Mutation
+
+Scope:
+
+- Removed `OnDrawEffects` from the event resource contract, runtime presentation, catalog reference binding, and effect validation.
+- Moved the Market Town Gold gain onto its sole choice and rewrote that decree to make collecting the tolls explicit.
+- Added a production-content regression proving that drawing the queued Market Town event leaves Gold unchanged and resolving its choice grants the tagged `+5` gain.
+- Updated the product rules, canonical event contract, architecture, persistence, portfolio notes, and roadmap to define draw presentation as mutation-free.
+
+Decisions:
+
+- Drawing may consume selection RNG and record appearance history, but it cannot change resources, factions, active decks, queued events, succession, or game-over state.
+- An unavoidable occurrence uses one unconditional choice carrying its ordered effects; it does not bypass player commitment through a separate mutation path.
+- No save-version migration is required because event effect definitions are catalog content rather than serialized run state, and autosaves already occur between events.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+git diff --check
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. Interactive startup and seeded autoplay passed, and all fifteen deterministic checks passed, including the new choice-only event mutation regression.
+
 ## 2026-08-16: Persistent Generated Dynasty Heraldry
 
 Scope:

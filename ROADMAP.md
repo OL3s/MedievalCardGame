@@ -19,6 +19,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Implement resource, faction, and deck conditions.
 - [x] Implement conditional event weight modifiers.
 - [x] Implement resource, faction, deck, queue, succession, and game-over effects.
+- [x] Keep event draws mutation-free and apply every gameplay effect through a committed choice.
 - [x] Keep deck selection separate from event selection.
 - [x] Implement suppression, cooldowns, and maximum appearances.
 - [x] Implement automatic direction layout and closest-choice resolution.

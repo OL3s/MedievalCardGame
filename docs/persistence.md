@@ -4,7 +4,7 @@
 
 Interactive runs autosave only between events: after a choice applies effects, queues follow-ups, clears the current card, and advances the turn, but before the next draw. This keeps card input and presentation out of persistence while preserving every gameplay mutation.
 
-New Run writes the initial between-turn state before drawing its first event. Because the event RNG state is included, Continue reproduces the pending draw and its on-draw effects rather than rerolling or applying them twice.
+New Run writes the initial between-turn state before drawing its first event. Because the event RNG state is included, Continue reproduces the pending draw rather than rerolling it. Drawing and presenting an event never mutates kingdom state; choice effects are persisted at the next between-turn save after commitment.
 
 CLI autoplay never probes, writes, or deletes the interactive autosave. The explicit `--abandon-run` maintenance action is the only CLI path that deletes it.
 

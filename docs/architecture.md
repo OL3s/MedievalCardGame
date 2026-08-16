@@ -54,7 +54,7 @@ Dependencies point inward: UI and effects coordinate through `GameSession`; data
 9. On-draw effects run.
 10. Conditions filter choices again and the resulting choices are presented.
 
-A one-active-choice event uses the same `SingleEvent` and `EventChoice` resources as every other event. Runtime layout assigns that choice to Up and uses a generic proceed prompt because it may be an acknowledgement, the only available decree, or a conditional succession outcome. Content that has already happened places its mutation in `OnDrawEffects`; its upward choice merely acknowledges it.
+A one-active-choice event uses the same `SingleEvent` and `EventChoice` resources as every other event. Runtime layout assigns that choice to Up and uses a generic proceed prompt because it may be an unavoidable outcome, the only available decree, or a conditional succession outcome. Drawing and presentation are mutation-free; even an unavoidable occurrence places its effects on the upward choice and applies them only after commitment.
 
 Choice conditions hide unavailable choices before layout, input mapping, and HUD previews. `border-invasion` is the seed example: Attack requires Military PowerBand at least Weak, Hire mercenaries requires GoldBand at least Scarce, and Accept their demands is unconditional. The fallback keeps the event drawable when the other choices are hidden.
 

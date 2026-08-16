@@ -39,9 +39,8 @@ Resources, faction Power, and faction Loyalty are unbounded integers within the 
 4. Event conditions, cooldown, maximum appearances, and pre-draw active choices are checked.
 5. Event weight modifiers are added to `BaseWeight`; only positive effective weights remain candidates.
 6. One event is selected from that deck by effective weight.
-7. `OnDrawEffects` run in authored order.
-8. Choice conditions are evaluated again.
-9. The remaining choices are laid out and presented in authored order.
+7. Choice conditions are evaluated for presentation.
+8. The remaining choices are laid out and presented in authored order.
 
 Deck selection and event selection must remain separate. Adding more events to a deck must not make that deck more likely to be selected.
 
@@ -53,7 +52,6 @@ The FIFO follow-up queue is checked before normal selection. A queued event:
 - ignores cooldown because immediate narrative continuity takes priority;
 - bypasses weighted selection, so its `BaseWeight` and `WeightModifiers` are not evaluated;
 - is discarded if it is no longer valid when dequeued;
-- receives `OnDrawEffects` only after its event-level checks pass;
 - records a successful appearance, consuming its cap and starting or resetting cooldown for later normal draws.
 
 `NextEvent` is the normal way to queue one direct continuation. `QueueEventEffect` is available when queueing is itself one ordered effect or when a choice must enqueue more than one event. A `SuccessionEffect` can also queue its introduction event.
@@ -69,13 +67,9 @@ The FIFO follow-up queue is checked before normal selection. A queued event:
 
 Effects do not short-circuit after `GameOverEffect`. Put terminal effects last unless later mutation is explicitly intended. A terminal choice awards the completed dynasty profile, invalidates the autosave, and presents dynasty loss after result feedback instead of drawing again. Profile award failure retains the prior autosave so the terminal decree can be retried safely.
 
-### On-Draw Safety
+### Draw Purity
 
-`OnDrawEffects` are immediate and non-transactional. They run before the final choice filter. If they invalidate every choice, their mutations are not rolled back in memory, the draw is not retried with another candidate, and the run ends as a content stall. Every event using on-draw mutation must therefore prove that at least one choice remains valid after those effects. Prefer one unconditional choice for an event that has already happened.
-
-Do not put `GameOverEffect` in `OnDrawEffects`: presentation rejects an event once the session is terminal, which turns the draw into a content stall instead of the intended result flow. End the dynasty through a choice.
-
-On-draw mutations are first persisted at the next between-turn save after a choice resolves. Leaving gameplay while the card is displayed returns to the prior save boundary; Continue deterministically redraws the pending event and reapplies its on-draw effects.
+Drawing and presenting an event never changes kingdom state. The draw consumes selection RNG and records appearance history for cooldown and appearance-cap behavior, but resources, factions, active decks, queued events, succession, and game-over state can change only after the player commits a choice. An event representing an unavoidable occurrence still uses one unconditional choice whose ordered effects apply that occurrence.
 
 ## Event Contract
 
@@ -90,7 +84,6 @@ Every event is currently a `SingleEvent`, which inherits `EventAbstract`.
 | `BaseWeight` | Starting relative event weight; the effective value must be positive in a reachable state |
 | `Conditions` | Event availability checks; every entry must pass |
 | `WeightModifiers` | Additive draw-time adjustments evaluated in order |
-| `OnDrawEffects` | Rare immediate mutations caused by the event appearing |
 | `Choices` | Ordered list containing one through nine non-null choices |
 | `Cooldown` | Normal-selection lockout using `currentTurn - lastAppearanceTurn <= Cooldown` |
 | `MaximumAppearances` | `-1` for unlimited; otherwise the run-wide presentation cap |
@@ -99,7 +92,7 @@ IDs are case-sensitive save-data keys. Renaming or removing an ID referenced by 
 
 Use event conditions for whether the situation can happen at all. Do not use them merely to hide one option; that belongs on the choice.
 
-Use `OnDrawEffects` only when the event appearing is itself the action. Most state changes belong to the choice so the player can preview and cause them deliberately.
+All gameplay mutations belong to choices so the player can preview and deliberately commit them. Event presentation itself is mutation-free.
 
 ## Choice Contract
 
@@ -113,7 +106,7 @@ Use `OnDrawEffects` only when the event appearing is itself the action. Most sta
 
 Write `PreviewText` as a decree or clear intent, such as `Open the royal granaries`. Write `ResultText` as the resulting world state, not another instruction. Both fields render as escaped plain text, so BBCode and inline icons work only in `Description`.
 
-Unavailable choices are absent, not disabled. The authored list may contain one through nine choices, and filtering may reduce that count at runtime. Every state in which the event can appear must retain at least one active choice before and after on-draw effects.
+Unavailable choices are absent, not disabled. The authored list may contain one through nine choices, and filtering may reduce that count at runtime. Every state in which the event can appear must retain at least one active choice.
 
 Prefer an unconditional fallback when optional choices depend on resources, Power, or decks. When two choices are intended to replace each other, use opposite conditions and verify every boundary value. All conditions in one collection use logical AND; there is no authored OR operator.
 
@@ -233,11 +226,6 @@ Base weight:
 Weight modifiers:
 Cooldown:
 Maximum appearances:
-
-ON DRAW
-Effects, in order:
-Why the mutation must happen before player commitment:
-Proof that at least one choice remains valid afterward:
 
 CHOICE 1
 Preview text:
@@ -366,7 +354,7 @@ eventTemplate.Choices.Add(fallbackChoice);
 peaceDeck.Events.Add(eventTemplate);
 ```
 
-For an event that has already happened, add the mutation to `eventTemplate.OnDrawEffects` and author one unconditional choice such as `Enter it in the royal ledger`. That choice normally has no effects. Do not create a separate event class.
+For an unavoidable occurrence, author one unconditional choice and place the occurrence's ordered effects on that choice. Drawing the card remains mutation-free, and committing the choice advances the state through the same resolution path as every other event. Do not create a separate event class.
 
 For a direct continuation, assign its stable ID to `choice.NextEventId`. Effects execute first, then the resolved canonical event is queued. Every follow-up, including events referenced by `QueueEventEffect` or `SuccessionEffect`, must be listed in the manifest's event collection.
 
@@ -396,7 +384,7 @@ The author and reviewer must still verify:
 - an initial Default deck plus exactly one Peace/War and one Single/Married deck;
 - balanced supported BBCode and existing local asset paths;
 - positive deck weights, reachable event conditions, and guaranteed effective event weights;
-- at least one active choice in every reachable state, including after on-draw effects;
+- at least one active choice in every reachable state;
 - no null conditions, effects, or weight modifiers;
 - no duplicate occurrence of the same event resource within one deck;
 - mutually exclusive deck transitions and conditional branch boundaries;

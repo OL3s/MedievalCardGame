@@ -34,6 +34,7 @@ public static class ProgressionTestRunner
             ("terminal content validation", TestTerminalContentValidation),
             ("unbounded faction values and overflow bands", TestUnboundedFactionValuesAndOverflowBands),
             ("resource bands and value changes", TestResourceBandsAndValueChanges),
+            ("choice-driven event effects", TestChoiceDrivenEventEffects),
             ("availability requires faction bands", TestAvailabilityRequiresFactionBands),
             ("content manifest round trip", TestContentManifestRoundTrip),
             ("active save round trip", TestSaveRoundTrip),
@@ -866,44 +867,28 @@ public static class ProgressionTestRunner
         }
 
         Assert(threw, "The catalog accepted a game-over choice without an inactive-heir condition.");
+    }
 
-        DeckResource onDrawDeck = new()
-        {
-            Id = "default",
-            DisplayName = "Default",
-        };
-        SingleEvent onDrawDeath = new()
-        {
-            Id = "on-draw-death",
-            Title = "On-Draw Death",
-            Description = "This event must also be rejected.",
-        };
-        onDrawDeath.OnDrawEffects.Add(new GameOverEffect
-        {
-            Cause = GameOverCause.NoHeir,
-            Reason = "No heir remains.",
-        });
-        onDrawDeath.Choices.Add(new EventChoice
-        {
-            PreviewText = "Continue",
-            ResultText = "Continue.",
-        });
-        onDrawDeck.Events.Add(onDrawDeath);
+    private static void TestChoiceDrivenEventEffects()
+    {
+        ContentCatalog catalog = LoadProductionCatalog();
+        Assert(
+            catalog.TryGetEvent("market-town-founded", out EventAbstract? marketTown),
+            "Missing market-town-founded event.");
+        KingdomState state = catalog.CreateInitialState();
+        int initialGold = state.GetResource(KingdomResourceId.Gold);
+        state.QueueFollowUp(marketTown!);
+        GameSession session = new(state, randomSeed: 42);
 
-        threw = false;
-        try
-        {
-            _ = new ContentCatalog(
-                new[] { onDrawDeck },
-                onDrawDeck.Events,
-                new[] { "default" });
-        }
-        catch (InvalidOperationException)
-        {
-            threw = true;
-        }
+        Assert(session.DrawNextEvent(), "The queued market-town event was not drawn.");
+        Assert(
+            ReferenceEquals(marketTown, session.CurrentEvent),
+            "The queued market-town event was not presented.");
+        AssertEqual(initialGold, state.GetResource(KingdomResourceId.Gold), "Gold after event draw");
+        AssertEqual(1, session.ActiveChoices.Count, "market-town active choice count");
 
-        Assert(threw, "The catalog accepted an on-draw game-over effect.");
+        Assert(session.ResolveChoice(0) is not null, "The market-town choice did not resolve.");
+        AssertEqual(initialGold + 5, state.GetResource(KingdomResourceId.Gold), "Gold after market-town choice");
     }
 
     private static void TestContentManifestRoundTrip()
