@@ -39,8 +39,9 @@ Resources, faction Power, and faction Loyalty are unbounded integers within the 
 4. Event conditions, cooldown, maximum appearances, and pre-draw active choices are checked.
 5. Event weight modifiers are added to `BaseWeight`; only positive effective weights remain candidates.
 6. One event is selected from that deck by effective weight.
-7. Choice conditions are evaluated for presentation.
-8. The remaining choices are laid out and presented in authored order.
+7. The selected deck is retained as transient draw provenance for the current card.
+8. Choice conditions are evaluated for presentation.
+9. The remaining choices are laid out and presented in authored order.
 
 Deck selection and event selection must remain separate. Adding more events to a deck must not make that deck more likely to be selected.
 
@@ -52,7 +53,8 @@ The FIFO follow-up queue is checked before normal selection. A queued event:
 - ignores cooldown because immediate narrative continuity takes priority;
 - bypasses weighted selection, so its `BaseWeight` and `WeightModifiers` are not evaluated;
 - is discarded if it is no longer valid when dequeued;
-- records a successful appearance, consuming its cap and starting or resetting cooldown for later normal draws.
+- records a successful appearance, consuming its cap and starting or resetting cooldown for later normal draws;
+- displays with a `FOLLOW-UP` provenance suffix rather than inferring a deck from catalog membership.
 
 `NextEvent` is the normal way to queue one direct continuation. `QueueEventEffect` is available when queueing is itself one ordered effect or when a choice must enqueue more than one event. A `SuccessionEffect` can also queue its introduction event.
 
@@ -118,7 +120,7 @@ Unavailable choices are absent, not disabled. The authored list may contain one 
 
 Prefer an unconditional fallback when optional choices depend on resources, Power, or decks. When two choices are intended to replace each other, use opposite conditions and verify every boundary value. All conditions in one collection use logical AND; there is no authored OR operator.
 
-An ordinary production Default event has one or two unconditional choices. Additional special choices must include at least one visible resource-band, PowerBand, or LoyaltyBand requirement; they may combine several requirements through the normal AND semantics. Structural choices may additionally require a broad deck state. One-choice acknowledgements and exhaustive terminal branches remain explicit exceptions to the ordinary decision shape.
+An ordinary production Default event has one or two unconditional choices. Additional special choices must include at least one visible resource-band, PowerBand, or LoyaltyBand requirement; they may combine at most two requirements through the normal AND semantics so the requirement rail remains legible. Structural choices may additionally require a broad deck state within that same two-condition limit. One-choice acknowledgements and exhaustive terminal branches remain explicit exceptions to the ordinary decision shape.
 
 ### Choice Order and Directions
 
@@ -195,7 +197,9 @@ Queued events bypass this weighting entirely and may be presented with zero base
 
 The neutral card body should establish the immediate situation and decision pressure. It should not reveal backend numbers or list all choices in prose. Keep titles and choice text short enough for the portrait card and radial panels.
 
-Visible choices with one or more authored conditions use the cool-teal special-choice panel treatment, including a stronger border. Unconditional choices retain the dark parchment and aged-gold treatment. Filtering, source order, input directions, and consequences do not depend on this presentation distinction.
+The card ornament identifies draw provenance. A normal card displays `ROYAL DECREE` beside the selected deck's icon and retains that icon beside `DECREE SEALED` during its result. A queued continuation has no source deck icon and instead displays `ROYAL DECREE · FOLLOW-UP`, then `DECREE SEALED · FOLLOW-UP`. This value comes from the actual selection path, is not authored on the event, and is never persisted; an event may belong to several decks or no deck at all.
+
+Visible choices with one or more authored conditions use the cool-teal special-choice panel treatment, including a stronger border. Their left requirement rail is derived from the same conditions: each faction, resource, or deck identity icon sits above its Power/resource direction, Loyalty face, or active/inactive glyph. Two combined requirements place those vertical pairs side by side in authored order, and tooltips state the exact band and comparison. Unconditional choices retain the dark parchment and aged-gold treatment. Filtering, source order, input directions, and consequences do not depend on this presentation distinction.
 
 Production event descriptions use one consistent three-line structure:
 

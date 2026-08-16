@@ -17,7 +17,7 @@ public sealed class EventSelector
         _resolver = resolver;
     }
 
-    public EventAbstract? SelectEvent(
+    public EventSelection? SelectEvent(
         KingdomState state,
         Func<EventAbstract, bool> canAppear)
     {
@@ -94,11 +94,14 @@ public sealed class EventSelector
             }
         }
 
-        return PickWeighted(
+        WeightedEvent? selectedEvent = PickWeighted(
             weightedEvents,
             candidate => candidate.Weight,
             candidate => candidate.Event.Id,
-            "event")?.Event;
+            "event");
+        return selectedEvent is null
+            ? null
+            : new EventSelection(selectedEvent.Event, selectedDeck.Deck);
     }
 
     internal float CalculateEventWeight(EventAbstract eventResource, KingdomState state)
@@ -180,3 +183,5 @@ public sealed class EventSelector
         float Weight,
         IReadOnlyList<EventAbstract> Events);
 }
+
+public sealed record EventSelection(EventAbstract Event, DeckResource SourceDeck);

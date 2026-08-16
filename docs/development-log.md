@@ -2,6 +2,64 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Conditional Choice Requirement Glyphs
+
+Scope:
+
+- Added a compact left requirement rail to every visible condition-gated choice while retaining its cool-teal panel treatment.
+- Paired faction portraits with Power direction glyphs or exact Loyalty faces, resource icons with comparison direction glyphs, and canonical deck icons with active/inactive glyphs.
+- Stacked each requirement's identity above its reason glyph, placed two requirement pairs side by side, enforced that presentation limit at catalog validation, and kept exact band/comparison wording in pointer tooltips.
+- Increased decree panels from `78` to `88` pixels high so the narrow `175`-pixel layout retains readable wrapped choice text beside the glyph rail.
+- Injected the already-loaded `ContentCatalog` into `GameScreen` so inactive deck requirements resolve the canonical deck icon without deriving identity from paths or duplicating state.
+- Added deterministic coverage for faction Power, faction Loyalty, resources, deck absence, combined requirements, narrow-panel styling, and selected-state retention.
+
+Decisions:
+
+- Requirement visuals are derived only from the filtered choice's existing `Conditions`; no availability labels, booleans, or saved presentation state were added.
+- The rail communicates identity and reason at a glance, while tooltips preserve exact distinctions such as `Weak or better` that a compact arrow alone cannot encode.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+git diff --check
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android `EditorSettings` shutdown diagnostic. Seeded autoplay resolved all ten decrees, and all fifteen deterministic checks passed. Interactive startup reached `[GAME][APP] Starting interactive game`, then reproduced the known Godot/Mono signal-11 shutdown crash instead of exiting cleanly.
+
+## 2026-08-16: Current Decree Source Deck
+
+Scope:
+
+- Retained the exact selected `DeckResource` alongside each normally drawn current event and cleared it after resolution.
+- Kept queued events source-less and presented them as `FOLLOW-UP`, including events that also have ordinary deck membership.
+- Reused the card ornament line for the selected deck icon beside `ROYAL DECREE` and `DECREE SEALED`, without printing the deck name or adding another row.
+- Added deterministic coverage for one shared event registered in two decks, queue precedence, provenance clearing, deck-icon retention, and follow-up labels in both decree and result presentation.
+
+Decisions:
+
+- Source deck is transient draw provenance, not event content. No duplicate owner field was added to `EventAbstract`, and no save format changed.
+- Catalog reverse lookup is intentionally not used because an event may belong to zero, one, or several decks; only the selector knows which deck produced a normal draw.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+git diff --check
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android `EditorSettings` shutdown diagnostic. Interactive startup reached the production application on each attempt, then hit the known Godot/Mono signal-11 shutdown crash instead of exiting cleanly. Seeded autoplay resolved all ten decrees and logged each normal event's selected source deck. All fifteen deterministic checks passed, including shared-event provenance, queued follow-up handling, source clearing, normal deck-icon and tooltip retention, and follow-up ornament text through result presentation.
+
 ## 2026-08-16: Authored Crisis Priority, Special Choices, and Five-XP Decrees
 
 Scope:

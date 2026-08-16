@@ -1,5 +1,6 @@
 using Godot;
 using MedievalCardGame.Application;
+using MedievalCardGame.Content;
 using MedievalCardGame.Data;
 using MedievalCardGame.Data.Effects;
 using MedievalCardGame.Domain;
@@ -17,6 +18,7 @@ public partial class GameScreen : Control
     public event Action? MenuRequested;
 
     public GameSession? Session { get; set; }
+    public ContentCatalog? Catalog { get; set; }
     public PlayerProfile Profile { get; set; } = PlayerProfile.Empty;
 
     private const float NarrowLayoutWidth = 631.0f;
@@ -26,7 +28,7 @@ public partial class GameScreen : Control
     private const float CardHeight = 460.0f;
     private const float NarrowChoiceHintWidth = 175.0f;
     private const float WideChoiceHintWidth = 205.0f;
-    private const float ChoiceHintHeight = 78.0f;
+    private const float ChoiceHintHeight = 88.0f;
     private const float NarrowHorizontalBleed = 22.0f;
     private const float ChoiceHintGap = 14.0f;
     private const int ModerateChangeThreshold = 10;
@@ -265,7 +267,10 @@ public partial class GameScreen : Control
     private void PresentCurrentEvent()
     {
         EventAbstract eventResource = _session.CurrentEvent!;
-        _eventCard.PresentEvent(eventResource, _session.ActiveChoices);
+        _eventCard.PresentEvent(
+            eventResource,
+            _session.ActiveChoices,
+            _session.CurrentEventSourceDeck);
         BuildChoiceHints(_session.ActiveChoices);
         RefreshStateDisplay();
     }
@@ -433,8 +438,23 @@ public partial class GameScreen : Control
             label.VerticalAlignment = VerticalAlignment.Center;
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             label.MouseFilter = MouseFilterEnum.Ignore;
-            label.CustomMinimumSize = new Vector2(hintSize.X - 20.0f, hintSize.Y - 20.0f);
-            panel.AddChild(label);
+            label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            label.CustomMinimumSize = CalculateChoiceLabelSize(hintSize, isConditional);
+            if (isConditional)
+            {
+                HBoxContainer content = new()
+                {
+                    MouseFilter = MouseFilterEnum.Ignore,
+                };
+                content.AddThemeConstantOverride("separation", 6);
+                content.AddChild(ChoiceConditionView.Create(choices[index], ResolveDeck));
+                content.AddChild(label);
+                panel.AddChild(content);
+            }
+            else
+            {
+                panel.AddChild(label);
+            }
             _choiceHintLayer.AddChild(panel);
             panel.SetAnchorsPreset(LayoutPreset.TopLeft);
             panel.Size = hintSize;
@@ -462,9 +482,9 @@ public partial class GameScreen : Control
             PanelContainer panel = _choiceHints[index].Panel;
             panel.CustomMinimumSize = hintSize;
             panel.Size = hintSize;
-            _choiceHints[index].Label.CustomMinimumSize = new Vector2(
-                hintSize.X - 20.0f,
-                hintSize.Y - 20.0f);
+            _choiceHints[index].Label.CustomMinimumSize = CalculateChoiceLabelSize(
+                hintSize,
+                _choiceHints[index].IsConditional);
             panel.Position = positions[index];
         }
     }
@@ -569,6 +589,22 @@ public partial class GameScreen : Control
             WideChoiceHintWidth,
             CalculateWidthFactor(layerSize.X));
         return new Vector2(width, ChoiceHintHeight);
+    }
+
+    private static Vector2 CalculateChoiceLabelSize(Vector2 hintSize, bool isConditional)
+    {
+        float conditionWidth = isConditional ? ChoiceConditionView.RailWidth + 6.0f : 0.0f;
+        return new Vector2(hintSize.X - 20.0f - conditionWidth, hintSize.Y - 20.0f);
+    }
+
+    private DeckResource? ResolveDeck(string deckId)
+    {
+        if (Catalog?.TryGetDeck(deckId, out DeckResource? catalogDeck) == true)
+        {
+            return catalogDeck;
+        }
+
+        return _session.State.ActiveDecks.FirstOrDefault(deck => deck.Id == deckId);
     }
 
     internal static float CalculateCardWidth(float availableWidth)

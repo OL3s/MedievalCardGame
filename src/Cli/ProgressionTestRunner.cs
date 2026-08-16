@@ -552,6 +552,7 @@ public static class ProgressionTestRunner
         AssertInvalidResourceBandRejected();
         AssertInvalidResourceBandWeightRejected();
         AssertInvalidValueChangeRejected();
+        AssertExcessChoiceConditionsRejected();
     }
 
     private static void TestResourceBandsAndValueChanges()
@@ -713,6 +714,22 @@ public static class ProgressionTestRunner
             BandValue = (ResourceBand)5,
         });
         AssertCatalogRejected(deck, "The catalog accepted an invalid resource-band tag.");
+    }
+
+    private static void AssertExcessChoiceConditionsRejected()
+    {
+        DeckResource deck = CreateValidationDeck("excess-choice-conditions", out SingleEvent eventResource);
+        for (int index = 0; index <= ContentCatalog.MaximumChoiceConditions; index++)
+        {
+            eventResource.Choices[0].Conditions.Add(new ResourceCondition
+            {
+                ResourceId = KingdomResourceId.Food,
+                Comparison = ComparisonOperator.GreaterThanOrEqual,
+                BandValue = ResourceBand.Scarce,
+            });
+        }
+
+        AssertCatalogRejected(deck, "The catalog accepted more choice conditions than the panel can present.");
     }
 
     private static void AssertInvalidValueChangeRejected()
@@ -906,11 +923,38 @@ public static class ProgressionTestRunner
         Assert(
             ReferenceEquals(marketTown, session.CurrentEvent),
             "The queued market-town event was not presented.");
+        Assert(session.CurrentEventSourceDeck is null, "A queued event reported a source deck.");
         AssertEqual(initialGold, state.GetResource(KingdomResourceId.Gold), "Gold after event draw");
         AssertEqual(1, session.ActiveChoices.Count, "market-town active choice count");
 
         Assert(session.ResolveChoice(0) is not null, "The market-town choice did not resolve.");
+        Assert(session.CurrentEventSourceDeck is null, "Resolved event source provenance was not cleared.");
         AssertEqual(initialGold + 5, state.GetResource(KingdomResourceId.Gold), "Gold after market-town choice");
+
+        SingleEvent sharedEvent = new()
+        {
+            Id = "shared-source-event",
+            Title = "Shared Source Event",
+            Description = "One event appears in two decks.",
+        };
+        sharedEvent.Choices.Add(new EventChoice
+        {
+            PreviewText = "Proceed",
+            ResultText = "The source deck remains known.",
+        });
+        DeckResource excludedDeck = new() { Id = "excluded-source", BaseWeight = 0.0f };
+        excludedDeck.Events.Add(sharedEvent);
+        DeckResource selectedDeck = new() { Id = "selected-source", BaseWeight = 1.0f };
+        selectedDeck.Events.Add(sharedEvent);
+        KingdomState sourceState = new();
+        sourceState.AddDeck(excludedDeck);
+        sourceState.AddDeck(selectedDeck);
+        GameSession sourceSession = new(sourceState, randomSeed: 42);
+        Assert(sourceSession.DrawNextEvent(), "The shared source event was not drawn.");
+        Assert(
+            ReferenceEquals(sharedEvent, sourceSession.CurrentEvent)
+            && ReferenceEquals(selectedDeck, sourceSession.CurrentEventSourceDeck),
+            "A normal draw did not retain the deck actually selected.");
     }
 
     private static void TestContentManifestRoundTrip()
@@ -1613,10 +1657,18 @@ public static class ProgressionTestRunner
         uiState.QueueFollowUp(borderInvasion!);
         GameSession gameSession = new(uiState, randomSeed: 42);
         gameScreen.Session = gameSession;
+        gameScreen.Catalog = uiCatalog;
         tree.Root.AddChild(gameScreen);
         AssertEqual("LV 7", gameScreen.GetNode<Label>("%LevelLabel").Text, "game level label");
         AssertEqual("TURN 1  ·  REIGN 1", gameScreen.GetNode<Label>("%RunLabel").Text, "game run label");
         AssertEqual("0 XP", gameScreen.GetNode<Label>("%XpLabel").Text, "game XP bar label");
+        AssertEqual(
+            "ROYAL DECREE · FOLLOW-UP",
+            gameScreen.GetNode<Label>("%CardOrnamentLabel").Text,
+            "queued decree source label");
+        Assert(
+            !gameScreen.GetNode<TextureRect>("%CardSourceDeckIcon").Visible,
+            "A queued decree displayed a source deck icon.");
         AssertEqual(
             DynastyHeraldry.Generate(gameSession.RunId),
             gameScreen.GetNode<DynastyShield>("%DynastyShield").Design,
@@ -1631,12 +1683,85 @@ public static class ProgressionTestRunner
         AssertEqual(3, choiceHintLayer.GetChildCount(), "border-invasion choice hint count");
         PanelContainer conditionalHint = (PanelContainer)choiceHintLayer.GetChild(0);
         PanelContainer unconditionalHint = (PanelContainer)choiceHintLayer.GetChild(1);
+        PanelContainer resourceHint = (PanelContainer)choiceHintLayer.GetChild(2);
+        AssertEqual(88.0f, conditionalHint.Size.Y, "conditional choice panel height");
         StyleBoxFlat conditionalStyle = (StyleBoxFlat)conditionalHint.GetThemeStylebox("panel");
         StyleBoxFlat unconditionalStyle = (StyleBoxFlat)unconditionalHint.GetThemeStylebox("panel");
         Assert(
             conditionalStyle.BorderColor != unconditionalStyle.BorderColor
             && conditionalStyle.BorderWidthLeft > unconditionalStyle.BorderWidthLeft,
             "Conditional choices do not have a distinct color and border treatment.");
+        ChoiceConditionView powerRequirements = (ChoiceConditionView)conditionalHint.FindChild(
+            "ChoiceConditions",
+            recursive: true,
+            owned: false);
+        VBoxContainer powerRequirement = (VBoxContainer)powerRequirements.GetChild(0);
+        AssertEqual(1, powerRequirements.RequirementCount, "power requirement glyph count");
+        AssertEqual(
+            "Military Power: Weak or better",
+            powerRequirement.TooltipText,
+            "power requirement tooltip");
+        AssertEqual(
+            HudAssets.GetFactionIconPath(FactionId.Military),
+            ((TextureRect)powerRequirement.GetChild(0)).Texture.ResourcePath,
+            "power requirement faction glyph");
+        AssertEqual(
+            "res://assets/icons/changes/positive.svg",
+            ((TextureRect)powerRequirement.GetChild(1)).Texture.ResourcePath,
+            "power requirement direction glyph");
+
+        ChoiceConditionView resourceRequirements = (ChoiceConditionView)resourceHint.FindChild(
+            "ChoiceConditions",
+            recursive: true,
+            owned: false);
+        VBoxContainer resourceRequirement = (VBoxContainer)resourceRequirements.GetChild(0);
+        AssertEqual(
+            "Gold: Scarce or better",
+            resourceRequirement.TooltipText,
+            "resource requirement tooltip");
+        AssertEqual(
+            HudAssets.GetResourceIconPath(KingdomResourceId.Gold),
+            ((TextureRect)resourceRequirement.GetChild(0)).Texture.ResourcePath,
+            "resource requirement glyph");
+
+        EventChoice combinedRequirementChoice = new();
+        combinedRequirementChoice.Conditions.Add(new FactionCondition
+        {
+            FactionId = FactionId.Nobility,
+            Metric = FactionMetric.LoyaltyBand,
+            Comparison = ComparisonOperator.GreaterThanOrEqual,
+            LoyaltyBandValue = FactionLoyaltyBand.Supportive,
+        });
+        combinedRequirementChoice.Conditions.Add(new DeckCondition
+        {
+            DeckId = "heir",
+            MustBeActive = false,
+        });
+        ChoiceConditionView combinedRequirements = ChoiceConditionView.Create(
+            combinedRequirementChoice,
+            deckId => uiCatalog.TryGetDeck(deckId, out DeckResource? deck) ? deck : null);
+        AssertEqual(2, combinedRequirements.RequirementCount, "combined requirement glyph count");
+        VBoxContainer loyaltyRequirement = (VBoxContainer)combinedRequirements.GetChild(0);
+        VBoxContainer deckRequirement = (VBoxContainer)combinedRequirements.GetChild(1);
+        AssertEqual(
+            "Nobility Loyalty: Supportive or better",
+            loyaltyRequirement.TooltipText,
+            "loyalty requirement tooltip");
+        AssertEqual(
+            HudAssets.GetLoyaltyIconPath((int)FactionLoyaltyBand.Supportive),
+            ((TextureRect)loyaltyRequirement.GetChild(1)).Texture.ResourcePath,
+            "loyalty requirement face glyph");
+        AssertEqual("Heir is inactive", deckRequirement.TooltipText, "deck requirement tooltip");
+        AssertEqual(
+            uiCatalog.Decks["heir"].Icon!.ResourcePath,
+            ((TextureRect)deckRequirement.GetChild(0)).Texture.ResourcePath,
+            "deck requirement glyph");
+        AssertEqual(
+            "res://assets/icons/changes/negative.svg",
+            ((TextureRect)deckRequirement.GetChild(1)).Texture.ResourcePath,
+            "inactive deck glyph");
+        combinedRequirements.Free();
+
         EventCard eventCard = gameScreen.GetNode<EventCard>("%EventCard");
         eventCard._UnhandledKeyInput(new InputEventKey
         {
@@ -1645,10 +1770,65 @@ public static class ProgressionTestRunner
         });
         Assert(
             conditionalHint.SelfModulate != Colors.White
-            && ((Label)conditionalHint.GetChild(0)).GetThemeColor("font_color") == new Color("d5ffff"),
+            && conditionalHint.FindChildren("*", "Label", recursive: true, owned: false)
+                .OfType<Label>()
+                .Single()
+                .GetThemeColor("font_color") == new Color("d5ffff"),
             "Selecting a conditional choice erased its special presentation.");
+        eventCard.ShowResult("The decree source remains visible.", tapToAdvance: false);
+        AssertEqual(
+            "DECREE SEALED · FOLLOW-UP",
+            gameScreen.GetNode<Label>("%CardOrnamentLabel").Text,
+            "sealed decree source label");
         tree.Root.RemoveChild(gameScreen);
         gameScreen.Free();
+
+        SingleEvent normalDisplayEvent = new()
+        {
+            Id = "normal-display-event",
+            Title = "Normal Display Event",
+            Description = "A normal decree retains its selected source deck.",
+        };
+        normalDisplayEvent.Choices.Add(new EventChoice
+        {
+            PreviewText = "Proceed",
+            ResultText = "The normal decree is sealed.",
+        });
+        DeckResource normalDisplayDeck = new()
+        {
+            Id = "military-coup",
+            DisplayName = "Military Coup",
+            Icon = GD.Load<Texture2D>("res://assets/icons/decks/war.svg"),
+        };
+        normalDisplayDeck.Events.Add(normalDisplayEvent);
+        KingdomState normalDisplayState = new();
+        normalDisplayState.AddDeck(normalDisplayDeck);
+        GameScreen normalDisplayScreen = gameScreenScene.Instantiate<GameScreen>();
+        normalDisplayScreen.Profile = profile;
+        normalDisplayScreen.Session = new GameSession(normalDisplayState, randomSeed: 42);
+        tree.Root.AddChild(normalDisplayScreen);
+        AssertEqual(
+            "ROYAL DECREE",
+            normalDisplayScreen.GetNode<Label>("%CardOrnamentLabel").Text,
+            "normal decree source label");
+        TextureRect normalSourceIcon = normalDisplayScreen.GetNode<TextureRect>("%CardSourceDeckIcon");
+        Assert(
+            normalSourceIcon.Visible
+            && normalSourceIcon.Texture == normalDisplayDeck.Icon
+            && normalSourceIcon.TooltipText == normalDisplayDeck.DisplayName,
+            "The normal decree did not display its selected deck icon.");
+        normalDisplayScreen.GetNode<EventCard>("%EventCard").ShowResult(
+            "The normal decree is sealed.",
+            tapToAdvance: false);
+        AssertEqual(
+            "DECREE SEALED",
+            normalDisplayScreen.GetNode<Label>("%CardOrnamentLabel").Text,
+            "normal sealed decree source label");
+        Assert(
+            normalSourceIcon.Visible && normalSourceIcon.Texture == normalDisplayDeck.Icon,
+            "The sealed decree did not retain its selected deck icon.");
+        tree.Root.RemoveChild(normalDisplayScreen);
+        normalDisplayScreen.Free();
 
         DynastyRunSummary summary = new(Guid.NewGuid().ToString("D"), new[] { 59, 24, 40 });
         RunFinalization finalization = new(

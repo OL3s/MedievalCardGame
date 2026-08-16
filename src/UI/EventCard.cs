@@ -27,12 +27,14 @@ public partial class EventCard : PanelContainer
     public bool IsResultTapEnabled { get; private set; }
 
     private Label _ornamentLabel = null!;
+    private TextureRect _sourceDeckIcon = null!;
     private Label _titleLabel = null!;
     private RichTextLabel _descriptionLabel = null!;
     private RichTextLabel _previewLabel = null!;
     private RichTextLabel _dragHintLabel = null!;
     private IReadOnlyList<EventChoice> _choices = Array.Empty<EventChoice>();
     private IReadOnlyList<Vector2> _directions = Array.Empty<Vector2>();
+    private bool _isFollowUp;
     private string _eventDescription = string.Empty;
     private Vector2 _pointerStart;
     private Vector2 _restPosition;
@@ -50,6 +52,7 @@ public partial class EventCard : PanelContainer
     public override void _Ready()
     {
         _ornamentLabel = GetNode<Label>("%CardOrnamentLabel");
+        _sourceDeckIcon = GetNode<TextureRect>("%CardSourceDeckIcon");
         _titleLabel = GetNode<Label>("%EventTitleLabel");
         _descriptionLabel = GetNode<RichTextLabel>("%EventDescriptionLabel");
         _previewLabel = GetNode<RichTextLabel>("%ChoicePreviewLabel");
@@ -286,14 +289,21 @@ public partial class EventCard : PanelContainer
         AnimateKeyboardHold(selectedIndex, _directions[selectedIndex], Vector2.Zero);
     }
 
-    public void PresentEvent(EventAbstract eventResource, IReadOnlyList<EventChoice> choices)
+    public void PresentEvent(
+        EventAbstract eventResource,
+        IReadOnlyList<EventChoice> choices,
+        DeckResource? sourceDeck)
     {
         ResetResultPresentation();
         CancelDrag(immediate: true);
         _choices = choices;
         _directions = ChoiceLayoutResolver.CalculateDirections(choices.Count);
         _eventDescription = eventResource.Description;
-        _ornamentLabel.Text = "ROYAL DECREE";
+        _isFollowUp = sourceDeck is null;
+        _ornamentLabel.Text = _isFollowUp ? "ROYAL DECREE · FOLLOW-UP" : "ROYAL DECREE";
+        _sourceDeckIcon.Texture = sourceDeck?.Icon;
+        _sourceDeckIcon.TooltipText = sourceDeck?.DisplayName ?? string.Empty;
+        _sourceDeckIcon.Visible = !_isFollowUp;
         _titleLabel.Text = eventResource.Title;
         SetDescription(_eventDescription);
         SetNeutralPrompt();
@@ -311,7 +321,7 @@ public partial class EventCard : PanelContainer
         IsResultTapEnabled = tapToAdvance;
         ResultProgress = tapToAdvance ? -1.0f : 0.0f;
         MouseDefaultCursorShape = tapToAdvance ? CursorShape.PointingHand : CursorShape.Arrow;
-        _ornamentLabel.Text = "DECREE SEALED";
+        _ornamentLabel.Text = _isFollowUp ? "DECREE SEALED · FOLLOW-UP" : "DECREE SEALED";
         SetPlainDescription(resultText);
         SetResultPrompt(tapToAdvance);
         SelfModulate = new Color(1.05f, 1.0f, 0.86f, 1.0f);
@@ -337,7 +347,11 @@ public partial class EventCard : PanelContainer
         _choices = Array.Empty<EventChoice>();
         _directions = Array.Empty<Vector2>();
         _eventDescription = string.Empty;
+        _isFollowUp = false;
         _ornamentLabel.Text = "ROYAL CHRONICLE";
+        _sourceDeckIcon.Texture = null;
+        _sourceDeckIcon.TooltipText = string.Empty;
+        _sourceDeckIcon.Visible = false;
         _titleLabel.Text = title;
         SetPlainDescription(description);
         SetPrompt(string.Empty, string.Empty);

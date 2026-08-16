@@ -92,7 +92,9 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Show qualitative faction/resource consequence previews without revealing exact values.
 - [x] Preview deck additions and removals as animated transient active-deck tiles with smooth commit and cancellation transitions.
 - [x] Distinguish every visible condition-gated choice with a persistent cool-teal special-choice treatment.
+- [x] Explain each visible condition-gated choice with a compact icon rail derived from its authored requirements.
 - [x] Transform a committed event card into its result state before drawing the next event.
+- [x] Show the actual selected source deck icon on each decree and preserve it through result feedback.
 - [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
 - [x] Map unbounded Power and Loyalty to shared zero-through-four tags, with a thin inner semantic Power ring and five Loyalty expressions without overflow decoration.
 - [x] Keep faction portraits full-size while using a tighter Strength aura and a Loyalty badge centered between the portrait and faction name.

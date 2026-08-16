@@ -16,7 +16,7 @@ Use `NextEvent` for one immediate continuation after all choice effects. Use `Qu
 
 ## Standard Event Shape
 
-The ordinary Default-deck decision event has one or two unconditional choices plus optional conditional special choices. Every special choice includes a resource-band, PowerBand, or LoyaltyBand requirement and may combine several requirements with AND semantics. This keeps the event drawable while rewarding a focused kingdom with additional responses.
+The ordinary Default-deck decision event has one or two unconditional choices plus optional conditional special choices. Every special choice includes a resource-band, PowerBand, or LoyaltyBand requirement and may combine at most two requirements with AND semantics. This keeps the event drawable while rewarding a focused kingdom with additional responses and keeps the requirement rail legible.
 
 Acceptable variations are:
 
@@ -27,7 +27,7 @@ Acceptable variations are:
 
 An unavailable choice is absent. Never rely on a disabled-choice presentation, and never author a direction or keyboard number.
 
-Every visible conditional choice automatically receives the cool-teal special-choice treatment. This is derived from its non-empty `Conditions` collection; do not add a duplicate presentation flag.
+Every visible conditional choice automatically receives the cool-teal special-choice treatment and a left-side requirement glyph rail. Faction Power places the faction portrait above a direction glyph, Loyalty places it above the required face, resources sit above a direction glyph, and deck icons sit above active/inactive state. Two combined conditions place those vertical pairs side by side in authored order. All presentation and exact tooltips are derived from `Conditions`; do not add duplicate labels or presentation flags.
 
 For a threshold-driven situation deck, author both halves of the lifecycle. Put the threshold and inactive-state requirements on an onset event, increase the owning deck and event weights through authored modifiers, and add the deck through every committed onset response. Gate recovery at a deliberately higher band when hysteresis is needed, prioritize the active situation deck and recovery event there, and remove the deck through the recovery responses. Never add a runtime observer that changes decks merely because a number crossed a boundary.
 

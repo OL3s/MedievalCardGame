@@ -317,6 +317,7 @@ public partial class Main : Node
     {
         GameScreen gameScreen = GameScreenScene!.Instantiate<GameScreen>();
         gameScreen.Session = session;
+        gameScreen.Catalog = _catalog;
         gameScreen.Profile = _profile;
         gameScreen.BetweenTurnsReached += SaveRun;
         gameScreen.RunEnded += () => HandleRunEnded(session);

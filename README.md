@@ -14,9 +14,10 @@ The repository contains an early playable vertical slice:
 - Named five-band resource, Power, and Loyalty metrics share exact domain thresholds with the HUD; event and choice availability uses these tags instead of raw thresholds.
 - Decks used as state, including Peace, War, Single, Married, Heir, Starvation, Plague, and Bankruptcy.
 - Condition-driven events and choices.
-- One or two unconditional Default responses plus visibly teal-accented special responses unlocked by resource, Power, Loyalty, or combined authored conditions.
+- One or two unconditional Default responses plus teal-accented special responses whose left-side glyphs identify the resource, faction, Loyalty, or deck conditions that unlocked them.
 - Six consistent signed change tags for additive resource and faction effects, plus deck, succession, queue, and game-over effects.
 - Separate weighted selection of a deck and then an event.
+- Current-card provenance using the icon of the deck actually selected, with queued continuations labeled as follow-ups.
 - Follow-up event priority, cooldowns, appearance limits, and deck suppression.
 - Runtime-generated radial directions for one through nine valid choices.
 - A narrow `675x1200` portrait reference layout that opens in a standard `1280x720` desktop window and expands responsively across either aspect.

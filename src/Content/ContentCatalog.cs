@@ -8,6 +8,8 @@ namespace MedievalCardGame.Content;
 
 public sealed class ContentCatalog
 {
+    public const int MaximumChoiceConditions = 2;
+
     private readonly Dictionary<string, DeckResource> _decks = new(StringComparer.Ordinal);
     private readonly Dictionary<string, EventAbstract> _events = new(StringComparer.Ordinal);
     private readonly string[] _initialDeckIds;
@@ -347,6 +349,13 @@ public sealed class ContentCatalog
             foreach ((EventChoice choice, int index) in eventResource.Choices.Select(
                          (choice, index) => (choice, index)))
             {
+                if (choice.Conditions.Count > MaximumChoiceConditions)
+                {
+                    throw new InvalidOperationException(
+                        $"Event {eventResource.Id} choice {index + 1} exceeds the "
+                        + $"{MaximumChoiceConditions}-condition presentation limit.");
+                }
+
                 ValidateAvailabilityConditions(
                     eventResource.Id,
                     $"choice {index + 1}",

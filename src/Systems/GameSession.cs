@@ -16,6 +16,7 @@ public sealed class GameSession
 
     public KingdomState State { get; }
     public EventAbstract? CurrentEvent { get; private set; }
+    public DeckResource? CurrentEventSourceDeck { get; private set; }
     public IReadOnlyList<EventChoice> ActiveChoices { get; private set; } = Array.Empty<EventChoice>();
     public int Generation { get; private set; } = 1;
     public string RunId { get; }
@@ -179,7 +180,7 @@ public sealed class GameSession
             if (followUp is not null && CanAppear(followUp, ignoreCooldown: true))
             {
                 GameLog.Info("DRAW", $"Using follow-up event={followUp.Id}");
-                if (Present(followUp))
+                if (Present(followUp, sourceDeck: null))
                 {
                     return true;
                 }
@@ -192,17 +193,17 @@ public sealed class GameSession
             }
         }
 
-        EventAbstract? selectedEvent = _selector.SelectEvent(
+        EventSelection? selection = _selector.SelectEvent(
             State,
             eventResource => CanAppear(eventResource, ignoreCooldown: false));
 
-        if (selectedEvent is null)
+        if (selection is null)
         {
             GameLog.Error("DRAW", $"No valid event exists at turn={State.CurrentTurn}");
             return false;
         }
 
-        return Present(selectedEvent);
+        return Present(selection.Event, selection.SourceDeck);
     }
 
     public ChoiceResolution? ResolveChoice(int activeChoiceIndex)
@@ -228,6 +229,7 @@ public sealed class GameSession
         ChoiceResolution resolution = _resolver.ResolveChoice(this, choice);
 
         CurrentEvent = null;
+        CurrentEventSourceDeck = null;
         ActiveChoices = Array.Empty<EventChoice>();
         State.AdvanceTurn();
         GameLog.Info(
@@ -341,7 +343,7 @@ public sealed class GameSession
             ShieldDesign);
     }
 
-    private bool Present(EventAbstract eventResource)
+    private bool Present(EventAbstract eventResource, DeckResource? sourceDeck)
     {
         IReadOnlyList<EventChoice> activeChoices = _resolver.GetActiveChoices(eventResource, State);
         if (IsGameOver || activeChoices.Count == 0)
@@ -354,6 +356,7 @@ public sealed class GameSession
         }
 
         CurrentEvent = eventResource;
+        CurrentEventSourceDeck = sourceDeck;
         ActiveChoices = activeChoices;
 
         string eventKey = GetEventKey(eventResource);
@@ -361,7 +364,8 @@ public sealed class GameSession
         _appearanceCounts[eventKey] = _appearanceCounts.GetValueOrDefault(eventKey) + 1;
         GameLog.Info(
             "PRESENT",
-            $"turn={State.CurrentTurn} event={eventResource.Id} title=\"{GameLog.OneLine(eventResource.Title)}\" "
+            $"turn={State.CurrentTurn} event={eventResource.Id} "
+            + $"sourceDeck={sourceDeck?.Id ?? "follow-up"} title=\"{GameLog.OneLine(eventResource.Title)}\" "
             + $"description=\"{GameLog.OneLine(eventResource.Description)}\" "
             + $"appearance={_appearanceCounts[eventKey]} choices={activeChoices.Count}");
         for (int index = 0; index < activeChoices.Count; index++)
