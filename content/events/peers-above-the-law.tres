@@ -73,10 +73,18 @@ FactionId = 3
 Property = 1
 Change = 2
 
+[sub_resource type="Resource" id="Condition_recognize"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="Choice_recognize"]
 script = ExtResource("1_choice")
 PreviewText = "Recognize their courts"
 ResultText = "The magnates celebrate while common petitioners lose faith."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_recognize")])
 Effects = Array[ExtResource("4_effect")]([SubResource("Effect_nobility_loyalty_gain_courts"), SubResource("Effect_peasantry_loyalty_loss")])
 
 [resource]

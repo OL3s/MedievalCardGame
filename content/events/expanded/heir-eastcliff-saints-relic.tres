@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="5"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="6"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="9"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="10"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="12"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="13"]
+
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="14"]
+
+[sub_resource type="Resource" id="spend_resource"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="support_loyalty"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="support_choice"]
+script = ExtResource("1")
+PreviewText = "Appoint crown mediators"
+ResultText = "Royal funding lets nobles receive the relic, and the succession court accepts the decree."
+Effects = Array[ExtResource("6")]([SubResource("spend_resource"), SubResource("support_loyalty")])
+
+[sub_resource type="Resource" id="levy_resource"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="levy_loyalty"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="levy_choice"]
+script = ExtResource("1")
+PreviewText = "Place the burden locally"
+ResultText = "The crown enforces its claim in the saint's relic dispute, while nobles resent the burden."
+Effects = Array[ExtResource("6")]([SubResource("levy_resource"), SubResource("levy_loyalty")])
+
+[sub_resource type="Resource" id="special_condition"]
+script = ExtResource("4")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
+[sub_resource type="Resource" id="special_resource"]
+script = ExtResource("9")
+ResourceId = 1
+ScalingFactionId = 1
+BaseChange = 5
+
+[sub_resource type="Resource" id="special_loyalty"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="special_choice"]
+script = ExtResource("1")
+PreviewText = "Trust the willing nobles"
+ResultText = "Nobles use their established capacity to receive the relic while holding the succession court together."
+Conditions = Array[ExtResource("2")]([SubResource("special_condition")])
+Effects = Array[ExtResource("6")]([SubResource("special_resource"), SubResource("special_loyalty")])
+
+[resource]
+script = ExtResource("14")
+Id = "heir-eastcliff-saints-relic"
+Title = "Eastcliff Saint's Relic"
+Description = "[img=32x32]res://assets/icons/factions/nobility.svg[/img]
+[b]Clergy offer a precious relic to legitimize the succession.[/b]
+The crown must decide who bears the remedy."
+BaseWeight = 4.0
+Choices = Array[ExtResource("1")]([SubResource("support_choice"), SubResource("levy_choice"), SubResource("special_choice")])
+Cooldown = 4

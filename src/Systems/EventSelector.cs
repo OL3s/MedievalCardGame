@@ -101,7 +101,7 @@ public sealed class EventSelector
             "event")?.Event;
     }
 
-    private float CalculateEventWeight(EventAbstract eventResource, KingdomState state)
+    internal float CalculateEventWeight(EventAbstract eventResource, KingdomState state)
     {
         return CalculateWeight("event", eventResource.Id, eventResource.BaseWeight, eventResource.WeightModifiers, state);
     }

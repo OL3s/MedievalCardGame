@@ -118,10 +118,17 @@ FactionId = 2
 Property = 1
 Change = 2
 
+[sub_resource type="Resource" id="seize_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
 [sub_resource type="Resource" id="seize_choice"]
 script = ExtResource("1")
 PreviewText = "Seize episcopal revenues"
 ResultText = "Royal officers occupy church estates and carry away their revenues."
+Conditions = Array[ExtResource("2")]([SubResource("seize_condition")])
 Effects = Array[ExtResource("5")]([SubResource("seize_deck"), SubResource("seize_gold"), SubResource("seize_power"), SubResource("seize_loyalty")])
 
 [resource]

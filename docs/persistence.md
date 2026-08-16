@@ -61,6 +61,6 @@ The current autosave format version is `6`. Version `5` saves remain supported a
 - Typed game-over or abandonment ending.
 - Ordered ruler lifespans; completed reigns are positive and only an abandoned current reign may be zero.
 - Scoring formula version.
-- Awarded XP, validated against the recorded lifespans.
+- Awarded XP, validated as five XP per recorded decree multiplied by the number of rulers.
 
-`ProfileManager` writes through `profile.json.tmp` and atomically replaces the primary file. Duplicate run IDs are rejected during validation and ignored during awarding. Lifetime XP, current level, and progress within that level are derived rather than persisted. `RunFinalizer` writes this profile award before invalidating either a no-heir or abandoned autosave; profile failure retains the save for retry. Reset Settings, content stalls, and autoplay never alter this file.
+`ProfileManager` writes through `profile.json.tmp` and atomically replaces the primary file. Duplicate run IDs are rejected during validation and ignored during awarding. Scoring version `2` applies five XP per decree; a development profile containing only obsolete version-1 awards loads as empty and is atomically replaced when the next dynasty is awarded rather than silently reinterpreting old XP. Other invalid profile data remains an error. Lifetime XP, current level, and progress within that level are derived rather than persisted. `RunFinalizer` writes this profile award before invalidating either a no-heir or abandoned autosave; profile failure retains the save for retry. Reset Settings, content stalls, and autoplay never alter this file.

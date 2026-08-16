@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
 [ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
 [ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="11_resource_condition"]
 [ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
 [ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
 [ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="6_scaled"]
@@ -77,10 +78,17 @@ FactionId = 3
 Property = 1
 Change = 5
 
+[sub_resource type="Resource" id="SeedCondition"]
+script = ExtResource("11_resource_condition")
+ResourceId = 1
+Comparison = 4
+BandValue = 2
+
 [sub_resource type="Resource" id="SeedChoice"]
 script = ExtResource("1_choice")
 PreviewText = "Return it as seed"
 ResultText = "Royal carts return the gift to the villages for planting."
+Conditions = Array[ExtResource("2_condition")]([SubResource("SeedCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("SeedGold"), SubResource("SeedFood"), SubResource("SeedLoyalty")])
 
 [resource]

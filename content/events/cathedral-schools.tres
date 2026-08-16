@@ -73,10 +73,18 @@ FactionId = 1
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="cloister_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="cloister_choice"]
 script = ExtResource("1")
 PreviewText = "Keep learning within the cloister"
 ResultText = "The bishops retain their scholars and guard their privileges closely."
+Conditions = Array[ExtResource("2")]([SubResource("cloister_condition")])
 Effects = Array[ExtResource("4")]([SubResource("cloister_church"), SubResource("cloister_nobility")])
 
 [resource]

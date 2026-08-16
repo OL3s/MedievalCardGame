@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="5"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="6"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="9"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="10"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="12"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="13"]
+
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="14"]
+
+[sub_resource type="Resource" id="plague_inactive"]
+script = ExtResource("5")
+DeckId = "plague"
+MustBeActive = false
+
+[sub_resource type="Resource" id="add_plague_1"]
+script = ExtResource("10")
+DeckId = "plague"
+
+[sub_resource type="Resource" id="seal_cost"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 2
+
+[sub_resource type="Resource" id="seal_loyalty"]
+script = ExtResource("8")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="seal_choice"]
+script = ExtResource("1")
+PreviewText = "Seal the afflicted quay"
+ResultText = "Guards close Saltmarsh Quay, but sickness has already entered the kingdom."
+Effects = Array[ExtResource("6")]([SubResource("add_plague_1"), SubResource("seal_cost"), SubResource("seal_loyalty")])
+
+[sub_resource type="Resource" id="add_plague_2"]
+script = ExtResource("10")
+DeckId = "plague"
+
+[sub_resource type="Resource" id="hospice_food"]
+script = ExtResource("7")
+Change = 2
+
+[sub_resource type="Resource" id="hospice_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="hospice_choice"]
+script = ExtResource("1")
+PreviewText = "Open monastery hospices"
+ResultText = "Monasteries receive the sick as plague bells begin to sound across the realm."
+Effects = Array[ExtResource("6")]([SubResource("add_plague_2"), SubResource("hospice_food"), SubResource("hospice_loyalty")])
+
+[resource]
+script = ExtResource("14")
+Id = "sickness-at-saltmarsh-quay"
+Title = "Sickness at Saltmarsh Quay"
+Description = "[img=32x32]res://assets/icons/decks/plague.svg[/img]
+[b]A foreign cog reaches Saltmarsh with fever below decks.[/b]
+By dawn, dockhands and innkeepers bear the same swelling sickness."
+BaseWeight = 30.0
+Conditions = Array[ExtResource("2")]([SubResource("plague_inactive")])
+Choices = Array[ExtResource("1")]([SubResource("seal_choice"), SubResource("hospice_choice")])
+Cooldown = 12
+MaximumAppearances = 3

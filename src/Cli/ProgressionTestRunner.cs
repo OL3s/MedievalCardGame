@@ -114,7 +114,7 @@ public static class ProgressionTestRunner
         DynastyRunSummary summary = session.GetCompletedRunSummary();
         AssertSequence(summary.RulerLifespans, 59, 24, 40);
         AssertEqual(123L, summary.TotalDecrees, "total decrees");
-        AssertEqual(369L, summary.AwardedXp, "dynasty XP");
+        AssertEqual(1845L, summary.AwardedXp, "dynasty XP");
         AssertEqual(3, summary.RulerCount, "ruler count");
         foreach ((FactionId factionId, Godot.Vector2I faction) in initialFactions)
         {
@@ -247,7 +247,7 @@ public static class ProgressionTestRunner
         DynastyRunSummary summary = session.GetAbandonedRunSummary();
         AssertSequence(summary.RulerLifespans, 12, 7);
         AssertEqual(19L, summary.TotalDecrees, "abandoned total decrees");
-        AssertEqual(38L, summary.AwardedXp, "abandoned dynasty XP");
+        AssertEqual(190L, summary.AwardedXp, "abandoned dynasty XP");
         AssertEqual(session.ProjectedDynastyXp, summary.AwardedXp, "projected abandonment XP");
 
         string directory = CreateTemporaryDirectory();
@@ -267,7 +267,7 @@ public static class ProgressionTestRunner
                 saveManager);
             Assert(finalization.Succeeded, finalization.Warning);
             Assert(finalization.NewlyAwarded, "Abandonment was not newly awarded.");
-            AssertEqual(38L, finalization.UpdatedProfile.LifetimeXp, "abandoned lifetime XP");
+            AssertEqual(190L, finalization.UpdatedProfile.LifetimeXp, "abandoned lifetime XP");
             AssertEqual(
                 DynastyEndKind.Abandoned,
                 finalization.UpdatedProfile.CompletedDynasties[0].EndKind,
@@ -291,7 +291,7 @@ public static class ProgressionTestRunner
                 saveManager);
             Assert(duplicate.Succeeded, duplicate.Warning);
             Assert(!duplicate.NewlyAwarded, "Duplicate abandonment awarded XP twice.");
-            AssertEqual(38L, duplicate.UpdatedProfile.LifetimeXp, "duplicate abandonment XP");
+            AssertEqual(190L, duplicate.UpdatedProfile.LifetimeXp, "duplicate abandonment XP");
 
             string retainedSavePath = System.IO.Path.Combine(directory, "retained-autosave.json");
             SaveManager retainedSaveManager = new(retainedSavePath);
@@ -604,6 +604,28 @@ public static class ProgressionTestRunner
             25.0f,
             depletedPressure.GetAdjustment(state, new RandomNumberGenerator()),
             "resource-band weight modifier");
+        ConditionalWeightModifier combinedPressure = new() { WeightChange = 100.0f };
+        combinedPressure.Conditions.Add(new ResourceCondition
+        {
+            ResourceId = KingdomResourceId.Gold,
+            Comparison = ComparisonOperator.Equal,
+            BandValue = ResourceBand.Depleted,
+        });
+        combinedPressure.Conditions.Add(new DeckCondition
+        {
+            DeckId = "bankruptcy",
+            MustBeActive = false,
+        });
+        AssertEqual(
+            100.0f,
+            combinedPressure.GetAdjustment(state, new RandomNumberGenerator()),
+            "AND-gated weight modifier");
+        state.AddDeck(new DeckResource { Id = "bankruptcy" });
+        AssertEqual(
+            0.0f,
+            combinedPressure.GetAdjustment(state, new RandomNumberGenerator()),
+            "AND-gated inactive-deck weight modifier");
+        state.RemoveDeck("bankruptcy");
 
         GameSession session = new(state, randomSeed: 42);
         new ResourceEffect
@@ -894,12 +916,69 @@ public static class ProgressionTestRunner
     private static void TestContentManifestRoundTrip()
     {
         ContentCatalog production = LoadProductionCatalog();
-        AssertEqual(11, production.Decks.Count, "production deck count");
-        AssertEqual(136, production.Events.Count, "production event count");
+        AssertEqual(13, production.Decks.Count, "production deck count");
+        AssertEqual(2000, production.Events.Count, "production event count");
         Assert(
             production.Events.Values.All(eventResource =>
                 eventResource.ResourcePath.StartsWith("res://content/events/", StringComparison.Ordinal)),
             "A production event is not a standalone content resource.");
+        EventAbstract[] generatedEvents = production.Events.Values.Where(eventResource =>
+            eventResource.ResourcePath.StartsWith(
+                "res://content/events/expanded/",
+                StringComparison.Ordinal)).ToArray();
+        AssertEqual(1864, generatedEvents.Length, "generated expansion event count");
+        Assert(
+            generatedEvents.All(eventResource =>
+                eventResource.Description.StartsWith("[img=", StringComparison.Ordinal)
+                && eventResource.Description.Contains("\n[b]", StringComparison.Ordinal)
+                && eventResource.Description.Contains("[/b]\n", StringComparison.Ordinal)),
+            "A generated event does not use the icon, bold event, and supporting-text description structure.");
+        Assert(
+            production.Events.Values.All(eventResource =>
+                !string.IsNullOrWhiteSpace(eventResource.Title)
+                && !string.IsNullOrWhiteSpace(eventResource.Description)
+                && eventResource.Choices.All(choice =>
+                    !string.IsNullOrWhiteSpace(choice.PreviewText)
+                    && !string.IsNullOrWhiteSpace(choice.ResultText))),
+            "Production content contains missing player-facing text.");
+        Assert(
+            production.Events.Keys.All(id =>
+                id.Length > 0
+                && id[0] != '-'
+                && id[^1] != '-'
+                && id.All(character =>
+                    character is >= 'a' and <= 'z'
+                    || character is >= '0' and <= '9'
+                    || character == '-')),
+            "Production content contains a non-kebab-case stable event ID.");
+        AssertEqual(
+            generatedEvents.Length,
+            generatedEvents.Select(eventResource => eventResource.Title).Distinct(StringComparer.Ordinal).Count(),
+            "unique generated event title count");
+
+        EventResolver resolver = new();
+        Dictionary<string, int> expandedDeckCounts = new(StringComparer.Ordinal)
+        {
+            ["default"] = 600,
+            ["peace"] = 300,
+            ["war"] = 300,
+            ["single"] = 160,
+            ["married"] = 170,
+            ["heir"] = 120,
+            ["starvation"] = 100,
+            ["plague"] = 108,
+            ["bankruptcy"] = 100,
+        };
+        foreach ((string deckId, int expectedCount) in expandedDeckCounts)
+        {
+            Assert(production.TryGetDeck(deckId, out DeckResource? deck), $"Missing expanded deck {deckId}.");
+            AssertEqual(expectedCount, deck!.Events.Count, $"{deckId} direct event count");
+            Assert(
+                deck.Events.All(eventResource => resolver.GetActiveChoices(
+                    eventResource,
+                    CreateStateWithDeck(production, deck)).Count > 0),
+                $"Expanded deck {deckId} contains an event without a choice in its baseline state.");
+        }
 
         Dictionary<string, string> revoltResolutions = new(StringComparer.Ordinal)
         {
@@ -915,7 +994,6 @@ public static class ProgressionTestRunner
             ["church-interdict"] = FactionId.Church,
             ["peasant-revolt"] = FactionId.Peasantry,
         };
-        EventResolver resolver = new();
         EventSelector selector = new(new RandomNumberGenerator(), resolver);
         foreach ((string revoltDeckId, string resolutionId) in revoltResolutions)
         {
@@ -967,6 +1045,7 @@ public static class ProgressionTestRunner
             ["peasant-revolt-begins"] = "peasant-revolt",
         };
         Assert(production.TryGetDeck("default", out DeckResource? defaultDeck), "Missing default deck.");
+        AssertDefaultChoiceShape(defaultDeck!);
         foreach ((string onsetId, string revoltDeckId) in revoltOnsets)
         {
             Assert(
@@ -987,6 +1066,82 @@ public static class ProgressionTestRunner
                 ConditionEvaluator.AllMet(onset.Conditions, onsetState),
                 $"Revolt onset {onsetId} is unavailable for its Hostile faction.");
         }
+
+        Assert(production.TryGetDeck("plague", out DeckResource? plagueDeck), "Missing plague deck.");
+        Assert(
+            production.TryGetEvent("sickness-at-saltmarsh-quay", out EventAbstract? plagueOnset)
+            && defaultDeck!.Events.Contains(plagueOnset!),
+            "Missing default-deck plague onset.");
+        Assert(
+            plagueOnset!.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                effect.Operation == DeckOperation.Add
+                && effect.DeckId == "plague")),
+            "A plague-onset choice does not activate plague.");
+        KingdomState plagueInactiveState = production.CreateInitialState();
+        Assert(
+            ConditionEvaluator.AllMet(plagueOnset.Conditions, plagueInactiveState),
+            "The plague onset is unavailable before plague begins.");
+        plagueInactiveState.AddDeck(plagueDeck!);
+        Assert(
+            !ConditionEvaluator.AllMet(plagueOnset.Conditions, plagueInactiveState),
+            "The plague onset remains available while plague is active.");
+
+        EventAbstract[] plagueRecoveries = plagueDeck!.Events.Where(eventResource =>
+            eventResource.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                effect.Operation == DeckOperation.Remove
+                && effect.ReplacedOrRemovedDeckId == "plague"))).ToArray();
+        AssertEqual(6, plagueRecoveries.Length, "plague recovery event count");
+
+        Assert(production.TryGetDeck("bankruptcy", out DeckResource? bankruptcyDeck), "Missing bankruptcy deck.");
+        Assert(
+            production.TryGetEvent("the-empty-royal-vault", out EventAbstract? bankruptcyOnset)
+            && defaultDeck!.Events.Contains(bankruptcyOnset!),
+            "Missing default-deck bankruptcy onset.");
+        Assert(
+            bankruptcyOnset!.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                effect.Operation == DeckOperation.Add
+                && effect.DeckId == "bankruptcy")),
+            "A bankruptcy-onset choice does not activate bankruptcy.");
+        KingdomState solventState = production.CreateInitialState();
+        Assert(
+            !ConditionEvaluator.AllMet(bankruptcyOnset.Conditions, solventState),
+            "The bankruptcy onset is available while Gold is Steady.");
+        solventState.SetResource(KingdomResourceId.Gold, 10);
+        Assert(
+            ConditionEvaluator.AllMet(bankruptcyOnset.Conditions, solventState),
+            "The bankruptcy onset is unavailable while Gold is Scarce and bankruptcy is inactive.");
+        solventState.AddDeck(bankruptcyDeck!);
+        Assert(
+            !ConditionEvaluator.AllMet(bankruptcyOnset.Conditions, solventState),
+            "The bankruptcy onset remains available while bankruptcy is active.");
+
+        EventAbstract[] bankruptcyRecoveries = bankruptcyDeck!.Events.Where(eventResource =>
+            eventResource.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                effect.Operation == DeckOperation.Remove
+                && effect.ReplacedOrRemovedDeckId == "bankruptcy"))).ToArray();
+        AssertEqual(6, bankruptcyRecoveries.Length, "bankruptcy recovery event count");
+
+        Assert(
+            production.TryGetEvent("fever-in-the-royal-chamber", out EventAbstract? plagueDeath),
+            "Missing plague terminal event.");
+        KingdomState successionState = production.CreateInitialState();
+        successionState.AddDeck(plagueDeck);
+        successionState.AddDeck(bankruptcyDeck);
+        Assert(production.TryGetDeck("heir", out DeckResource? heirDeck), "Missing heir deck.");
+        successionState.AddDeck(heirDeck!);
+        successionState.QueueFollowUp(plagueDeath!);
+        GameSession plagueSession = new(successionState, randomSeed: 42);
+        Assert(plagueSession.DrawNextEvent(), "The queued plague terminal event was not drawn.");
+        AssertEqual(1, plagueSession.ActiveChoices.Count, "heir-active plague terminal choice count");
+        Assert(
+            plagueSession.ActiveChoices[0].Effects.Any(effect => effect is SuccessionEffect),
+            "The heir-active plague terminal branch is not succession.");
+        Assert(plagueSession.ResolveChoice(0) is not null, "Plague succession did not resolve.");
+        Assert(successionState.IsDeckActive("plague"), "Plague did not survive succession.");
+        Assert(successionState.IsDeckActive("bankruptcy"), "Bankruptcy did not survive succession.");
+        Assert(!successionState.IsDeckActive("heir"), "Succession did not consume the heir deck.");
+
+        AssertCrisisLifecycleProbabilities(production, selector, resolver);
 
         Assert(production.TryGetEvent("marriage-proposal", out EventAbstract? marriage), "Missing marriage event.");
         Assert(production.TryGetEvent("wedding-feast", out EventAbstract? wedding), "Missing wedding follow-up.");
@@ -1072,6 +1227,201 @@ public static class ProgressionTestRunner
         }
     }
 
+    private static void AssertDefaultChoiceShape(DeckResource defaultDeck)
+    {
+        foreach (EventAbstract eventResource in defaultDeck.Events)
+        {
+            int unconditionalCount = eventResource.Choices.Count(choice => choice.Conditions.Count == 0);
+            Assert(
+                unconditionalCount is 1 or 2,
+                $"Default event {eventResource.Id} has {unconditionalCount} unconditional choices.");
+            foreach (EventChoice choice in eventResource.Choices.Where(choice => choice.Conditions.Count > 0))
+            {
+                Assert(
+                    choice.Conditions.Any(condition => condition is ResourceCondition
+                        || condition is FactionCondition faction
+                        && faction.Metric is FactionMetric.PowerBand or FactionMetric.LoyaltyBand),
+                    $"Default event {eventResource.Id} has a conditional choice without a resource, Power, or Loyalty gate.");
+            }
+        }
+    }
+
+    private static void AssertCrisisLifecycleProbabilities(
+        ContentCatalog catalog,
+        EventSelector selector,
+        EventResolver resolver)
+    {
+        Assert(catalog.TryGetDeck("default", out DeckResource? defaultDeck), "Missing default deck.");
+        Assert(catalog.TryGetDeck("starvation", out DeckResource? starvationDeck), "Missing starvation deck.");
+        Assert(catalog.TryGetDeck("bankruptcy", out DeckResource? bankruptcyDeck), "Missing bankruptcy deck.");
+        Assert(catalog.TryGetEvent("starvation-begins", out EventAbstract? starvationOnset), "Missing starvation onset.");
+        Assert(catalog.TryGetEvent("empty-markets", out EventAbstract? starvationRecovery), "Missing starvation recovery.");
+        Assert(catalog.TryGetEvent("the-empty-royal-vault", out EventAbstract? bankruptcyOnset), "Missing bankruptcy onset.");
+        Assert(catalog.TryGetEvent("sickness-at-saltmarsh-quay", out EventAbstract? plagueOnset), "Missing plague onset.");
+
+        KingdomState starvationOnsetState = catalog.CreateInitialState();
+        starvationOnsetState.SetResource(KingdomResourceId.Food, 19);
+        Assert(
+            CalculateDrawProbability(
+                starvationOnsetState,
+                defaultDeck!,
+                eventResource => ReferenceEquals(eventResource, starvationOnset),
+                selector,
+                resolver) > 0.99,
+            "Starvation onset is not more than 99% likely at Depleted Food.");
+        starvationOnsetState.SetResource(KingdomResourceId.Food, 20);
+        Assert(
+            !ConditionEvaluator.AllMet(starvationOnset!.Conditions, starvationOnsetState),
+            "Starvation onset remains eligible above Depleted Food.");
+        AssertEqual(-1, starvationOnset.MaximumAppearances, "starvation onset appearance cap");
+        AssertEqual(0, starvationOnset.Cooldown, "starvation onset cooldown");
+
+        KingdomState starvationRecoveryState = catalog.CreateInitialState();
+        starvationRecoveryState.AddDeck(starvationDeck!);
+        starvationRecoveryState.SetResource(KingdomResourceId.Food, 39);
+        Assert(
+            !ConditionEvaluator.AllMet(starvationRecovery!.Conditions, starvationRecoveryState),
+            "Starvation recovery is eligible below Steady Food.");
+        starvationRecoveryState.SetResource(KingdomResourceId.Food, 40);
+        Assert(
+            CalculateDrawProbability(
+                starvationRecoveryState,
+                starvationDeck!,
+                eventResource => ReferenceEquals(eventResource, starvationRecovery),
+                selector,
+                resolver) > 0.99,
+            "Starvation recovery is not more than 99% likely at Steady Food.");
+        Assert(
+            starvationRecovery!.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                effect.Operation == DeckOperation.Remove
+                && effect.ReplacedOrRemovedDeckId == "starvation")),
+            "A starvation recovery choice does not remove starvation.");
+
+        KingdomState bankruptcyOnsetState = catalog.CreateInitialState();
+        bankruptcyOnsetState.SetResource(KingdomResourceId.Gold, 19);
+        Assert(
+            CalculateDrawProbability(
+                bankruptcyOnsetState,
+                defaultDeck!,
+                eventResource => ReferenceEquals(eventResource, bankruptcyOnset),
+                selector,
+                resolver) > 0.99,
+            "Bankruptcy onset is not more than 99% likely at Depleted Gold.");
+        bankruptcyOnsetState.SetResource(KingdomResourceId.Gold, 20);
+        Assert(
+            !ConditionEvaluator.AllMet(bankruptcyOnset!.Conditions, bankruptcyOnsetState),
+            "Bankruptcy onset remains eligible above Depleted Gold.");
+        AssertEqual(-1, bankruptcyOnset.MaximumAppearances, "bankruptcy onset appearance cap");
+        AssertEqual(0, bankruptcyOnset.Cooldown, "bankruptcy onset cooldown");
+
+        KingdomState bankruptcyRecoveryState = catalog.CreateInitialState();
+        bankruptcyRecoveryState.AddDeck(bankruptcyDeck!);
+        bankruptcyRecoveryState.SetResource(KingdomResourceId.Gold, 39);
+        EventAbstract[] bankruptcyRecoveries = bankruptcyDeck!.Events.Where(eventResource =>
+            eventResource.Choices.All(choice => choice.Effects.OfType<DeckEffect>().Any(effect =>
+                effect.Operation == DeckOperation.Remove
+                && effect.ReplacedOrRemovedDeckId == "bankruptcy"))).ToArray();
+        Assert(
+            bankruptcyRecoveries.All(eventResource =>
+                !ConditionEvaluator.AllMet(eventResource.Conditions, bankruptcyRecoveryState)),
+            "A bankruptcy recovery is eligible below Steady Gold.");
+        bankruptcyRecoveryState.SetResource(KingdomResourceId.Gold, 40);
+        Assert(
+            CalculateDrawProbability(
+                bankruptcyRecoveryState,
+                bankruptcyDeck!,
+                bankruptcyRecoveries.Contains,
+                selector,
+                resolver) > 0.99,
+            "Bankruptcy recovery is not more than 99% likely at Steady Gold.");
+
+        KingdomState plagueState = catalog.CreateInitialState();
+        plagueState.SetResource(KingdomResourceId.Food, 19);
+        float depletedPlagueWeight = selector.CalculateEventWeight(plagueOnset!, plagueState);
+        plagueState.SetResource(KingdomResourceId.Food, 50);
+        AssertEqual(
+            depletedPlagueWeight,
+            selector.CalculateEventWeight(plagueOnset!, plagueState),
+            "plague onset Food independence");
+
+        AssertCrisisCanRecur(
+            catalog,
+            starvationOnset!,
+            starvationRecovery!,
+            starvationDeck!,
+            KingdomResourceId.Food,
+            randomSeed: 42);
+        AssertCrisisCanRecur(
+            catalog,
+            bankruptcyOnset!,
+            bankruptcyRecoveries[0],
+            bankruptcyDeck!,
+            KingdomResourceId.Gold,
+            randomSeed: 43);
+    }
+
+    private static void AssertCrisisCanRecur(
+        ContentCatalog catalog,
+        EventAbstract onset,
+        EventAbstract recovery,
+        DeckResource crisisDeck,
+        KingdomResourceId resourceId,
+        ulong randomSeed)
+    {
+        KingdomState state = catalog.CreateInitialState();
+        state.SetResource(resourceId, 19);
+        state.QueueFollowUp(onset);
+        GameSession session = new(state, randomSeed);
+        Assert(session.DrawNextEvent(), $"The queued {crisisDeck.Id} onset was not drawn.");
+        Assert(session.ResolveChoice(0) is not null, $"The {crisisDeck.Id} onset did not resolve.");
+        Assert(state.IsDeckActive(crisisDeck.Id), $"The {crisisDeck.Id} onset did not add its deck.");
+
+        state.SetResource(resourceId, 40);
+        state.QueueFollowUp(recovery);
+        Assert(session.DrawNextEvent(), $"The queued {crisisDeck.Id} recovery was not drawn.");
+        Assert(session.ResolveChoice(0) is not null, $"The {crisisDeck.Id} recovery did not resolve.");
+        Assert(!state.IsDeckActive(crisisDeck.Id), $"The {crisisDeck.Id} recovery did not remove its deck.");
+
+        state.SetResource(resourceId, 19);
+        Assert(session.DrawNextEvent(), $"No event was drawn after {crisisDeck.Id} returned to Depleted.");
+        Assert(
+            ReferenceEquals(onset, session.CurrentEvent),
+            $"The cooldown-free {crisisDeck.Id} onset was not selected after the crisis recurred.");
+    }
+
+    private static double CalculateDrawProbability(
+        KingdomState state,
+        DeckResource targetDeck,
+        Func<EventAbstract, bool> isTargetEvent,
+        EventSelector selector,
+        EventResolver resolver)
+    {
+        DeckResource[] selectableDecks = DeckManager.GetSelectableDecks(state)
+            .Where(deck => deck.Events.Any(eventResource =>
+                ConditionEvaluator.AllMet(eventResource.Conditions, state)
+                && resolver.GetActiveChoices(eventResource, state).Count > 0))
+            .ToArray();
+        double totalDeckWeight = selectableDecks.Sum(deck =>
+            Math.Max(0.0f, selector.CalculateDeckWeight(deck, state)));
+        double targetDeckProbability = selector.CalculateDeckWeight(targetDeck, state) / totalDeckWeight;
+
+        EventAbstract[] eligibleEvents = targetDeck.Events.Where(eventResource =>
+            ConditionEvaluator.AllMet(eventResource.Conditions, state)
+            && resolver.GetActiveChoices(eventResource, state).Count > 0).ToArray();
+        double totalEventWeight = eligibleEvents.Sum(eventResource =>
+            Math.Max(0.0f, selector.CalculateEventWeight(eventResource, state)));
+        double targetEventWeight = eligibleEvents.Where(isTargetEvent).Sum(eventResource =>
+            Math.Max(0.0f, selector.CalculateEventWeight(eventResource, state)));
+        return targetDeckProbability * targetEventWeight / totalEventWeight;
+    }
+
+    private static KingdomState CreateStateWithDeck(ContentCatalog catalog, DeckResource deck)
+    {
+        KingdomState state = catalog.CreateInitialState();
+        state.AddDeck(deck);
+        return state;
+    }
+
     private static void AssertCatalogRejected(
         DeckResource deck,
         IEnumerable<EventAbstract> events,
@@ -1112,23 +1462,41 @@ public static class ProgressionTestRunner
                 manager.Award(summary, out PlayerProfile first, out bool firstAwarded, out string firstError),
                 firstError);
             Assert(firstAwarded, "The first award was not recorded.");
-            AssertEqual(369L, first.LifetimeXp, "first lifetime XP");
+            AssertEqual(1845L, first.LifetimeXp, "first lifetime XP");
 
             Assert(
                 manager.Award(summary, out PlayerProfile second, out bool secondAwarded, out string secondError),
                 secondError);
             Assert(!secondAwarded, "A duplicate run ID awarded XP twice.");
-            AssertEqual(369L, second.LifetimeXp, "idempotent lifetime XP");
+            AssertEqual(1845L, second.LifetimeXp, "idempotent lifetime XP");
             AssertEqual(1, second.CompletedDynasties.Count, "completed dynasty count");
 
             ProfileManager reloadedManager = new(profilePath);
             Assert(reloadedManager.TryLoad(out PlayerProfile reloaded, out string loadError), loadError);
-            AssertEqual(369L, reloaded.LifetimeXp, "reloaded lifetime XP");
+            AssertEqual(1845L, reloaded.LifetimeXp, "reloaded lifetime XP");
             AssertSequence(reloaded.CompletedDynasties[0].RulerLifespans, 59, 24, 40);
             AssertEqual(summary.ShieldDesign, reloaded.CompletedDynasties[0].ShieldDesign, "profile shield");
 
             PlayerProfileDto versionOne = JsonSerializer.Deserialize<PlayerProfileDto>(
                 System.IO.File.ReadAllText(profilePath))!;
+            versionOne.CompletedDynasties[0].ScoringVersion = 1;
+            System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
+            Assert(
+                !reloadedManager.TryLoad(out _, out _),
+                "An obsolete profile with an invalid one-XP award was reset as valid.");
+
+            versionOne.CompletedDynasties[0].AwardedXp = 369;
+            System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
+            Assert(
+                reloadedManager.TryLoad(out PlayerProfile obsoleteScoringProfile, out string obsoleteError),
+                obsoleteError);
+            AssertEqual(
+                0,
+                obsoleteScoringProfile.CompletedDynasties.Count,
+                "obsolete scoring profile dynasty count");
+
+            versionOne.CompletedDynasties[0].ScoringVersion = CompletedDynasty.CurrentScoringVersion;
+            versionOne.CompletedDynasties[0].AwardedXp = 1845;
             versionOne.CompletedDynasties[0].EndKind = null;
             System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
             Assert(
@@ -1195,8 +1563,8 @@ public static class ProgressionTestRunner
         Assert(menu.GetNode<Button>("%NewRunButton").Visible, "New Run was hidden without a save.");
         Assert(!menu.GetNode<Button>("%ContinueButton").Visible, "Continue was visible without a save.");
         Assert(!menu.GetNode<Button>("%AbandonRunButton").Visible, "Abandon was visible without a save.");
-        AssertEqual("LV 3", menu.GetNode<Label>("%ProfileLevelLabel").Text, "menu level label");
-        AssertEqual(134.0, menu.GetNode<ProgressBar>("%ProfileProgressBar").Value, "menu XP bar");
+        AssertEqual("LV 7", menu.GetNode<Label>("%ProfileLevelLabel").Text, "menu level label");
+        AssertEqual(402.0, menu.GetNode<ProgressBar>("%ProfileProgressBar").Value, "menu XP bar");
         Assert(!menu.GetNode<Button>("%HistoryButton").Disabled, "Dynasty History remained disabled.");
         menu.GetNode<Button>("%HistoryButton").EmitSignal(BaseButton.SignalName.Pressed);
         Assert(menu.GetNode<PanelContainer>("%HistoryPanel").Visible, "Dynasty History did not open.");
@@ -1206,6 +1574,11 @@ public static class ProgressionTestRunner
             historyEntries.GetChild(0).FindChild("DynastyShield", recursive: true, owned: false)
                 is DynastyShield,
             "Dynasty History omitted the completed shield.");
+        Assert(
+            historyEntries.FindChildren("*", "Label", recursive: true, owned: false)
+                .OfType<Label>()
+                .Any(label => label.Text.Contains("×5 XP ×3 = 1,845 XP", StringComparison.Ordinal)),
+            "Dynasty History omitted the five-XP decree value from its equation.");
         tree.Root.RemoveChild(menu);
         menu.Free();
 
@@ -1234,10 +1607,14 @@ public static class ProgressionTestRunner
 
         GameScreen gameScreen = gameScreenScene!.Instantiate<GameScreen>();
         gameScreen.Profile = profile;
-        GameSession gameSession = new(LoadProductionCatalog().CreateInitialState(), randomSeed: 42);
+        ContentCatalog uiCatalog = LoadProductionCatalog();
+        KingdomState uiState = uiCatalog.CreateInitialState();
+        Assert(uiCatalog.TryGetEvent("border-invasion", out EventAbstract? borderInvasion), "Missing border invasion.");
+        uiState.QueueFollowUp(borderInvasion!);
+        GameSession gameSession = new(uiState, randomSeed: 42);
         gameScreen.Session = gameSession;
         tree.Root.AddChild(gameScreen);
-        AssertEqual("LV 3", gameScreen.GetNode<Label>("%LevelLabel").Text, "game level label");
+        AssertEqual("LV 7", gameScreen.GetNode<Label>("%LevelLabel").Text, "game level label");
         AssertEqual("TURN 1  ·  REIGN 1", gameScreen.GetNode<Label>("%RunLabel").Text, "game run label");
         AssertEqual("0 XP", gameScreen.GetNode<Label>("%XpLabel").Text, "game XP bar label");
         AssertEqual(
@@ -1250,6 +1627,26 @@ public static class ProgressionTestRunner
         Assert(
             !ProjectSettings.GetSetting("application/config/quit_on_go_back").AsBool(),
             "Android Back should use screen navigation instead of quitting automatically.");
+        Control choiceHintLayer = gameScreen.GetNode<Control>("%ChoiceHintLayer");
+        AssertEqual(3, choiceHintLayer.GetChildCount(), "border-invasion choice hint count");
+        PanelContainer conditionalHint = (PanelContainer)choiceHintLayer.GetChild(0);
+        PanelContainer unconditionalHint = (PanelContainer)choiceHintLayer.GetChild(1);
+        StyleBoxFlat conditionalStyle = (StyleBoxFlat)conditionalHint.GetThemeStylebox("panel");
+        StyleBoxFlat unconditionalStyle = (StyleBoxFlat)unconditionalHint.GetThemeStylebox("panel");
+        Assert(
+            conditionalStyle.BorderColor != unconditionalStyle.BorderColor
+            && conditionalStyle.BorderWidthLeft > unconditionalStyle.BorderWidthLeft,
+            "Conditional choices do not have a distinct color and border treatment.");
+        EventCard eventCard = gameScreen.GetNode<EventCard>("%EventCard");
+        eventCard._UnhandledKeyInput(new InputEventKey
+        {
+            Keycode = Key.Up,
+            Pressed = true,
+        });
+        Assert(
+            conditionalHint.SelfModulate != Colors.White
+            && ((Label)conditionalHint.GetChild(0)).GetThemeColor("font_color") == new Color("d5ffff"),
+            "Selecting a conditional choice erased its special presentation.");
         tree.Root.RemoveChild(gameScreen);
         gameScreen.Free();
 
@@ -1268,14 +1665,22 @@ public static class ProgressionTestRunner
         runEndScreen.Finalization = finalization;
         tree.Root.AddChild(runEndScreen);
         AssertEqual("DYNASTY ENDED", runEndScreen.GetNode<Label>("%RunEndHeading").Text, "run-end heading");
-        AssertEqual("+369 XP", runEndScreen.GetNode<Label>("%AwardLabel").Text, "run-end award");
+        AssertEqual("+1,845 XP", runEndScreen.GetNode<Label>("%AwardLabel").Text, "run-end award");
+        Assert(
+            runEndScreen.GetNode<RichTextLabel>("%RunSummaryLabel").Text.Contains(
+                "DECREE VALUE   5 XP",
+                StringComparison.Ordinal)
+            && runEndScreen.GetNode<RichTextLabel>("%RunSummaryLabel").Text.Contains(
+                "DYNASTY MULTIPLIER   ×3",
+                StringComparison.Ordinal),
+            "Run end omitted the five-XP decree value or ruler multiplier.");
         AssertEqual(
             DynastyHeraldry.Generate(summary.RunId),
             runEndScreen.GetNode<DynastyShield>("%DynastyShield").Design,
             "run-end shield design");
         runEndScreen._Process(2.0);
-        AssertEqual("LV 3", runEndScreen.GetNode<Label>("%LevelLabel").Text, "run-end level");
-        AssertEqual(134.0, runEndScreen.GetNode<ProgressBar>("%LevelProgressBar").Value, "run-end XP bar");
+        AssertEqual("LV 7", runEndScreen.GetNode<Label>("%LevelLabel").Text, "run-end level");
+        AssertEqual(402.0, runEndScreen.GetNode<ProgressBar>("%LevelProgressBar").Value, "run-end XP bar");
         tree.Root.RemoveChild(runEndScreen);
         runEndScreen.Free();
 

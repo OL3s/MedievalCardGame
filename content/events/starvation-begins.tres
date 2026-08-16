@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="6_w5etv"]
 [ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="7_8lix8"]
 [ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="8_7ux75"]
-[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="9_jkwk3"]
+[ext_resource type="Script" path="res://src/Data/Weights/ConditionalWeightModifier.cs" id="9_jkwk3"]
 [ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="10_teopd"]
 
 [sub_resource type="Resource" id="Resource_2c8k5"]
@@ -29,8 +29,7 @@ Effects = Array[ExtResource("3_b5mim")]([SubResource("Resource_2c8k5"), SubResou
 
 [sub_resource type="Resource" id="Resource_iyxb4"]
 script = ExtResource("6_w5etv")
-Comparison = 1
-BandValue = 1
+Comparison = 2
 
 [sub_resource type="Resource" id="Resource_ui8ge"]
 script = ExtResource("7_8lix8")
@@ -39,16 +38,17 @@ MustBeActive = false
 
 [sub_resource type="Resource" id="Resource_oc7hv"]
 script = ExtResource("9_jkwk3")
-Comparison = 2
-WeightChange = 100.0
+Conditions = Array[ExtResource("2_ecf3s")]([SubResource("Resource_iyxb4"), SubResource("Resource_ui8ge")])
+WeightChange = 1000000.0
 
 [resource]
 script = ExtResource("10_teopd")
 Id = "starvation-begins"
 Title = "The Last Sacks of Grain"
 Description = "[img=32x32]res://assets/icons/decks/starvation.svg[/img]
-Storehouse ledgers reveal a truth the court can no longer hide: the kingdom is starving."
-BaseWeight = 2.0
+[b]The last storehouse ledgers reveal that the kingdom has exhausted its food.[/b]
+The crown must answer a famine that now reaches every market and household."
+BaseWeight = 0.0
 Conditions = Array[ExtResource("2_ecf3s")]([SubResource("Resource_iyxb4"), SubResource("Resource_ui8ge")])
 WeightModifiers = Array[ExtResource("8_7ux75")]([SubResource("Resource_oc7hv")])
 Choices = Array[ExtResource("1_k42jn")]([SubResource("Resource_mpafs")])

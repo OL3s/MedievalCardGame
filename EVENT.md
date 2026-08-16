@@ -11,7 +11,7 @@ Choose the narrowest existing memory channel for every consequence:
 | Meaning | Store it in | Examples |
 | --- | --- | --- |
 | Numeric kingdom condition | Resources or faction values | Food, Gold, Military Power, Church Loyalty |
-| Broad ongoing state | Active deck presence | War, Married, Heir, Starvation |
+| Broad ongoing state | Active deck presence | War, Married, Heir, Starvation, Plague, Bankruptcy |
 | Immediate narrative continuity | `EventChoice.NextEvent` or the follow-up queue | A wedding directly follows accepting a marriage |
 
 Never add a duplicate state boolean, generic history flag, previous-choice value, stored choice direction, or stored derived Influence. If an event seems to require one, first express the requirement through a resource, faction value, active deck, or immediate follow-up.
@@ -71,6 +71,14 @@ Effects do not short-circuit after `GameOverEffect`. Put terminal effects last u
 
 Drawing and presenting an event never changes kingdom state. The draw consumes selection RNG and records appearance history for cooldown and appearance-cap behavior, but resources, factions, active decks, queued events, succession, and game-over state can change only after the player commits a choice. An event representing an unavoidable occurrence still uses one unconditional choice whose ordered effects apply that occurrence.
 
+### Threshold-Driven Deck Lifecycles
+
+A numeric band can make an onset or recovery event available and can strongly increase both its owning deck and event weight, but crossing the band never adds or removes a deck directly. Every transition remains an authored `DeckEffect` on a committed choice. Use `ConditionalWeightModifier` when one adjustment requires several conditions, such as Depleted Food AND Starvation inactive; all conditions in that modifier must pass.
+
+Production Starvation and Bankruptcy use hysteresis. Their onset events require the corresponding resource to be Depleted and the crisis deck to be inactive. Their recovery events require the resource to be Steady or better while the crisis deck is active. Matching deck and event modifiers make the transition event more than 99 percent likely on the next normal draw when it is the only pending priority transition. Onsets have no cooldown or appearance cap, so a recovered crisis can recur immediately after returning to Depleted. If several crisis transitions become eligible together, one resolves first and the others remain prioritized. The event disappears if its numeric trigger clears before presentation, and only the committed response changes deck state.
+
+Plague is deliberately different: its onset is a low fixed random chance while Plague is inactive, without a Food-based trigger or weight adjustment. Plague still begins and ends only through authored event choices.
+
 ## Event Contract
 
 Every event is currently a `SingleEvent`, which inherits `EventAbstract`.
@@ -109,6 +117,8 @@ Write `PreviewText` as a decree or clear intent, such as `Open the royal granari
 Unavailable choices are absent, not disabled. The authored list may contain one through nine choices, and filtering may reduce that count at runtime. Every state in which the event can appear must retain at least one active choice.
 
 Prefer an unconditional fallback when optional choices depend on resources, Power, or decks. When two choices are intended to replace each other, use opposite conditions and verify every boundary value. All conditions in one collection use logical AND; there is no authored OR operator.
+
+An ordinary production Default event has one or two unconditional choices. Additional special choices must include at least one visible resource-band, PowerBand, or LoyaltyBand requirement; they may combine several requirements through the normal AND semantics. Structural choices may additionally require a broad deck state. One-choice acknowledgements and exhaustive terminal branches remain explicit exceptions to the ordinary decision shape.
 
 ### Choice Order and Directions
 
@@ -167,12 +177,13 @@ max(0, BaseWeight
     + matching ResourceWeightModifier values
     + matching FactionWeightModifier values
     + matching DeckWeightModifier values
+    + matching ConditionalWeightModifier values
     + RandomWeightModifier values)
 ```
 
 Deck weight uses the same additive modifier contract before deck selection. This keeps deck danger separate from event selection while allowing broad states such as faction revolts to become more frequent at higher Power bands.
 
-The condition-based modifiers add a flat `WeightChange`; they do not define curves. Use multiple thresholds when a stepped pressure curve is needed. `RandomWeightModifier` draws between its minimum and maximum each time candidate weights are evaluated.
+The condition-based modifiers add a flat `WeightChange`; they do not define curves. `ConditionalWeightModifier` adds its change only when every authored condition passes and is the reusable option for combined resource, faction-band, and deck-state requirements. Use multiple modifiers when a stepped pressure curve is needed. `RandomWeightModifier` draws between its minimum and maximum each time candidate weights are evaluated.
 
 An event or deck with effective weight `0` is excluded from normal selection. Authors must prove that every deck expected to remain selectable has positive effective weight and at least one reachable event with positive effective weight. When `RandomWeightModifier` is present, use its worst-case minimum in any guarantee; being positive only for some random rolls can still leave the deck empty for one evaluation.
 
@@ -183,6 +194,22 @@ Queued events bypass this weighting entirely and may be presented with zero base
 ## Text and Visual Language
 
 The neutral card body should establish the immediate situation and decision pressure. It should not reveal backend numbers or list all choices in prose. Keep titles and choice text short enough for the portrait card and radial panels.
+
+Visible choices with one or more authored conditions use the cool-teal special-choice panel treatment, including a stronger border. Unconditional choices retain the dark parchment and aged-gold treatment. Filtering, source order, input directions, and consequences do not depend on this presentation distinction.
+
+Production event descriptions use one consistent three-line structure:
+
+1. One relevant semantic identity icon.
+2. One concise bold sentence stating the immediate event.
+3. One plain sentence adding context or decision pressure.
+
+```text
+[img=32x32]res://assets/icons/factions/military.svg[/img]
+[b]Foreign riders crossed the northern border.[/b]
+Their duke demands payment before the villages are burned.
+```
+
+Keep the icon, bold event statement, and supporting text on separate lines. Do not collapse the bold statement and context into one paragraph. Use a deck icon when the active situation is the primary identity; otherwise use the most relevant faction or resource icon.
 
 Use valid Godot BBCode in `Description`:
 

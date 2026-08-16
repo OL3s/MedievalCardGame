@@ -60,10 +60,17 @@ FactionId = 3
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="DisbandCondition"]
+script = ExtResource("3_faction_condition")
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
 [sub_resource type="Resource" id="DisbandChoice"]
 script = ExtResource("1_choice")
 PreviewText = "Disband the watches"
 ResultText = "The volunteers return home disappointed by the crown's distrust."
+Conditions = Array[ExtResource("2_condition")]([SubResource("DisbandCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("DisbandLoyalty")])
 
 [resource]

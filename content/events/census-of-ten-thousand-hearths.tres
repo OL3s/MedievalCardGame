@@ -77,10 +77,17 @@ FactionId = 3
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="SettlerCondition"]
+script = ExtResource("3_faction_condition")
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
 [sub_resource type="Resource" id="SettlerChoice"]
 script = ExtResource("1_choice")
 PreviewText = "Recruit frontier settlers"
 ResultText = "Thousands leave their farms to form armed frontier communities."
+Conditions = Array[ExtResource("2_condition")]([SubResource("SettlerCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("SettlerPeasantry"), SubResource("SettlerMilitary"), SubResource("SettlerLoyalty")])
 
 [resource]

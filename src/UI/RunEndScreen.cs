@@ -128,6 +128,7 @@ public partial class RunEndScreen : Control
                 $"RULER {index + 1}   {lifespan:N0} DECREES"));
         _summaryLabel.Text = $"{reigns}\n\n"
             + $"TOTAL   {finalization.Summary.TotalDecrees:N0} DECREES\n"
+            + $"DECREE VALUE   {DynastyProgression.XpPerDecree} XP\n"
             + $"DYNASTY MULTIPLIER   ×{finalization.Summary.RulerCount}";
 
         _awardLabel.Text = !finalization.AwardPersisted

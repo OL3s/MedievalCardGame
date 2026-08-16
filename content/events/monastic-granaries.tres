@@ -73,10 +73,18 @@ FactionId = 3
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="abbots_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="abbots_choice"]
 script = ExtResource("1")
 PreviewText = "Leave relief to the abbots"
 ResultText = "The abbots choose which villages receive bread and claim the gratitude."
+Conditions = Array[ExtResource("2")]([SubResource("abbots_condition")])
 Effects = Array[ExtResource("4")]([SubResource("abbots_food"), SubResource("abbots_church"), SubResource("abbots_peasantry")])
 
 [resource]

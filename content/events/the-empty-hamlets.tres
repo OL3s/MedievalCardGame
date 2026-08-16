@@ -76,10 +76,18 @@ FactionId = 3
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="DepartCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="DepartChoice"]
 script = ExtResource("1_choice")
 PreviewText = "Let the survivors depart"
 ResultText = "The remaining families leave without royal obstruction."
+Conditions = Array[ExtResource("2_condition")]([SubResource("DepartCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("DepartPower"), SubResource("DepartLoyalty")])
 
 [resource]

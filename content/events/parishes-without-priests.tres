@@ -68,10 +68,18 @@ FactionId = 3
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="bishops_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="bishops_choice"]
 script = ExtResource("1")
 PreviewText = "Order the bishops to manage"
 ResultText = "The crown refuses the burden, leaving the weakened hierarchy responsible."
+Conditions = Array[ExtResource("2")]([SubResource("bishops_condition")])
 Effects = Array[ExtResource("4")]([SubResource("bishops_church"), SubResource("bishops_peasantry")])
 
 [resource]

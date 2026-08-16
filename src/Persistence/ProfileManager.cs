@@ -43,7 +43,72 @@ public sealed class ProfileManager
             return false;
         }
 
+        if (IsObsoleteScoringProfile(dto))
+        {
+            if (!TryValidateObsoleteScoringProfile(dto!, out error))
+            {
+                return false;
+            }
+
+            GameLog.Warning(
+                "PROFILE",
+                "Ignored a development profile using the obsolete one-XP scoring version.");
+            return true;
+        }
+
         return TryValidate(dto, out profile, out error);
+    }
+
+    private static bool IsObsoleteScoringProfile(PlayerProfileDto? dto)
+    {
+        return dto is not null
+            && dto.Version is >= 1 and <= CurrentVersion
+            && dto.CompletedDynasties is { Count: > 0 } completedDynasties
+            && completedDynasties.All(entry =>
+                entry is not null
+                && entry.ScoringVersion == 1);
+    }
+
+    private static bool TryValidateObsoleteScoringProfile(PlayerProfileDto dto, out string error)
+    {
+        List<long> currentAwards = new(dto.CompletedDynasties.Count);
+        try
+        {
+            foreach (CompletedDynastyDto entry in dto.CompletedDynasties)
+            {
+                if (entry.RulerLifespans is null)
+                {
+                    error = "The player profile contains an invalid completed dynasty.";
+                    return false;
+                }
+
+                long decrees = entry.RulerLifespans.Aggregate(
+                    0L,
+                    (total, lifespan) => checked(total + lifespan));
+                if (entry.AwardedXp != checked(decrees * entry.RulerLifespans.Count))
+                {
+                    error = "The player profile contains an invalid dynasty award.";
+                    return false;
+                }
+
+                currentAwards.Add(DynastyProgression.CalculateDynastyXp(
+                    decrees,
+                    entry.RulerLifespans.Count));
+            }
+        }
+        catch (Exception exception) when (exception is ArgumentOutOfRangeException or OverflowException)
+        {
+            error = $"The player profile contains invalid progression data: {exception.Message}";
+            return false;
+        }
+
+        for (int index = 0; index < dto.CompletedDynasties.Count; index++)
+        {
+            dto.CompletedDynasties[index].ScoringVersion = CompletedDynasty.CurrentScoringVersion;
+            dto.CompletedDynasties[index].AwardedXp = currentAwards[index];
+        }
+
+        return TryValidate(dto, out _, out error);
     }
 
     public bool Award(

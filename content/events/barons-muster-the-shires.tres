@@ -55,10 +55,18 @@ FactionId = 1
 Property = 1
 Change = 5
 
+[sub_resource type="Resource" id="Condition_release"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="Choice_release"]
 script = ExtResource("1_choice")
 PreviewText = "Release the vassals"
 ResultText = "The lords return home praising royal restraint."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_release")])
 Effects = Array[ExtResource("4_effect")]([SubResource("Effect_nobility_loyalty_gain")])
 
 [resource]

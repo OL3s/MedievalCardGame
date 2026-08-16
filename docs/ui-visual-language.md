@@ -66,6 +66,8 @@ Every current deck provides a `128x128` SVG through `DeckResource.Icon`:
 | Married | Interlocked rings |
 | Heir | Crowned child |
 | Starvation | Empty bowl and broken wheat |
+| Plague | Afflicted face and warning marks |
+| Bankruptcy | Crossed-out debt ledger |
 
 The shared state row displays active-deck rounded square tiles from the left and compact Food/Gold indicators at the right edge. Both icons use the same `54x54` footprint, with a `16`-pixel tile corner radius and a `36x36` deck icon area. When indicator names are visible, one uppercase `ACTIVE DECKS` label sits beneath the deck tiles, aligned with the first tile, while Food and Gold retain their individual labels. The deck and resource sections are each `70` pixels tall and the row expands to accommodate focused previews. `DisplayName` remains available as a tooltip when the heading is hidden. New decks must provide an SVG icon when authored.
 
@@ -158,6 +160,8 @@ The event card has three presentation states while keeping one title:
 Every pointer press begins neutral. The card enters the armed state only after pointer displacement reaches `EventCard.CommitDistance`. Moving back inside that radius restores neutral presentation, and releasing there cancels. A release while armed commits the decree; the returning card becomes the resolved card instead of opening a separate per-turn result panel. By default, a circular aged-gold line fills clockwise over the outcome delay and reaches a complete ring when the next event is due. Tap-to-continue mode hides this timer, changes the footer prompt, and holds the result until the player taps the card or presses Enter/Space.
 
 Card prompts expose the active input category through text-plus-glyph rows. Keyboard uses arrows for one through four choices: the first press holds the card toward the selected panel's exact radial direction, the same arrow commits, and the opposite arrow returns to neutral. Five through nine choices replace approximate direction headings with numbers ordered clockwise from Up. A number-row or numpad key holds that choice, the same number commits, another number switches the preview, and Backspace returns to neutral. Gamepad uses the left stick for any radial choice; `A`/Cross releases an armed card and `B`/Circle cancels it. Pointer and touch each show their own drag vocabulary. Reduced motion removes keyboard tweens. Enter, Space, or the south face button advance only a waiting tap-to-continue result. Escape or controller cancel leaves gameplay for the main menu when no drag is active.
+
+Choice panels communicate authored availability. Unconditional choices retain the near-black parchment panel, muted brown border, and warm text. Any visible choice with one or more conditions uses a cool-teal panel, brighter teal text, and a thicker teal border in both neutral and selected states. The distinction is derived from content conditions after filtering and never changes choice order, direction, or behavior.
 
 The small drag/swipe instruction sits directly beneath the main card prompt with a compact gap and a larger bottom inset, keeping it away from the card border on portrait layouts.
 

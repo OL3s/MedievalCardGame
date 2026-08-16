@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
 [ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
 [ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="9"]
 [ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
 [ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
 [ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
@@ -71,10 +72,17 @@ FactionId = 2
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="shelter_condition"]
+script = ExtResource("9")
+ResourceId = 1
+Comparison = 4
+BandValue = 2
+
 [sub_resource type="Resource" id="shelter_choice"]
 script = ExtResource("1")
 PreviewText = "Shelter the monks at court"
 ResultText = "The displaced brothers survive under temporary royal protection."
+Conditions = Array[ExtResource("2")]([SubResource("shelter_condition")])
 Effects = Array[ExtResource("4")]([SubResource("shelter_gold"), SubResource("shelter_loyalty")])
 
 [resource]

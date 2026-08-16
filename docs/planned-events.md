@@ -34,7 +34,50 @@ The first practical normal-draw portfolio is therefore 129 events before follow-
 
 ## Production Inventory
 
-The production manifest currently contains 11 decks and 136 events: the 125-event foundation, four revolt onsets, five additional situation events, and two follow-up-only events. All entries below are authored, cataloged, and structurally validated. They still require broad playtesting and tuning before reaching `Complete`.
+The production manifest currently contains 13 decks and exactly 2,000 standalone events. The original 136-event inventory remains the reviewed foundation described below. A reproducible matrix-authored expansion adds 1,864 events while preserving the same event, choice, condition, effect, stable-ID, and canonical-registration contracts. The expanded set is structurally validated but still requires broad editorial review, playtesting, and tuning before reaching `Complete`.
+
+### Expanded Allocation
+
+| Owning deck | Direct events |
+| --- | ---: |
+| `default` | 600 |
+| `peace` | 300 |
+| `war` | 300 |
+| `single` | 160 |
+| `married` | 170 |
+| `heir` | 120 |
+| `starvation` | 100 |
+| `plague` | 108 |
+| `bankruptcy` | 100 |
+| Four faction-revolt decks | 40 |
+| Follow-up-only foundation events | 2 |
+| **Catalog total** | **2,000** |
+
+The expansion uses 96 named settlements, dedicated civic, diplomatic, military, household, succession, starvation, disease, and insolvency subject programs, all four factions, both resources, two- and three-choice structures, three visible availability gates, fixed and Power-scaled effects, and varied weights and cooldowns. This matrix creates distinct stable IDs and situations while keeping every ordinary event drawable through unconditional responses. `content/expanded_event_inventory.json` is the machine-readable ownership record. `tools/generate_event_portfolio.py` is the reproducible authoring source for generated resources.
+
+### Plague Program
+
+`plague` means that a kingdom-wide epidemic is active. It is not a ruler illness flag and has no stored severity or stage.
+
+- `sickness-at-saltmarsh-quay` is a Default-deck onset available only while Plague is inactive; every response adds the deck.
+- Plague onset has a low fixed random weight and no Food-band modifier.
+- The direct deck contains 100 pressure events spanning quarantine, burial, clean water, hospices, food supply, displaced households, trade, clergy, physicians, and essential labor.
+- Six always-available recovery events remove Plague through every choice.
+- Two terminal events provide exactly one heir-active succession branch or one heir-inactive game-over branch.
+- Plague survives succession because the epidemic belongs to the kingdom, not the ruler.
+- Recovery is always an authored deck removal; improved resources or faction values never remove the state automatically.
+
+### Bankruptcy Program
+
+`bankruptcy` means that crown insolvency has become an ongoing kingdom crisis. Gold remains the exact numeric state; the deck does not store debt amount, severity, or stage.
+
+- `the-empty-royal-vault` is a Default-deck onset requiring Depleted Gold and Bankruptcy inactive; matching deck and event weights make it more than 99 percent likely when it is the only pending priority transition, and every response adds the deck.
+- The direct deck contains 94 pressure events spanning arrears, bonds, coinage, creditors, tax farms, mortgaged estates, sold offices, and interrupted royal works.
+- Six restructuring events become available at Steady-or-better Gold and remove Bankruptcy through every choice; matching deck and event weights prioritize recovery above 99 percent when it is the only pending transition.
+- Bankruptcy survives succession because crown debts and obligations belong to the kingdom.
+- Recovery is always an authored deck removal; improving Gold alone never removes the state automatically.
+
+The original inventory tables below remain the historical foundation breakdown rather than the complete 2,000-event listing.
 
 ### Baseline Events
 

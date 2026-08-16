@@ -6,7 +6,7 @@ This guide is the practical onboarding path for deciding when to add a deck, eve
 
 ## Choose The Right Content Type
 
-Use a new deck only for a broad situation that remains true across several events. War, marriage, an heir, starvation, and an ongoing faction revolt are deck states. Do not create a deck for one decision, one prior choice, a numeric threshold, or a derived tag.
+Use a new deck only for a broad situation that remains true across several events. War, marriage, an heir, starvation, plague, bankruptcy, and an ongoing faction revolt are deck states. Do not create a deck for one decision, one prior choice, a numeric threshold, or a derived tag. Gold stores exact debt; the Bankruptcy deck stores only the broader fact that crown insolvency has become an ongoing crisis.
 
 Use a new event for one situation that asks for a decree. Routine events belong to an existing normal deck. An event whose premise is meaningful only during an ongoing situation belongs to that situation's deck.
 
@@ -16,7 +16,7 @@ Use `NextEvent` for one immediate continuation after all choice effects. Use `Qu
 
 ## Standard Event Shape
 
-The default decision event has two unconditional choices and up to one conditional special choice. This keeps the event drawable while rewarding a focused kingdom with an additional response.
+The ordinary Default-deck decision event has one or two unconditional choices plus optional conditional special choices. Every special choice includes a resource-band, PowerBand, or LoyaltyBand requirement and may combine several requirements with AND semantics. This keeps the event drawable while rewarding a focused kingdom with additional responses.
 
 Acceptable variations are:
 
@@ -26,6 +26,10 @@ Acceptable variations are:
 - More than three choices only when each choice is meaningfully distinct and the real card layout has been inspected.
 
 An unavailable choice is absent. Never rely on a disabled-choice presentation, and never author a direction or keyboard number.
+
+Every visible conditional choice automatically receives the cool-teal special-choice treatment. This is derived from its non-empty `Conditions` collection; do not add a duplicate presentation flag.
+
+For a threshold-driven situation deck, author both halves of the lifecycle. Put the threshold and inactive-state requirements on an onset event, increase the owning deck and event weights through authored modifiers, and add the deck through every committed onset response. Gate recovery at a deliberately higher band when hysteresis is needed, prioritize the active situation deck and recovery event there, and remove the deck through the recovery responses. Never add a runtime observer that changes decks merely because a number crossed a boundary.
 
 ## Tags And Effects
 
@@ -85,7 +89,7 @@ If those questions do not have concrete answers, the content probably belongs in
 Before implementation:
 
 1. Choose one owning deck and stable event ID.
-2. Write a premise that describes the immediate pressure without listing choices.
+2. Write the description as a semantic icon, a bold immediate-event sentence, and a plain supporting sentence on three separate lines without listing choices.
 3. Write concise intent-oriented preview text and concrete result text.
 4. Add one or two unconditional responses before optional special responses.
 5. Put situation reachability on the event and response availability on choices.
@@ -94,10 +98,13 @@ Before implementation:
 8. Order deck transitions, numeric changes, terminal effects, and follow-ups deliberately.
 9. Prove at least one choice survives every reachable condition combination.
 10. Decide cooldown, appearance cap, and effective-weight behavior.
+11. For a deck transition, prove the authored onset/removal conditions and their effective deck-plus-event probability at every boundary.
 
 ## Current `.tres` Pipeline
 
 Production content is loaded from [`../content/content_catalog.tres`](../content/content_catalog.tres). Decks and events are standalone resources; choices, conditions, modifiers, and effects are subresources inside their owning event.
+
+The reviewed foundation remains directly authored under `content/events/`. The large portfolio expansion is reproducibly authored by [`../tools/generate_event_portfolio.py`](../tools/generate_event_portfolio.py), which writes standalone resources under `content/events/expanded/`, rebuilds the affected deck arrays, rebuilds the canonical manifest, and records ownership in `content/expanded_event_inventory.json`. Generated files obey the same `EVENT.md` contract and are runtime content, not a separate event system.
 
 To add production content:
 
@@ -113,6 +120,8 @@ To add production content:
 10. Run the definition-of-done checks from `EVENT.md`.
 
 Do not embed a stable event directly inside a deck or the manifest. Decks and the manifest must reference the same standalone event resource so one stable ID resolves to one canonical object.
+
+For matrix-authored expansion content, change the generator's reviewed vocabulary or event constructors rather than editing an output file that the next generation pass will replace. Run `python3 tools/generate_event_portfolio.py`, inspect representative output from every affected deck, review `content/expanded_event_inventory.json`, and then run the same import, deterministic-test, autoplay, and visual checks required for directly authored content. Stable generated IDs have the same save-compatibility requirements as every other event ID.
 
 ## Catalog Boundary
 
@@ -130,6 +139,7 @@ Current paths are:
 res://content/content_catalog.tres
 res://content/decks/<deck-id>.tres
 res://content/events/<event-id>.tres
+res://content/events/expanded/<event-id>.tres
 ```
 
 The manifest owns deterministic registration order and initial deck IDs. Resource paths are loading metadata, never save identity. Moving or changing an event must not change selection, filtering, effect order, follow-up behavior, or saves without an explicit migration decision.

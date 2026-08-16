@@ -426,7 +426,8 @@ public partial class MainMenu : Control
         {
             Text = $"DYNASTY {dynastyNumber} · {ending} · {dynasty.CompletedAtUtc:yyyy-MM-dd}\n"
                 + $"{lifespans}\n"
-                + $"{dynasty.TotalDecrees} decrees ×{dynasty.RulerCount} = {dynasty.AwardedXp:N0} XP",
+                + $"{dynasty.TotalDecrees} decrees ×{DynastyProgression.XpPerDecree} XP "
+                + $"×{dynasty.RulerCount} = {dynasty.AwardedXp:N0} XP",
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             VerticalAlignment = VerticalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,

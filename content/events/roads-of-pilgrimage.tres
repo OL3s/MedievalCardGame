@@ -63,10 +63,18 @@ FactionId = 3
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="close_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="close_choice"]
 script = ExtResource("1")
 PreviewText = "Close the disorderly shrines"
 ResultText = "Disreputable shrines are dismantled and their roads fall quiet."
+Conditions = Array[ExtResource("2")]([SubResource("close_condition")])
 Effects = Array[ExtResource("4")]([SubResource("close_power"), SubResource("close_peasantry")])
 
 [resource]

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="5"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="6"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="9"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="10"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="12"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="13"]
+
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="14"]
+
+[sub_resource type="Resource" id="spend_resource"]
+script = ExtResource("7")
+Change = 2
+
+[sub_resource type="Resource" id="support_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="support_choice"]
+script = ExtResource("1")
+PreviewText = "Back the petitioners"
+ResultText = "Royal funding lets clergy resettle the holdings, and the peaceful shires accepts the decree."
+Effects = Array[ExtResource("6")]([SubResource("spend_resource"), SubResource("support_loyalty")])
+
+[sub_resource type="Resource" id="levy_resource"]
+script = ExtResource("7")
+Change = 4
+
+[sub_resource type="Resource" id="levy_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="levy_choice"]
+script = ExtResource("1")
+PreviewText = "Demand service in return"
+ResultText = "The crown enforces its claim in the refugee holdings dispute, while clergy resent the burden."
+Effects = Array[ExtResource("6")]([SubResource("levy_resource"), SubResource("levy_loyalty")])
+
+[sub_resource type="Resource" id="special_condition"]
+script = ExtResource("3")
+Comparison = 4
+BandValue = 2
+
+[sub_resource type="Resource" id="special_resource"]
+script = ExtResource("9")
+ScalingFactionId = 2
+BaseChange = 5
+
+[sub_resource type="Resource" id="special_loyalty"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="special_choice"]
+script = ExtResource("1")
+PreviewText = "Guarantee the work with food"
+ResultText = "Clergy use their established capacity to resettle the holdings while holding the peaceful shires together."
+Conditions = Array[ExtResource("2")]([SubResource("special_condition")])
+Effects = Array[ExtResource("6")]([SubResource("special_resource"), SubResource("special_loyalty")])
+
+[resource]
+script = ExtResource("14")
+Id = "peace-bellfoundry-refugee-holdings"
+Title = "Bellfoundry Refugee Holdings"
+Description = "[img=32x32]res://assets/icons/factions/church.svg[/img]
+[b]Returning families find strangers farming lands abandoned during war.[/b]
+Clergy wait beneath the royal seal for an answer."
+BaseWeight = 7.0
+Choices = Array[ExtResource("1")]([SubResource("support_choice"), SubResource("levy_choice"), SubResource("special_choice")])
+Cooldown = 8

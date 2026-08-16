@@ -57,10 +57,18 @@ FactionId = 1
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="Condition_roadwork"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
 [sub_resource type="Resource" id="Choice_roadwork"]
 script = ExtResource("1_choice")
 PreviewText = "Turn the aid into roadwork"
 ResultText = "Noble estates supply crews and materials for the villages."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_roadwork")])
 Effects = Array[ExtResource("4_effect")]([SubResource("Effect_peasantry_power_gain"), SubResource("Effect_nobility_loyalty_gain_road")])
 
 [resource]

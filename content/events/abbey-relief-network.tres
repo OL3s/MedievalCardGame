@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
 [ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
 [ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="10"]
 [ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
 [ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
 [ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
@@ -72,10 +73,17 @@ FactionId = 2
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="hospice_condition"]
+script = ExtResource("10")
+ResourceId = 1
+Comparison = 4
+BandValue = 3
+
 [sub_resource type="Resource" id="hospice_choice"]
 script = ExtResource("1")
 PreviewText = "Build permanent hospices"
 ResultText = "New endowed houses expand the Church's charitable reach."
+Conditions = Array[ExtResource("2")]([SubResource("hospice_condition")])
 Effects = Array[ExtResource("4")]([SubResource("hospice_gold"), SubResource("hospice_power"), SubResource("hospice_loyalty")])
 
 [resource]

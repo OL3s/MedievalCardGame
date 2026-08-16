@@ -2,6 +2,86 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Authored Crisis Priority, Special Choices, and Five-XP Decrees
+
+Scope:
+
+- Added reusable `ConditionalWeightModifier` resources whose condition arrays use AND semantics across resource bands, faction bands, and deck presence.
+- Made Starvation and Bankruptcy onset require the corresponding Depleted resource plus an inactive crisis deck, and made recovery require the corresponding resource to be Steady or better.
+- Added matching `1,000,000` deck and event weight adjustments so one pending onset or recovery transition exceeds 99 percent probability across the complete production pools while retaining separate deck-first and event selection.
+- Removed Plague's Food-based onset modifier so epidemic onset remains a separate low fixed random chance.
+- Converted all 600 Default events to one or two unconditional choices plus optional choices carrying a resource, PowerBand, or LoyaltyBand requirement; structural deck requirements may accompany those visible gates.
+- Gave every visible conditional choice a cool-teal panel/text palette and thicker border that persists through selection, without adding presentation state to content.
+- Changed dynasty scoring from one to five XP per resolved decree while retaining the existing ruler multiplier and level curve. Scoring version `2` deliberately invalidates obsolete development profiles.
+- Expanded production assertions for Default choice shape, combined weight conditions, exact Depleted/Steady boundaries, above-99-percent deck-plus-event probability, cooldown-free uncapped crisis recurrence, Plague Food independence, obsolete scoring rejection, and real-scene conditional-choice styling.
+
+Decisions:
+
+- Numeric thresholds never add or remove decks directly. Conditions and modifiers only select the lifecycle event; every state transition remains a committed authored `DeckEffect`.
+- If Starvation and Bankruptcy transitions become eligible simultaneously, one transition resolves first and the other remains prioritized for the next decree. Two distinct events cannot each own more than 99 percent of one draw.
+- Conditional-choice presentation is derived from `EventChoice.Conditions.Count > 0`; no duplicate `IsSpecial` flag is authored or persisted.
+- Existing one-XP development profiles are invalidated as empty and atomically replaced on the next award rather than migrated, silently recalculated, or allowed to block future XP.
+
+Validation completed:
+
+```text
+python3 -m py_compile tools/generate_event_portfolio.py
+python3 tools/generate_event_portfolio.py
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --path . --audio-driver Dummy --rendering-method gl_compatibility -- --capture-asset-gallery /tmp/opencode/medieval-gallery-conditional-choices
+git diff --check
+```
+
+Generation retained exactly 1,864 generated files and 2,000 catalog events. Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic, interactive startup passed, and all fifteen deterministic checks passed. Seeded autoplay resolved ten decrees, then selected `starvation-begins` at event weight `1,000,000` after Depleted Food raised the Default deck to `1,000,005`; the ten decrees projected `50 XP`. The renderer-backed gallery wrote all eleven pages with `39/39` image coverage, then hit the known signal-11 Godot shutdown crash after publishing the valid manifest.
+
+Next recommended task: run longer seeded simulations focused on simultaneous Food/Gold crisis transitions and visually review conditional-choice contrast on the real portrait card before broader balance tuning.
+
+## 2026-08-16: Two-Thousand-Event Portfolio, Plague, and Bankruptcy
+
+Scope:
+
+- Preserved the reviewed 136-event foundation and added 1,864 standalone `.tres` events for an exact 2,000-event production catalog across 13 decks.
+- Added `tools/generate_event_portfolio.py` as a deterministic large-portfolio authoring source, with 96 named settlements and dedicated civic, diplomacy, war, single, married, heir, starvation, disease, and insolvency subject programs.
+- Added `content/expanded_event_inventory.json` as the machine-readable generated ownership record and rebuilt affected deck arrays plus the canonical manifest from the same source.
+- Added the kingdom-wide `plague` deck, a compact afflicted-household SVG icon, a weighted Default-deck onset, 100 direct pressure events, six authored recovery events, and two heir/no-heir terminal events.
+- Kept Plague active through succession and required explicit authored removal rather than severity, stage, ruler-illness, or history state.
+- Added the Gold-driven `bankruptcy` deck, a crossed-out-ledger SVG icon, a Scarce-Gold onset, 94 direct debt-pressure events, and six restructuring events where every response removes the crisis.
+- Kept Bankruptcy active through succession and retained exact debt solely in Gold rather than duplicating an amount, severity, stage, or ruler flag.
+- Rebalanced generated Default-event weights below the reviewed foundation and gave the plague onset stronger relative weight so the much larger always-active pool does not hide existing state transitions.
+- Standardized every generated description as a semantic icon, a bold immediate-event sentence, and a separate plain supporting sentence, and made that three-line format part of the canonical authoring contract.
+- Expanded deterministic production assertions for exact catalog/deck counts, standalone paths, required text, kebab-case IDs, generated title uniqueness, plague and bankruptcy onset/removal behavior, terminal branching, and succession persistence.
+- Updated the README, roadmap, architecture, authoring workflow, visual-language guide, and event portfolio documentation for the expanded catalog.
+
+Decisions:
+
+- Generated output remains ordinary canonical Godot content and crosses the same `ContentCatalog` validation boundary as directly authored events; there is no second runtime event model.
+- The reviewed vocabulary and constructors in the generator are edited instead of generated output, because regeneration intentionally replaces all files under `content/events/expanded/`.
+- Every ordinary generated event has two unconditional responses and may add one PowerBand, LoyaltyBand, or resource-band response. No generated event stores choice directions or duplicate kingdom state.
+- `plague` represents an epidemic affecting the kingdom. Numeric consequences remain in resources and factions, and the active deck alone stores the broad situation.
+- `bankruptcy` represents persistent crown insolvency. Gold remains the only exact debt value, while explicit settlements remove the broad crisis deck.
+
+Validation completed:
+
+```text
+python3 tools/generate_event_portfolio.py
+python3 -m py_compile tools/generate_event_portfolio.py
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --path . --audio-driver Dummy --rendering-method gl_compatibility -- --capture-asset-gallery /tmp/opencode/medieval-gallery-2000-events
+git diff --check
+```
+
+Generation produced exactly 1,864 files and a 2,000-event manifest. Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic, interactive startup passed, seeded autoplay resolved all ten decrees and exercised plague onset plus continued plague pressure, and all fifteen deterministic checks passed, including low-Gold Bankruptcy onset, universal restructuring exits, and succession persistence. The renderer-backed gallery wrote eleven pages with `39/39` image coverage; manual review confirmed the Plague and Bankruptcy tiles remain recognizable in the production deck badge. After writing the complete capture and summary, Godot hit a signal-11 shutdown crash, so the image evidence is valid but that capture command did not exit cleanly.
+
 ## 2026-08-16: Choice-Only Event Mutation
 
 Scope:

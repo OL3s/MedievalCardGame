@@ -60,6 +60,13 @@ Effects = Array[ExtResource("5_effect")]([SubResource("CollectGold"), SubResourc
 script = ExtResource("4_deck_condition")
 DeckId = "peace"
 
+[sub_resource type="Resource" id="MerchantPowerCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
 [sub_resource type="Resource" id="MerchantGold"]
 script = ExtResource("6_resource")
 ResourceId = 1
@@ -75,7 +82,7 @@ Change = 1
 script = ExtResource("1_choice")
 PreviewText = "Shift the levy to merchants"
 ResultText = "Peacetime commerce covers part of the missing village tax."
-Conditions = Array[ExtResource("2_condition")]([SubResource("PeaceCondition")])
+Conditions = Array[ExtResource("2_condition")]([SubResource("PeaceCondition"), SubResource("MerchantPowerCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("MerchantGold"), SubResource("MerchantNobility")])
 
 [resource]

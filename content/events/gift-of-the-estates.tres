@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
 [ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
 [ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="9_resource_condition"]
 [ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4_effect"]
 [ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="5_faction"]
 [ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="6_scaled"]
@@ -51,10 +52,17 @@ FactionId = 1
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="Condition_decline"]
+script = ExtResource("9_resource_condition")
+ResourceId = 1
+Comparison = 4
+BandValue = 3
+
 [sub_resource type="Resource" id="Choice_decline"]
 script = ExtResource("1_choice")
 PreviewText = "Decline the gift"
 ResultText = "The houses praise a sovereign who would not exploit their devotion."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_decline")])
 Effects = Array[ExtResource("4_effect")]([SubResource("Effect_nobility_loyalty_gain_decline")])
 
 [resource]

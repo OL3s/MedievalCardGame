@@ -54,6 +54,13 @@ Effects = Array[ExtResource("5")]([SubResource("peace_nobility"), SubResource("p
 script = ExtResource("4")
 DeckId = "heir"
 
+[sub_resource type="Resource" id="heir_church_power"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
 [sub_resource type="Resource" id="heir_nobility"]
 script = ExtResource("6")
 FactionId = 1
@@ -70,7 +77,7 @@ Change = 4
 script = ExtResource("1")
 PreviewText = "Praise the royal succession"
 ResultText = "The clergy present the bloodline as part of the realm's sacred order."
-Conditions = Array[ExtResource("2")]([SubResource("heir_condition")])
+Conditions = Array[ExtResource("2")]([SubResource("heir_condition"), SubResource("heir_church_power")])
 Effects = Array[ExtResource("5")]([SubResource("heir_nobility"), SubResource("heir_church")])
 
 [resource]

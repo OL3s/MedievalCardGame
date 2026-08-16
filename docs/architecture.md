@@ -167,9 +167,17 @@ Deck IDs are stable, lowercase, kebab-case strings and comparisons are ordinal/c
 
 Suppression is directional. Each active deck contributes IDs to a suppression set, and matching active decks are excluded from selection but remain visible and active.
 
+Numeric bands never mutate deck state automatically. Authored onset and recovery events use conditions plus deck/event weight modifiers to become available and urgent, while committed `DeckEffect`s remain the only normal transition path. `ConditionalWeightModifier` supplies reusable AND-gated adjustments across resource, faction-band, and deck-presence conditions without crisis-specific runtime branches.
+
 ## Current Content Boundary
 
 `content/content_catalog.tres` explicitly registers standalone deck and event resources in deterministic order. Choices, conditions, modifiers, and effects remain event-owned subresources. Cross-content fields store stable IDs; `ContentCatalog` binds them to canonical resources, validates references, supplies initial decks, and resolves save IDs against that one graph. Resource paths are loading metadata rather than persisted gameplay identity.
+
+The catalog currently contains exactly 2,000 events. The reviewed 136-event foundation remains directly authored, while `tools/generate_event_portfolio.py` reproducibly emits 1,864 additional standalone resources and their deterministic deck/manifest registration. Generated resources cross the same loading and validation boundary as direct resources. `content/expanded_event_inventory.json` records generated ownership for review; it is not loaded as gameplay state.
+
+The `plague` deck is the broad state that a kingdom-wide epidemic is active. Its Default-deck onset has a low fixed random likelihood while Plague is inactive and has no Food-based modifier. Authored onset choices add it, recovery choices remove it, and numeric pressure is represented through existing resources and factions rather than severity fields. Plague survives succession because it is omitted from ruler-specific cleanup; terminal plague events use the standard complementary heir-succession and no-heir-game-over choices.
+
+The `starvation` and `bankruptcy` decks use authored hysteresis rather than threshold observers. Depleted Food or Gold, combined with the corresponding inactive deck, makes its Default-deck onset more than 99 percent likely through matching deck and event modifiers. Steady-or-better Food or Gold similarly prioritizes the active crisis deck and its recovery event. Every transition still occurs only after a committed choice, and exact numeric state remains solely in the resource. Both crises can recur because their onset events are not appearance-capped; Bankruptcy survives succession because obligations belong to the kingdom and crown rather than one ruler.
 
 ## Known Gaps
 

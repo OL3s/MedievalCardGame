@@ -60,7 +60,7 @@ When no seed is supplied, the generated session seed appears in the `SESSION` an
 
 `--capture-asset-gallery` loads the production gallery and current content catalog without creating a run or touching save data. It exports stable `1280x1200` PNG pages covering the complete vertical scroll range and writes a manifest containing asset coverage and section names. Run it with a graphical renderer. On display-less CI, place the command behind a virtual display such as `xvfb-run`; passing Godot's `--headless` flag intentionally fails with exit `2` because its dummy renderer cannot produce trustworthy pixels.
 
-`--run-tests` executes deterministic assertions inside the Godot runtime. It covers the `59, 24, 40` reign example and `369` XP result, faction persistence through succession, heir-safe game over, level thresholds, active-save restoration, profile restoration, and duplicate-award prevention. Tests use isolated temporary files and never touch the interactive autosave or profile.
+`--run-tests` executes deterministic assertions inside the Godot runtime. It covers the `59, 24, 40` reign example and `1,845` XP result, faction persistence through succession, heir-safe game over, level thresholds, active-save restoration, profile restoration, duplicate-award prevention, Default choice shape, crisis-transition probability, and conditional-choice presentation. Tests use isolated temporary files and never touch the interactive autosave or profile.
 
 ## Exit Codes
 
@@ -96,5 +96,5 @@ Example terminal trace:
 [GAME][RESOURCE] Gold: 50 -> 62 (+12)
 [GAME][FACTION] Nobility.Loyalty: 0 -> -6 (-6)
 [GAME][TURN] Advanced to 2
-[GAME][AUTOPLAY_SUMMARY] outcome=LimitReached requested=5 resolved=5 turn=6 reign=1 seed=42 rulers=1 dynastyXp=5 reason="<empty>"
+[GAME][AUTOPLAY_SUMMARY] outcome=LimitReached requested=5 resolved=5 turn=6 reign=1 seed=42 rulers=1 dynastyXp=25 reason="<empty>"
 ```

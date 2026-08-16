@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="5"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="6"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="9"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="10"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="12"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="13"]
+
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="14"]
+
+[sub_resource type="Resource" id="spend_resource"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="support_loyalty"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="support_choice"]
+script = ExtResource("1")
+PreviewText = "Fund a royal remedy"
+ResultText = "Royal funding lets nobles restore dignified burial, and the afflicted kingdom accepts the decree."
+Effects = Array[ExtResource("6")]([SubResource("spend_resource"), SubResource("support_loyalty")])
+
+[sub_resource type="Resource" id="levy_resource"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="levy_loyalty"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="levy_choice"]
+script = ExtResource("1")
+PreviewText = "Enforce the crown's claim"
+ResultText = "The crown enforces its claim in the grave wagons dispute, while nobles resent the burden."
+Effects = Array[ExtResource("6")]([SubResource("levy_resource"), SubResource("levy_loyalty")])
+
+[sub_resource type="Resource" id="special_condition"]
+script = ExtResource("4")
+FactionId = 1
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
+[sub_resource type="Resource" id="special_resource"]
+script = ExtResource("9")
+ResourceId = 1
+ScalingFactionId = 1
+BaseChange = 5
+
+[sub_resource type="Resource" id="special_loyalty"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="special_choice"]
+script = ExtResource("1")
+PreviewText = "Send experienced estate officers"
+ResultText = "Nobles use their established capacity to restore dignified burial while holding the afflicted kingdom together."
+Conditions = Array[ExtResource("2")]([SubResource("special_condition")])
+Effects = Array[ExtResource("6")]([SubResource("special_resource"), SubResource("special_loyalty")])
+
+[resource]
+script = ExtResource("14")
+Id = "plague-shepherds-rest-grave-wagons"
+Title = "Shepherds Rest Grave Wagons"
+Description = "[img=32x32]res://assets/icons/decks/plague.svg[/img]
+[b]Families hide the sick to avoid removal from their homes.[/b]
+Physicians, clergy, and grave wardens ask how the crown will restore dignified burial while plague grips the realm."
+BaseWeight = 5.0
+Choices = Array[ExtResource("1")]([SubResource("support_choice"), SubResource("levy_choice"), SubResource("special_choice")])
+Cooldown = 3

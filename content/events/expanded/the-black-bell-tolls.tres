@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="5"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="6"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="9"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="10"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="12"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="13"]
+
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="14"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/SuccessionEffect.cs" id="15"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/GameOverEffect.cs" id="16"]
+
+[sub_resource type="Resource" id="heir_active"]
+script = ExtResource("5")
+DeckId = "heir"
+
+[sub_resource type="Resource" id="succession"]
+script = ExtResource("15")
+RulerSpecificDeckIds = PackedStringArray("married")
+NewRelationshipDeckId = "single"
+IntroductionEventId = "succession-introduction"
+
+[sub_resource type="Resource" id="succession_choice"]
+script = ExtResource("1")
+PreviewText = "Continue as the heir"
+ResultText = "The heir takes the crown while plague still grips the kingdom."
+Conditions = Array[ExtResource("2")]([SubResource("heir_active")])
+Effects = Array[ExtResource("6")]([SubResource("succession")])
+
+[sub_resource type="Resource" id="heir_inactive"]
+script = ExtResource("5")
+DeckId = "heir"
+MustBeActive = false
+
+[sub_resource type="Resource" id="game_over"]
+script = ExtResource("16")
+Cause = 1
+Reason = "The ruler died of plague without a recognized heir. The dynasty has ended."
+
+[sub_resource type="Resource" id="game_over_choice"]
+script = ExtResource("1")
+PreviewText = "The dynasty ends"
+ResultText = "No recognized heir survives to claim the plague-stricken crown."
+Conditions = Array[ExtResource("2")]([SubResource("heir_inactive")])
+Effects = Array[ExtResource("6")]([SubResource("game_over")])
+
+[sub_resource type="Resource" id="low_food"]
+script = ExtResource("12")
+Comparison = 1
+BandValue = 1
+WeightChange = 8.0
+
+[sub_resource type="Resource" id="church_opposed"]
+script = ExtResource("13")
+FactionId = 2
+Metric = 4
+Comparison = 1
+LoyaltyBandValue = 1
+WeightChange = 6.0
+
+[resource]
+script = ExtResource("14")
+Id = "the-black-bell-tolls"
+Title = "The Black Bell Tolls"
+Description = "[img=32x32]res://assets/icons/decks/plague.svg[/img]
+[b]Sickness crosses the palace cordon. Before the black bell finishes tolling, the ruler is dead.[/b]
+The court turns at once to the question of succession."
+BaseWeight = 1.0
+WeightModifiers = Array[ExtResource("11")]([SubResource("low_food"), SubResource("church_opposed")])
+Choices = Array[ExtResource("1")]([SubResource("succession_choice"), SubResource("game_over_choice")])
+Cooldown = 20

@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="5"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="6"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="9"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="10"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="12"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="13"]
+
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="14"]
+
+[sub_resource type="Resource" id="remove_0"]
+script = ExtResource("10")
+Operation = 1
+ReplacedOrRemovedDeckId = "plague"
+
+[sub_resource type="Resource" id="resource_0"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 3
+
+[sub_resource type="Resource" id="faction_0"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 4
+
+[sub_resource type="Resource" id="choice_0"]
+script = ExtResource("1")
+PreviewText = "Fund cleansing and fresh wells"
+ResultText = "The crown funds clean water and careful burial, ending the plague at great expense."
+Effects = Array[ExtResource("6")]([SubResource("remove_0"), SubResource("resource_0"), SubResource("faction_0")])
+
+[sub_resource type="Resource" id="remove_1"]
+script = ExtResource("10")
+Operation = 1
+ReplacedOrRemovedDeckId = "plague"
+
+[sub_resource type="Resource" id="resource_1"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="faction_1"]
+script = ExtResource("8")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Lift the cordons at once"
+ResultText = "The cordons fall and commerce returns, though abandoned households receive little relief."
+Effects = Array[ExtResource("6")]([SubResource("remove_1"), SubResource("resource_1"), SubResource("faction_1")])
+
+[sub_resource type="Resource" id="remove_2"]
+script = ExtResource("10")
+Operation = 1
+ReplacedOrRemovedDeckId = "plague"
+
+[sub_resource type="Resource" id="resource_2"]
+script = ExtResource("7")
+Change = 2
+
+[sub_resource type="Resource" id="faction_2"]
+script = ExtResource("8")
+FactionId = 2
+Property = 1
+Change = 5
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Reward the hospice wards"
+ResultText = "Hospice workers carry the last patients home, and the plague passes into memory."
+Effects = Array[ExtResource("6")]([SubResource("remove_2"), SubResource("resource_2"), SubResource("faction_2")])
+
+[resource]
+script = ExtResource("14")
+Id = "the-physicians-account"
+Title = "The Physicians' Account"
+Description = "[img=32x32]res://assets/icons/decks/plague.svg[/img]
+[b]The royal physicians present evidence that the epidemic has broken across every shire.[/b]
+The council must decide how to end the cordons and account for the losses."
+BaseWeight = 19.0
+Choices = Array[ExtResource("1")]([SubResource("choice_0"), SubResource("choice_1"), SubResource("choice_2")])
+Cooldown = 6

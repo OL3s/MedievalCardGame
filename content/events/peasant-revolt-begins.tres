@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
 [ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
 [ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="12_resource_condition"]
 [ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
 [ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="6_deck"]
 [ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7_resource"]
@@ -112,10 +113,17 @@ FactionId = 3
 Property = 1
 Change = 5
 
+[sub_resource type="Resource" id="YieldCondition"]
+script = ExtResource("12_resource_condition")
+ResourceId = 1
+Comparison = 4
+BandValue = 3
+
 [sub_resource type="Resource" id="YieldChoice"]
 script = ExtResource("1_choice")
 PreviewText = "Yield the disputed levy"
 ResultText = "The levy is withdrawn, yet the mobilized villages refuse to disband."
+Conditions = Array[ExtResource("2_condition")]([SubResource("YieldCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("YieldDeck"), SubResource("YieldGold"), SubResource("YieldLoyalty")])
 
 [resource]

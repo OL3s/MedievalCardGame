@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1_choice"]
 [ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2_condition"]
 [ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3_faction_condition"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="10_resource_condition"]
 [ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="4_deck_condition"]
 [ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="5_effect"]
 [ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="6_resource"]
@@ -74,10 +75,16 @@ FactionId = 3
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="CopeCondition"]
+script = ExtResource("10_resource_condition")
+Comparison = 4
+BandValue = 2
+
 [sub_resource type="Resource" id="CopeChoice"]
 script = ExtResource("1_choice")
 PreviewText = "Leave each household to cope"
 ResultText = "Families grind by hand and blame the crown for their hardship."
+Conditions = Array[ExtResource("2_condition")]([SubResource("CopeCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("CopeFood"), SubResource("CopeLoyalty")])
 
 [resource]

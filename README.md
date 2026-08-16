@@ -12,8 +12,9 @@ The repository contains an early playable vertical slice:
 - Four political and social factions: Military, Nobility, Church, and Peasantry.
 - Resources, faction Power, and faction Loyalty accumulate debt below `0` and overcharge above `100`; both faction values use a normal `0..100` scale and start at `50`.
 - Named five-band resource, Power, and Loyalty metrics share exact domain thresholds with the HUD; event and choice availability uses these tags instead of raw thresholds.
-- Decks used as state, including Peace, War, Single, Married, Heir, and Starvation.
+- Decks used as state, including Peace, War, Single, Married, Heir, Starvation, Plague, and Bankruptcy.
 - Condition-driven events and choices.
+- One or two unconditional Default responses plus visibly teal-accented special responses unlocked by resource, Power, Loyalty, or combined authored conditions.
 - Six consistent signed change tags for additive resource and faction effects, plus deck, succession, queue, and game-over effects.
 - Separate weighted selection of a deck and then an event.
 - Follow-up event priority, cooldowns, appearance limits, and deck suppression.
@@ -29,8 +30,8 @@ The repository contains an early playable vertical slice:
 - In-card outcomes with a circular auto-advance timer and an optional tap-to-continue mode.
 - Four fixed-size SVG faction portraits with faction-colored four-segment Strength rings, persistent Loyalty faces, and optional indicator names.
 - Five-frame, simplified SVG realm sheets paired with thick four-segment resource rings that reinforce the same qualitative value, including persistent debt and overcharge outside the normal zero-through-four blocks.
-- Seven SVG deck icons shown as rounded square tiles without text labels, with compact Food and Gold indicators sharing their row and footprint.
-- A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
+- Nine dedicated SVG deck icons shown as rounded square tiles without text labels, with compact Food and Gold indicators sharing their row and footprint.
+- A scenario graph covering war, marriage, an heir, starvation, plague, bankruptcy, succession, and dynasty loss.
 - Derived faction Influence using normal-range Power and Loyalty sentiment centered on `50`.
 - A main menu that shows Continue and confirmed Abandon Run for an active save, or New Run when no active save exists, alongside Options and Exit Game.
 - A debug-only developer hub with a complete semantic gallery for every discovered image asset.
@@ -39,13 +40,13 @@ The repository contains an early playable vertical slice:
 - A deterministic headless autoplay command for simulation and smoke testing.
 - Standalone CLI actions for resetting settings, abandoning the current run, and capturing the complete production asset gallery.
 - Per-ruler reign lifespans measured in resolved decrees, with faction Power and Loyalty preserved through succession.
-- Dynasty XP calculated as total resolved decrees multiplied by the number of rulers reached.
+- Dynasty XP calculated as five XP per resolved decree multiplied by the number of rulers reached.
 - A persistent player profile with idempotent completed-dynasty awards and full dynasty history.
 - A derived lifetime level using 35-percent compounding XP costs, with live projected progress and a dedicated run-end screen that animates awards across level thresholds.
 - A persistent generated dynasty shield drawn from 98,304 readable shape, pattern, color, and charge combinations and reused across Continue, gameplay, run end, and History.
 - Deterministic progression assertions for succession, scoring, levels, saves, profiles, and heir-safe game over.
 
-The current event and deck graph contains 11 editor-authored decks and 136 standalone `.tres` events registered through one stable manifest. This includes the 125-event foundation, four revolt onsets, retained starvation and household situations, and two follow-ups. Final art, audio, complete accessibility settings, playtesting, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
+The current event and deck graph contains 13 decks and exactly 2,000 standalone `.tres` events registered through one stable manifest. It preserves the reviewed 136-event foundation and adds 1,864 deterministic matrix-authored events across the existing broad states, a 108-event Plague deck, and a 100-event Bankruptcy deck. Starvation and Bankruptcy use authored Depleted-on, Steady-off event loops whose deck-plus-event weights exceed 99 percent while one transition is pending; no numeric threshold mutates a deck directly. Plague remains a separate low-likelihood random onset. The expanded prose and balance still require broad playtesting and editorial review. See [`ROADMAP.md`](ROADMAP.md).
 
 ## Requirements
 

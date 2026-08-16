@@ -70,10 +70,18 @@ FactionId = 1
 Property = 1
 Change = 2
 
+[sub_resource type="Resource" id="Condition_communes"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 3
+Comparison = 4
+PowerBandValue = 2
+
 [sub_resource type="Resource" id="Choice_communes"]
 script = ExtResource("1_choice")
 PreviewText = "Grant the land to village communes"
 ResultText = "Free communities prosper beyond noble authority."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_communes")])
 Effects = Array[ExtResource("4_effect")]([SubResource("Effect_peasantry_power_gain"), SubResource("Effect_nobility_loyalty_moderate_loss")])
 
 [resource]

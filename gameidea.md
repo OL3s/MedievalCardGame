@@ -121,6 +121,7 @@ Do not separately store:
 - HasHeir
 - IsStarving
 - IsPlagued
+- IsBankrupt
 
 The corresponding active deck represents the state.
 
@@ -143,6 +144,9 @@ Heir deck active
 
 Starvation deck active
 = The kingdom is suffering starvation
+
+Bankruptcy deck active
+= Crown insolvency has become an ongoing kingdom crisis
 
 
 BASE DECKS
@@ -176,6 +180,7 @@ Examples:
 - Heir
 - Starvation
 - Plague
+- Bankruptcy
 - Rebellion
 - Siege
 - Succession
@@ -654,7 +659,7 @@ When the ruler dies:
 
 Dynasty XP is:
 
-Total resolved decrees x number of rulers in the dynasty
+Total resolved decrees x 5 XP x number of rulers in the dynasty
 
 Example:
 
@@ -662,8 +667,9 @@ Example:
 - Ruler 2: 24 decrees
 - Ruler 3: 40 decrees
 - Total: 123 decrees
+- Decree value: 5 XP
 - Multiplier: x3
-- Dynasty XP: 369
+- Dynasty XP: 1,845
 
 Finished dynasty runs are stored in a player profile with their ordered ruler lifespans and awarded XP. Lifetime XP is the sum of finished dynasty awards. An active run grants no permanent XP until it ends through a no-heir death or confirmed abandonment. Abandonment finalizes the current partial reign and awards the projected dynasty XP already shown during play.
 

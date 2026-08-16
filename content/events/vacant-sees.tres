@@ -71,10 +71,18 @@ FactionId = 2
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="vacant_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="vacant_choice"]
 script = ExtResource("1")
 PreviewText = "Keep the sees vacant"
 ResultText = "The crown takes their revenues while the abandoned institutions decay."
+Conditions = Array[ExtResource("2")]([SubResource("vacant_condition")])
 Effects = Array[ExtResource("4")]([SubResource("vacant_gold"), SubResource("vacant_power"), SubResource("vacant_loyalty")])
 
 [resource]

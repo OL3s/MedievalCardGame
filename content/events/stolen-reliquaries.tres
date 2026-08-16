@@ -70,10 +70,18 @@ FactionId = 2
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="abandon_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="abandon_choice"]
 script = ExtResource("1")
 PreviewText = "Abandon the ruined shrines"
 ResultText = "The crown sells the remaining plate and leaves the sanctuaries empty."
+Conditions = Array[ExtResource("2")]([SubResource("abandon_condition")])
 Effects = Array[ExtResource("4")]([SubResource("abandon_gold"), SubResource("abandon_power"), SubResource("abandon_loyalty")])
 
 [resource]

@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="SingleEvent" format=3]
+
+[ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="3"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="4"]
+
+[ext_resource type="Script" path="res://src/Data/Conditions/DeckCondition.cs" id="5"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="6"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="7"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="8"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/FactionPowerScaledResourceEffect.cs" id="9"]
+
+[ext_resource type="Script" path="res://src/Data/Effects/DeckEffect.cs" id="10"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/WeightModifierAbstract.cs" id="11"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ResourceWeightModifier.cs" id="12"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/FactionWeightModifier.cs" id="13"]
+
+[ext_resource type="Script" path="res://src/Data/SingleEvent.cs" id="14"]
+
+[ext_resource type="Script" path="res://src/Data/Weights/ConditionalWeightModifier.cs" id="17"]
+
+[sub_resource type="Resource" id="restored_gold"]
+script = ExtResource("3")
+ResourceId = 1
+Comparison = 4
+BandValue = 2
+
+[sub_resource type="Resource" id="recovery_priority"]
+script = ExtResource("17")
+Conditions = Array[ExtResource("2")]([SubResource("restored_gold")])
+WeightChange = 1000000.0
+
+[sub_resource type="Resource" id="remove_0"]
+script = ExtResource("10")
+Operation = 1
+ReplacedOrRemovedDeckId = "bankruptcy"
+
+[sub_resource type="Resource" id="resource_0"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 4
+
+[sub_resource type="Resource" id="faction_0"]
+script = ExtResource("8")
+FactionId = 1
+Property = 1
+Change = 1
+
+[sub_resource type="Resource" id="choice_0"]
+script = ExtResource("1")
+PreviewText = "Restructure the royal bonds"
+ResultText = "Creditors accept longer bonds and the crown leaves bankruptcy under stricter accounts."
+Effects = Array[ExtResource("6")]([SubResource("remove_0"), SubResource("resource_0"), SubResource("faction_0")])
+
+[sub_resource type="Resource" id="remove_1"]
+script = ExtResource("10")
+Operation = 1
+ReplacedOrRemovedDeckId = "bankruptcy"
+
+[sub_resource type="Resource" id="resource_1"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 6
+
+[sub_resource type="Resource" id="faction_1"]
+script = ExtResource("8")
+FactionId = 1
+Change = 5
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("1")
+PreviewText = "Sell distant crown estates"
+ResultText = "The sale of crown estates clears urgent debts and ends the bankruptcy."
+Effects = Array[ExtResource("6")]([SubResource("remove_1"), SubResource("resource_1"), SubResource("faction_1")])
+
+[sub_resource type="Resource" id="remove_2"]
+script = ExtResource("10")
+Operation = 1
+ReplacedOrRemovedDeckId = "bankruptcy"
+
+[sub_resource type="Resource" id="resource_2"]
+script = ExtResource("7")
+ResourceId = 1
+Change = 5
+
+[sub_resource type="Resource" id="faction_2"]
+script = ExtResource("8")
+FactionId = 3
+Property = 1
+Change = 2
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("1")
+PreviewText = "Cancel unfinished royal works"
+ResultText = "Cancelled works release enough revenue to settle the crisis, though laborers curse the crown."
+Effects = Array[ExtResource("6")]([SubResource("remove_2"), SubResource("resource_2"), SubResource("faction_2")])
+
+[resource]
+script = ExtResource("14")
+Id = "the-great-debt-roll"
+Title = "The Great Debt Roll"
+Description = "[img=32x32]res://assets/icons/decks/bankruptcy.svg[/img]
+[b]Auditors complete one trusted roll of every lawful royal debt.[/b]
+The council must choose which lasting burden will restore the crown's solvency."
+BaseWeight = 0.0
+Conditions = Array[ExtResource("2")]([SubResource("restored_gold")])
+WeightModifiers = Array[ExtResource("11")]([SubResource("recovery_priority")])
+Choices = Array[ExtResource("1")]([SubResource("choice_0"), SubResource("choice_1"), SubResource("choice_2")])
+Cooldown = 6

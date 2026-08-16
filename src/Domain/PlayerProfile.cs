@@ -26,7 +26,7 @@ public sealed class PlayerProfile
 
 public sealed class CompletedDynasty
 {
-    public const int CurrentScoringVersion = 1;
+    public const int CurrentScoringVersion = 2;
 
     public string RunId { get; }
     public DynastyEndKind EndKind { get; }

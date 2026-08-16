@@ -67,10 +67,18 @@ FactionId = 3
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="humble_condition"]
+script = ExtResource("3")
+FactionId = 2
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
+
 [sub_resource type="Resource" id="humble_choice"]
 script = ExtResource("1")
 PreviewText = "Hold a humble rite"
 ResultText = "A restrained ceremony wins approval without enriching the hierarchy."
+Conditions = Array[ExtResource("2")]([SubResource("humble_condition")])
 Effects = Array[ExtResource("4")]([SubResource("humble_church"), SubResource("humble_peasantry")])
 
 [resource]

@@ -42,7 +42,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Preserve faction Power and Loyalty, resources, and relevant kingdom state across succession.
 - [x] Guarantee that ruler death with an active Heir deck causes succession rather than game over.
 - [x] Finalize a dynasty only when a ruler dies without an active Heir deck.
-- [x] Calculate dynasty XP as total resolved decrees multiplied by the number of rulers reached.
+- [x] Calculate dynasty XP as five XP per resolved decree multiplied by the number of rulers reached.
 - [x] Add a stable run ID and persist completed reign lifespans in the between-turn autosave.
 - [x] Add a separate versioned player profile containing every completed dynasty and its awarded XP.
 - [x] Make completed-run awards idempotent so one run ID can grant XP only once.
@@ -91,6 +91,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [ ] Replace prototype SVG art with final production iconography.
 - [x] Show qualitative faction/resource consequence previews without revealing exact values.
 - [x] Preview deck additions and removals as animated transient active-deck tiles with smooth commit and cancellation transitions.
+- [x] Distinguish every visible condition-gated choice with a persistent cool-teal special-choice treatment.
 - [x] Transform a committed event card into its result state before drawing the next event.
 - [x] Show timed outcome progress and support a persisted tap-to-continue alternative.
 - [x] Map unbounded Power and Loyalty to shared zero-through-four tags, with a thin inner semantic Power ring and five Loyalty expressions without overflow decoration.
@@ -126,10 +127,14 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Establish unbounded resource, Power, and Loyalty debt/overcharge policy with faction availability restricted to tags `0..4`.
 - [x] Define the 125-event foundation, faction Power/Loyalty programs, and four ten-event revolt decks in [`docs/planned-events.md`](docs/planned-events.md).
 - [x] Author and catalog the complete 125-event foundation plus four faction-revolt onsets.
+- [x] Expand the production catalog to exactly 2,000 standalone events through a reproducible reviewed matrix-authoring pipeline.
+- [x] Add a kingdom-wide Plague deck with authored onset, pressure, recovery, succession, and no-heir death paths.
+- [x] Add a Gold-driven Bankruptcy deck with authored low-Gold onset, debt pressure, restructuring exits, and succession persistence.
+- [x] Prioritize event-driven Starvation and Bankruptcy onset at Depleted resources and recovery at Steady resources without threshold-triggered mutation.
 - [ ] Tune faction response curves and debt/overcharge pressure.
 - [x] Build event sets for all base decks and the first temporary situations.
 - [ ] Add multi-event narrative arcs using `NextEvent` sparingly.
-- [ ] Add data-driven starvation, plague, rebellion, siege, intrigue, romance, and royal-ball loops.
+- [ ] Add further data-driven siege, intrigue, romance, and royal-ball loops.
 - [ ] Simulate long runs to detect dead states, dominant choices, and probability spikes.
 - [ ] Tune death pressure, heir availability, and average dynasty length.
 - [ ] Add localization-ready strings before content volume grows.

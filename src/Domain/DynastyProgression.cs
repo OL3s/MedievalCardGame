@@ -2,6 +2,8 @@ namespace MedievalCardGame.Domain;
 
 public static class DynastyProgression
 {
+    public const long XpPerDecree = 5;
+
     private const decimal FirstLevelCost = 100m;
     private const decimal LevelCostGrowth = 1.35m;
 
@@ -17,7 +19,7 @@ public static class DynastyProgression
             throw new ArgumentOutOfRangeException(nameof(rulerCount));
         }
 
-        return checked(resolvedDecrees * rulerCount);
+        return checked(resolvedDecrees * XpPerDecree * rulerCount);
     }
 
     public static LevelProgress GetLevelProgress(long lifetimeXp)

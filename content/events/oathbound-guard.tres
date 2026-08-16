@@ -41,6 +41,11 @@ Effects = Array[ExtResource("5")]([SubResource("scaled_gold_gain"), SubResource(
 [sub_resource type="Resource" id="c3_condition"]
 script = ExtResource("4")
 DeckId = "heir"
+[sub_resource type="Resource" id="c3_power_condition"]
+script = ExtResource("3")
+Metric = 3
+Comparison = 4
+PowerBandValue = 3
 [sub_resource type="Resource" id="mil_loyalty_gain"]
 script = ExtResource("7")
 Property = 1
@@ -54,7 +59,7 @@ Change = 5
 script = ExtResource("1")
 PreviewText = "Assign guards to the heir"
 ResultText = "The succession gains visible protection from the army."
-Conditions = Array[ExtResource("2")]([SubResource("c3_condition")])
+Conditions = Array[ExtResource("2")]([SubResource("c3_condition"), SubResource("c3_power_condition")])
 Effects = Array[ExtResource("5")]([SubResource("mil_loyalty_gain"), SubResource("nob_loyalty_gain")])
 [resource]
 script = ExtResource("10")

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/Data/EventChoice.cs" id="1"]
 [ext_resource type="Script" path="res://src/Data/Conditions/ConditionAbstract.cs" id="2"]
 [ext_resource type="Script" path="res://src/Data/Conditions/FactionCondition.cs" id="3"]
+[ext_resource type="Script" path="res://src/Data/Conditions/ResourceCondition.cs" id="10"]
 [ext_resource type="Script" path="res://src/Data/Effects/EffectAbstract.cs" id="4"]
 [ext_resource type="Script" path="res://src/Data/Effects/ResourceEffect.cs" id="5"]
 [ext_resource type="Script" path="res://src/Data/Effects/FactionEffect.cs" id="6"]
@@ -68,10 +69,17 @@ FactionId = 2
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="erase_condition"]
+script = ExtResource("10")
+ResourceId = 1
+Comparison = 4
+BandValue = 3
+
 [sub_resource type="Resource" id="erase_choice"]
 script = ExtResource("1")
 PreviewText = "Erase the poorest debts"
 ResultText = "The crown strikes old obligations from the rolls before returning them."
+Conditions = Array[ExtResource("2")]([SubResource("erase_condition")])
 Effects = Array[ExtResource("4")]([SubResource("erase_gold"), SubResource("erase_peasantry"), SubResource("erase_church")])
 
 [resource]

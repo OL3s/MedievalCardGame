@@ -74,10 +74,18 @@ FactionId = 1
 Property = 1
 Change = 4
 
+[sub_resource type="Resource" id="Condition_uncollected"]
+script = ExtResource("3_faction_condition")
+FactionId = 1
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="Choice_uncollected"]
 script = ExtResource("1_choice")
 PreviewText = "Leave the taxes uncollected"
 ResultText = "The houses keep their reach and welcome the reprieve."
+Conditions = Array[ExtResource("2_condition")]([SubResource("Condition_uncollected")])
 Effects = Array[ExtResource("4_effect")]([SubResource("Effect_gold_minor_loss"), SubResource("Effect_nobility_loyalty_minor_gain")])
 
 [resource]

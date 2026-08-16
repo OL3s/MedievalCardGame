@@ -67,10 +67,18 @@ FactionId = 3
 Property = 1
 Change = 1
 
+[sub_resource type="Resource" id="RejectCondition"]
+script = ExtResource("3_faction_condition")
+FactionId = 3
+Metric = 4
+Comparison = 4
+LoyaltyBandValue = 3
+
 [sub_resource type="Resource" id="RejectChoice"]
 script = ExtResource("1_choice")
 PreviewText = "Reject the scheme"
 ResultText = "The engineers depart and the lowlands remain dependent on rain."
+Conditions = Array[ExtResource("2_condition")]([SubResource("RejectCondition")])
 Effects = Array[ExtResource("5_effect")]([SubResource("RejectLoyalty")])
 
 [resource]

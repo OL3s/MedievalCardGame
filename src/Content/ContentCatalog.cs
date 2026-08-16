@@ -392,6 +392,22 @@ public sealed class ContentCatalog
                 RequireDeck(deckModifier.DeckId, $"{ownerType} {ownerId} weight modifier");
             }
 
+            if (modifier is ConditionalWeightModifier conditional)
+            {
+                if (conditional.Conditions.Count == 0
+                    || conditional.Conditions.Any(condition => condition is null))
+                {
+                    throw new InvalidOperationException(
+                        $"{ownerType} {ownerId} conditional weight modifier requires non-null conditions.");
+                }
+
+                ValidateAvailabilityConditions(ownerId, $"{ownerType} weight modifier", conditional.Conditions);
+                foreach (DeckCondition condition in conditional.Conditions.OfType<DeckCondition>())
+                {
+                    RequireDeck(condition.DeckId, $"{ownerType} {ownerId} conditional weight modifier");
+                }
+            }
+
             if (modifier is not FactionWeightModifier faction)
             {
                 continue;

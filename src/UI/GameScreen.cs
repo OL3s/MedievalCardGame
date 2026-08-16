@@ -410,6 +410,7 @@ public partial class GameScreen : Control
 
         for (int index = 0; index < choices.Count; index++)
         {
+            bool isConditional = choices[index].Conditions.Count > 0;
             PanelContainer panel = new()
             {
                 CustomMinimumSize = hintSize,
@@ -417,7 +418,9 @@ public partial class GameScreen : Control
             };
             panel.AddThemeStyleboxOverride(
                 "panel",
-                PanelStyle(new Color(0.055f, 0.044f, 0.039f, 0.94f), new Color("80633d"), 10));
+                isConditional
+                    ? PanelStyle(new Color("092f35f0"), new Color("42b8bd"), 10, 2)
+                    : PanelStyle(new Color(0.055f, 0.044f, 0.039f, 0.94f), new Color("80633d"), 10));
 
             string inputLabel = choices.Count > ChoiceLayoutResolver.ArrowKeyChoiceLimit
                 ? (index + 1).ToString()
@@ -425,7 +428,7 @@ public partial class GameScreen : Control
             Label label = LabelFor(
                 $"{inputLabel}\n{choices[index].PreviewText}",
                 14,
-                new Color("d8c8a0"));
+                isConditional ? new Color("9edfe0") : new Color("d8c8a0"));
             label.HorizontalAlignment = HorizontalAlignment.Center;
             label.VerticalAlignment = VerticalAlignment.Center;
             label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -435,7 +438,7 @@ public partial class GameScreen : Control
             _choiceHintLayer.AddChild(panel);
             panel.SetAnchorsPreset(LayoutPreset.TopLeft);
             panel.Size = hintSize;
-            _choiceHints.Add(new ChoiceHintView(panel, label));
+            _choiceHints.Add(new ChoiceHintView(panel, label, isConditional));
         }
 
         CallDeferred(MethodName.LayoutChoiceHints);
@@ -589,12 +592,17 @@ public partial class GameScreen : Control
         for (int index = 0; index < _choiceHints.Count; index++)
         {
             bool selected = index == previewIndex;
-            _choiceHints[index].Panel.SelfModulate = selected
-                ? new Color(1.15f, 1.08f, 0.82f, 1.0f)
+            ChoiceHintView hint = _choiceHints[index];
+            hint.Panel.SelfModulate = selected
+                ? hint.IsConditional
+                    ? new Color(0.84f, 1.14f, 1.18f, 1.0f)
+                    : new Color(1.15f, 1.08f, 0.82f, 1.0f)
                 : Colors.White;
-            _choiceHints[index].Label.AddThemeColorOverride(
+            hint.Label.AddThemeColorOverride(
                 "font_color",
-                selected ? new Color("fff1ba") : new Color("d8c8a0"));
+                hint.IsConditional
+                    ? selected ? new Color("d5ffff") : new Color("9edfe0")
+                    : selected ? new Color("fff1ba") : new Color("d8c8a0"));
         }
 
         UpdateConsequencePreviews(previewIndex);
@@ -918,16 +926,20 @@ public partial class GameScreen : Control
         return label;
     }
 
-    private static StyleBoxFlat PanelStyle(Color background, Color border, int radius)
+    private static StyleBoxFlat PanelStyle(
+        Color background,
+        Color border,
+        int radius,
+        int borderWidth = 1)
     {
         return new StyleBoxFlat
         {
             BgColor = background,
             BorderColor = border,
-            BorderWidthLeft = border.A > 0.0f ? 1 : 0,
-            BorderWidthTop = border.A > 0.0f ? 1 : 0,
-            BorderWidthRight = border.A > 0.0f ? 1 : 0,
-            BorderWidthBottom = border.A > 0.0f ? 1 : 0,
+            BorderWidthLeft = border.A > 0.0f ? borderWidth : 0,
+            BorderWidthTop = border.A > 0.0f ? borderWidth : 0,
+            BorderWidthRight = border.A > 0.0f ? borderWidth : 0,
+            BorderWidthBottom = border.A > 0.0f ? borderWidth : 0,
             CornerRadiusTopLeft = radius,
             CornerRadiusTopRight = radius,
             CornerRadiusBottomRight = radius,
@@ -950,5 +962,5 @@ public partial class GameScreen : Control
         return texture;
     }
 
-    private sealed record ChoiceHintView(PanelContainer Panel, Label Label);
+    private sealed record ChoiceHintView(PanelContainer Panel, Label Label, bool IsConditional);
 }
