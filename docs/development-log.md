@@ -2,6 +2,57 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Notch-Safe Gameplay Title
+
+Scope:
+
+- Split the in-game `FEUDAL SIMULATOR` title into a compact two-line left-side lockup beside the dynasty shield.
+- Increased the empty header center reserved for top-center phone camera cutouts without changing the right-aligned run progress or the main-menu title.
+
+Decisions:
+
+- Reused the existing expanding center spacer rather than introducing device-specific notch state or layout branches.
+
+Validation completed:
+
+```text
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --headless --path . --export-debug Android /tmp/opencode/medieval-notch-header.apk
+```
+
+The warning-free build, editor import, signed Android debug export, seeded ten-decree autoplay, and all fifteen deterministic checks passed. Interactive startup reached `[GAME][APP] Starting interactive game`, then reproduced the known Godot/Mono signal-11 shutdown crash. The connected phone disconnected before the revised APK could be installed, so physical notch review of this exact build remains pending.
+
+## 2026-08-16: Android Content Manifest Loading
+
+Scope:
+
+- Removed the custom C# class hint from the content manifest's `ResourceLoader.Exists` check while retaining the typed `ResourceLoader.Load<ContentManifest>` call and complete catalog validation.
+- Fixed exported Android builds incorrectly reporting that `res://content/content_catalog.tres` did not exist even though the manifest and all referenced content were packaged.
+
+Decisions:
+
+- File existence and resource type validation remain separate. Godot's untyped existence check confirms the exported remap path, while the typed load remains the authoritative `ContentManifest` check.
+- The Android preset and manifest path are unchanged; package inspection confirmed that the existing `all_resources` export already includes the manifest and all 2,000 event resources.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore --include src/Content/ContentCatalogLoader.cs
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+godot --headless --path . --export-debug Android /tmp/opencode/medieval-content-fixed.apk
+adb install -r /tmp/opencode/medieval-content-fixed.apk
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android `EditorSettings` shutdown diagnostic. Seeded autoplay resolved all ten decrees, and all fifteen deterministic checks passed. Interactive startup reached `[GAME][APP] Starting interactive game`, then reproduced the known Godot/Mono signal-11 shutdown crash. The signed arm64 debug APK exported successfully, installed on physical device `A9VC6R5421000138`, launched without the prior manifest error, remained alive, and reached a resumed activity with its first window drawn.
+
 ## 2026-08-16: Conditional Choice Requirement Glyphs
 
 Scope:

@@ -10,7 +10,7 @@ public static class ContentCatalogLoader
     public static bool TryLoad(string path, out ContentCatalog? catalog, out string error)
     {
         catalog = null;
-        if (!ResourceLoader.Exists(path, nameof(ContentManifest)))
+        if (!ResourceLoader.Exists(path))
         {
             error = $"Content manifest does not exist: {path}";
             return false;

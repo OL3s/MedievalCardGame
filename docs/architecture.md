@@ -97,6 +97,8 @@ Enter and Space do not choose decrees. They call `ResultAdvanceRequested` only w
 
 `GameScreen` handles unconsumed Escape before emitting its existing menu request, so gameplay returns to the main menu without writing the displayed card. Android's Back notification is deferred through the same request after Godot's default Back-to-quit behavior is disabled. `MainMenu` applies Escape or Android Back from deepest to shallowest presentation state: close the abandon confirmation, close Options or History, then request application exit. Desktop input is marked handled before screen replacement, and Android notification handling is deferred, so one action cannot return to the menu and immediately exit it.
 
+The gameplay header keeps its center clear for phone camera cutouts. The dynasty shield and two-line `FEUDAL` / `SIMULATOR` title form a compact left lockup, while the run-progress group remains right-aligned; the expanding spacer between them owns the notch-safe center.
+
 `MainMenu` gives initial focus to Continue or New Run, moves focus into Options and the abandon confirmation when they open, and restores focus to the control that opened each layer when it closes. The confirmation temporarily removes its underlying Options controls from focus navigation. A shared high-contrast gold focus outline makes keyboard and gamepad navigation visible; Godot's built-in `ui_up`, `ui_down`, `ui_left`, `ui_right`, and `ui_accept` actions provide arrow-key and D-pad behavior.
 
 ## Faction Calculations

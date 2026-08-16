@@ -1663,6 +1663,10 @@ public static class ProgressionTestRunner
         AssertEqual("TURN 1  ·  REIGN 1", gameScreen.GetNode<Label>("%RunLabel").Text, "game run label");
         AssertEqual("0 XP", gameScreen.GetNode<Label>("%XpLabel").Text, "game XP bar label");
         AssertEqual(
+            "FEUDAL\nSIMULATOR",
+            gameScreen.GetNode<Label>("Header/Margin/Row/Title").Text,
+            "notch-safe gameplay title");
+        AssertEqual(
             "ROYAL DECREE · FOLLOW-UP",
             gameScreen.GetNode<Label>("%CardOrnamentLabel").Text,
             "queued decree source label");
