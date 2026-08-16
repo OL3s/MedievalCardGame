@@ -666,13 +666,13 @@ Example:
 - Multiplier: x3
 - Dynasty XP: 369
 
-Completed dynasty runs are stored in a player profile with their ordered ruler lifespans and awarded XP. Lifetime XP is the sum of completed dynasty awards. Active and abandoned runs do not grant profile XP.
+Finished dynasty runs are stored in a player profile with their ordered ruler lifespans and awarded XP. Lifetime XP is the sum of finished dynasty awards. An active run grants no permanent XP until it ends through a no-heir death or confirmed abandonment. Abandonment finalizes the current partial reign and awards the projected dynasty XP already shown during play.
 
 Player level is derived from lifetime XP and is never stored separately. Level 1 begins at 0 XP. The first level costs 100 XP and each later level costs 35 percent more than the previous level:
 
 LevelCost(level) = round(100 x 1.35^(level - 1))
 
-The player GUI shows the level number and progress toward the next threshold. During a run it may preview lifetime progression using the current projected dynasty award, but XP becomes permanent only when the dynasty ends through a ruler death without an heir.
+The player GUI shows the level number and progress toward the next threshold. During a run it previews lifetime progression using the current projected dynasty award. XP becomes permanent when the dynasty ends through a ruler death without an heir or confirmed abandonment.
 
 
 DEATH AND SUCCESSION EVENTS
@@ -939,8 +939,8 @@ MAIN MENU
 
 Before an interactive run:
 
-- Show a large Continue button only when a valid autosave exists
-- Show New Run
+- Show a large Continue button and Abandon Run only when a valid autosave exists
+- Show New Run only when no valid autosave exists
 - Show Options
 - Show Exit Game
 - New Run replaces the old autosave
@@ -948,8 +948,8 @@ Before an interactive run:
 - Options include tutorial enablement, fullscreen, indicator-name visibility, reduced motion, and tap-to-continue outcomes
 - Tutorial enablement defaults on, but does not alter gameplay until the tutorial is implemented
 - Options can reset every preference to its default value
-- Options can abandon a valid saved run after confirmation
-- CLI actions can reset settings or abandon the autosave without opening the GUI
+- Abandon Run finalizes a valid saved run after confirmation, awards its projected dynasty XP, and opens the run-end screen
+- CLI actions can reset settings or finalize and abandon the autosave without opening the GUI
 - A CLI action can capture the complete production asset gallery as paginated PNGs for visual review
 - Escape returns from gameplay to the main menu; at the top-level main menu it exits the game
 - Escape closes the abandon confirmation or Options before exiting from the main menu

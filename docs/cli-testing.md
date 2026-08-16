@@ -56,7 +56,7 @@ The simulation stops when it reaches the requested count, reaches a legitimate g
 
 When no seed is supplied, the generated session seed appears in the `SESSION` and `AUTOPLAY_SUMMARY` lines. Pass that seed to reproduce the run. Reproduction assumes unchanged content ordering and random-call behavior.
 
-`--reset-settings` writes the default fullscreen, indicator-name, reduced-motion, outcome-advance, and tutorial values. `--abandon-run` deletes `user://autosave.json` and `user://autosave.json.tmp`. Both maintenance actions succeed when their target does not yet exist and exit without loading content or interactive scenes.
+`--reset-settings` writes the default fullscreen, indicator-name, reduced-motion, outcome-advance, and tutorial values. `--abandon-run` loads and validates the current autosave, awards its projected dynasty XP through the same finalizer as the GUI, then invalidates `user://autosave.json` and `user://autosave.json.tmp`. It loads content and the player profile but does not construct interactive scenes. Missing-save abandonment remains idempotent; a save/profile failure exits `2` and retains the valid autosave for retry.
 
 `--capture-asset-gallery` loads the production gallery and current content catalog without creating a run or touching save data. It exports stable `1280x1200` PNG pages covering the complete vertical scroll range and writes a manifest containing asset coverage and section names. Run it with a graphical renderer. On display-less CI, place the command behind a virtual display such as `xvfb-run`; passing Godot's `--headless` flag intentionally fails with exit `2` because its dummy renderer cannot produce trustworthy pixels.
 

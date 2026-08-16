@@ -2,6 +2,42 @@
 
 Append meaningful milestones in reverse chronological order. This is a handoff log, not a commit log.
 
+## 2026-08-16: Scored Abandonment and Dedicated Run End
+
+Scope:
+
+- Changed the active-save main menu to show Continue Reign and Abandon Run while hiding New Run; a save-free menu shows New Run instead.
+- Moved confirmed abandonment from Options into the main action stack while retaining its blocking confirmation and focused keyboard/gamepad navigation.
+- Added `RunFinalizer` as the shared interactive and CLI boundary that awards profile XP before invalidating either a no-heir or abandoned autosave.
+- Made abandonment finalize completed reigns plus the current partial reign and award the same dynasty XP already projected during play.
+- Allowed only an abandoned final reign to contain zero decrees, preserving positive completed-reign validation and zero-turn abandonment safety.
+- Added `run_end.tscn` and `RunEndScreen` for game-over and abandonment chronicles, with ruler lifespans, totals, multiplier, award status, warnings, and New Dynasty/Main Menu actions.
+- Moved terminal XP animation out of gameplay and into the run-end scene; the bar recalculates its threshold and level throughout the fill, while reduced motion snaps to the final value.
+- Kept the final game-over decree's ordinary result feedback before the scene transition and retained content stalls as unscored validation failures in gameplay.
+- Changed `--abandon-run` from deletion-only maintenance to the non-interactive source-equivalent of scored abandonment, while preserving idempotent success when no autosave exists.
+- Expanded deterministic checks for partial and zero-turn abandonment, post-succession scoring, duplicate awards, profile-failure save retention, active-menu controls and confirmation, run-end bindings, and multi-level XP completion.
+
+Decisions:
+
+- Confirmed abandonment makes projected XP permanent using the existing `resolved decrees × rulers reached` formula; it does not introduce a penalty or second scoring system.
+- GUI and CLI finalization share one persistence order and stable run-ID idempotency contract.
+- Profile format version advances to `2` to persist the typed ending and validate zero-length final reigns only for abandonment; version `1` records migrate as no-heir game-over endings.
+
+Validation completed:
+
+```text
+dotnet format MedievalCardGame.sln --verify-no-changes --no-restore
+dotnet build
+godot --headless --editor --path . --quit
+godot --headless --path . --quit-after 3
+godot --headless --path . -- --autoplay 10 --seed 42
+godot --headless --path . -- --run-tests
+XDG_DATA_HOME=/tmp/opencode/medieval-cli-empty godot --headless --path . -- --abandon-run
+git diff --check
+```
+
+Formatting and the warning-free build passed. Editor import completed with the known non-fatal Android EditorSettings shutdown diagnostic. Interactive startup loaded the production menu, seeded autoplay resolved all ten requested decrees, and all thirteen deterministic checks passed. The isolated missing-save CLI abandonment completed idempotently without touching the normal user profile or autosave.
+
 ## 2026-08-16: MVP Event Foundation Authored
 
 Scope:

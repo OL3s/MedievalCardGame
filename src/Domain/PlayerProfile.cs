@@ -1,5 +1,11 @@
 namespace MedievalCardGame.Domain;
 
+public enum DynastyEndKind
+{
+    GameOver,
+    Abandoned,
+}
+
 public sealed class PlayerProfile
 {
     public static PlayerProfile Empty { get; } = new(Array.Empty<CompletedDynasty>());
@@ -23,6 +29,7 @@ public sealed class CompletedDynasty
     public const int CurrentScoringVersion = 1;
 
     public string RunId { get; }
+    public DynastyEndKind EndKind { get; }
     public DateTimeOffset CompletedAtUtc { get; }
     public IReadOnlyList<int> RulerLifespans { get; }
     public int ScoringVersion { get; }
@@ -34,7 +41,8 @@ public sealed class CompletedDynasty
         string runId,
         DateTimeOffset completedAtUtc,
         IEnumerable<int> rulerLifespans,
-        int scoringVersion = CurrentScoringVersion)
+        int scoringVersion = CurrentScoringVersion,
+        DynastyEndKind endKind = DynastyEndKind.GameOver)
     {
         if (!Guid.TryParse(runId, out _))
         {
@@ -47,14 +55,18 @@ public sealed class CompletedDynasty
         }
 
         int[] lifespans = rulerLifespans.ToArray();
-        if (lifespans.Length == 0 || lifespans.Any(lifespan => lifespan <= 0))
+        if (!Enum.IsDefined(endKind)
+            || lifespans.Length == 0
+            || lifespans.Take(lifespans.Length - 1).Any(lifespan => lifespan <= 0)
+            || (endKind == DynastyEndKind.GameOver ? lifespans[^1] <= 0 : lifespans[^1] < 0))
         {
             throw new ArgumentException(
-                "A completed dynasty requires positive ruler lifespans.",
+                "A finished dynasty requires positive completed reigns and a non-negative final reign.",
                 nameof(rulerLifespans));
         }
 
         RunId = runId;
+        EndKind = endKind;
         CompletedAtUtc = completedAtUtc.ToUniversalTime();
         RulerLifespans = lifespans;
         ScoringVersion = scoringVersion;

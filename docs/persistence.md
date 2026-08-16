@@ -41,7 +41,7 @@ Continue appears only when the file parses and passes validation. `SaveManager` 
 
 An invalid save is reported on the menu. Beginning a New Run atomically replaces it only after the fresh save has been written successfully. Content-stalled runs first replace valid state with a terminal tombstone, then delete it. On no-heir game over, the completed profile award is written first. Only then is the autosave invalidated. If the profile write fails, the prior autosave remains so the terminal decree can be replayed; stable run IDs make a later successful award idempotent. If deletion alone fails, the invalid tombstone remains and Continue still cannot revive the dynasty.
 
-Options exposes Abandon Run only for a valid autosave and requires confirmation before routing deletion through `Main`. `--abandon-run` performs the same primary and temporary autosave deletion without interactive confirmation. Both paths are idempotent when no save exists.
+The active-run menu exposes Abandon Run only for a valid autosave and requires confirmation before routing finalization through `Main`. `--abandon-run` is the non-interactive form of the same scored operation. Both load and validate the saved session, award its current projected dynasty XP by stable run ID, and only then invalidate the primary and temporary autosaves. Missing-save CLI abandonment remains idempotent.
 
 ## Write Strategy
 
@@ -51,12 +51,13 @@ The current autosave format version is `5`. Version `4` and earlier saves are in
 
 ## Player Profile
 
-`user://profile.json` is independent from the active autosave and `user://settings.cfg`. Version `1` stores one record per completed dynasty:
+`user://profile.json` is independent from the active autosave and `user://settings.cfg`. Version `2` stores one record per finished dynasty and reads version `1` records as no-heir game-over endings:
 
 - Stable run ID.
 - UTC completion time.
-- Ordered positive ruler lifespans.
+- Typed game-over or abandonment ending.
+- Ordered ruler lifespans; completed reigns are positive and only an abandoned current reign may be zero.
 - Scoring formula version.
 - Awarded XP, validated against the recorded lifespans.
 
-`ProfileManager` writes through `profile.json.tmp` and atomically replaces the primary file. Duplicate run IDs are rejected during validation and ignored during awarding. Lifetime XP, current level, and progress within that level are derived rather than persisted. Reset Settings, Abandon Run, content stalls, and autoplay never alter this file.
+`ProfileManager` writes through `profile.json.tmp` and atomically replaces the primary file. Duplicate run IDs are rejected during validation and ignored during awarding. Lifetime XP, current level, and progress within that level are derived rather than persisted. `RunFinalizer` writes this profile award before invalidating either a no-heir or abandoned autosave; profile failure retains the save for retry. Reset Settings, content stalls, and autoplay never alter this file.

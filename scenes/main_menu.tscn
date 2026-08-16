@@ -273,6 +273,18 @@ theme_override_styles/hover = SubResource("Style_primary_hover")
 theme_override_styles/pressed = SubResource("Style_primary_pressed")
 text = "CONTINUE REIGN"
 
+[node name="AbandonRunButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+tooltip_text = "End the current saved run and award its projected dynasty XP"
+theme_override_colors/font_color = Color(0.88, 0.49, 0.42, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_primary_pressed")
+text = "ABANDON RUN"
+
 [node name="NewRunButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/MainChoices"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -408,18 +420,6 @@ theme_override_styles/normal = SubResource("Style_secondary")
 theme_override_styles/hover = SubResource("Style_secondary_hover")
 theme_override_styles/pressed = SubResource("Style_primary_pressed")
 text = "RESET SETTINGS TO DEFAULTS"
-
-[node name="AbandonRunButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-tooltip_text = "Permanently delete the current saved run"
-theme_override_colors/font_color = Color(0.79, 0.46, 0.4, 1)
-theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("Style_secondary")
-theme_override_styles/hover = SubResource("Style_secondary_hover")
-theme_override_styles/pressed = SubResource("Style_primary_pressed")
-text = "ABANDON RUN"
 
 [node name="OptionsBackButton" type="Button" parent="SafeArea/MainColumn/MenuCenter/MenuPanel/MenuMargin/OptionsPanel/OptionsVBox"]
 unique_name_in_owner = true
@@ -557,7 +557,7 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.78, 0.7, 0.59, 1)
 theme_override_font_sizes/font_size = 17
-text = "The current dynasty will be permanently deleted. This cannot be undone."
+text = "The current dynasty will end. Its projected XP will be awarded, and the run cannot be continued."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2

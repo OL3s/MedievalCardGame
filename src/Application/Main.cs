@@ -14,6 +14,7 @@ public partial class Main : Node
 {
     [Export] public PackedScene? MainMenuScene { get; set; }
     [Export] public PackedScene? GameScreenScene { get; set; }
+    [Export] public PackedScene? RunEndScene { get; set; }
     [Export] public PackedScene? DevMenuScene { get; set; }
     [Export] public PackedScene? AssetGalleryScene { get; set; }
 
@@ -26,6 +27,7 @@ public partial class Main : Node
     private PlayerProfile _profile = PlayerProfile.Empty;
     private string _profileLoadError = string.Empty;
     private CanvasItem? _currentScreen;
+    private RunFinalization? _pendingRunEnd;
 
     public override void _Ready()
     {
@@ -67,7 +69,8 @@ public partial class Main : Node
         {
             GameLog.Configure(enabled: true, verbose: false);
             Callable.From(
-                () => GetTree().Quit(ProgressionTestRunner.Run(MainMenuScene, GameScreenScene)))
+                () => GetTree().Quit(
+                    ProgressionTestRunner.Run(MainMenuScene, GameScreenScene, RunEndScene)))
                 .CallDeferred();
             return;
         }
@@ -75,8 +78,51 @@ public partial class Main : Node
         if (options.AbandonRun)
         {
             GameLog.Configure(enabled: true, verbose: false);
-            bool abandoned = new SaveManager(SavePathOverride).DeleteSave(out _);
-            GetTree().Quit(abandoned ? 0 : 2);
+            if (!TryLoadCatalog(out ContentCatalog? abandonCatalog))
+            {
+                return;
+            }
+
+            SaveManager saveManager = new(SavePathOverride);
+            if (!saveManager.SaveExists)
+            {
+                bool deleted = saveManager.DeleteSave(out _);
+                GetTree().Quit(deleted ? 0 : 2);
+                return;
+            }
+
+            ProfileManager profileManager = new(ProfilePathOverride);
+            if (!saveManager.TryLoad(abandonCatalog!, out GameSession? session, out string saveError)
+                || session is null)
+            {
+                GameLog.Error("ABANDON", saveError);
+                GetTree().Quit(2);
+                return;
+            }
+
+            if (!profileManager.TryLoad(out PlayerProfile profile, out string profileError))
+            {
+                GameLog.Error("ABANDON", profileError);
+                GetTree().Quit(2);
+                return;
+            }
+
+            RunFinalization finalization = RunFinalizer.Finalize(
+                session,
+                DynastyEndKind.Abandoned,
+                profile,
+                profileManager,
+                saveManager);
+            GameLog.Info(
+                "ABANDON",
+                $"run={finalization.Summary.RunId} xp={finalization.Summary.AwardedXp} "
+                + $"lifetimeXp={finalization.UpdatedProfile.LifetimeXp}");
+            if (!finalization.Succeeded)
+            {
+                GameLog.Error("ABANDON", finalization.Warning);
+            }
+
+            GetTree().Quit(finalization.Succeeded ? 0 : 2);
             return;
         }
 
@@ -123,7 +169,7 @@ public partial class Main : Node
         GameLog.Configure(enabled: OS.IsDebugBuild(), verbose: OS.IsDebugBuild());
         GameLog.Info("APP", "Starting interactive game");
 
-        if (MainMenuScene is null || GameScreenScene is null)
+        if (MainMenuScene is null || GameScreenScene is null || RunEndScene is null)
         {
             GameLog.Error("APP", "Interactive scenes are not configured");
             GetTree().Quit(2);
@@ -246,13 +292,21 @@ public partial class Main : Node
 
     private void AbandonRun()
     {
-        if (!_saveManager!.DeleteSave(out string error))
+        if (!_saveManager!.TryLoad(_catalog!, out GameSession? session, out string error)
+            || session is null)
         {
             ShowMainMenu(error);
             return;
         }
 
-        ShowMainMenu();
+        RunFinalization finalization = RunFinalizer.Finalize(
+            session,
+            DynastyEndKind.Abandoned,
+            _profile,
+            _profileManager!,
+            _saveManager);
+        ApplyFinalization(finalization);
+        ShowRunEnd(finalization);
     }
 
     private void ShowGame(GameSession session)
@@ -261,8 +315,9 @@ public partial class Main : Node
         gameScreen.Session = session;
         gameScreen.Profile = _profile;
         gameScreen.BetweenTurnsReached += SaveRun;
-        gameScreen.RunEnded += () => HandleRunEnded(gameScreen, session);
-        gameScreen.RunStalled += () => InvalidateRun(gameScreen);
+        gameScreen.RunEnded += () => HandleRunEnded(session);
+        gameScreen.RunEndPresentationRequested += ShowPendingRunEnd;
+        gameScreen.RunStalled += () => InvalidateStalledRun(gameScreen);
         gameScreen.NewRunRequested += StartNewRun;
         gameScreen.MenuRequested += () => ShowMainMenu();
         ReplaceScreen(gameScreen);
@@ -279,42 +334,59 @@ public partial class Main : Node
         }
     }
 
-    private void HandleRunEnded(GameScreen gameScreen, GameSession session)
+    private void HandleRunEnded(GameSession session)
     {
-        if (session.IsGameOver && session.GameOverCause == GameOverCause.NoHeir)
-        {
-            DynastyRunSummary summary = session.GetCompletedRunSummary();
-            if (!_profileManager!.Award(
-                    summary,
-                    out PlayerProfile updatedProfile,
-                    out bool newlyAwarded,
-                    out string profileError))
-            {
-                _profileLoadError = profileError;
-                gameScreen.SetCompletedRun(
-                    summary,
-                    _profile,
-                    newlyAwarded: false,
-                    awardPersisted: false);
-                gameScreen.SetRunEndWarning(
-                    $"Progress could not be saved. The prior autosave was retained so this award can be retried. {profileError}");
-                return;
-            }
-
-            _profile = updatedProfile;
-            _profileLoadError = string.Empty;
-            gameScreen.SetCompletedRun(summary, updatedProfile, newlyAwarded);
-        }
-
-        InvalidateRun(gameScreen);
+        RunFinalization finalization = RunFinalizer.Finalize(
+            session,
+            DynastyEndKind.GameOver,
+            _profile,
+            _profileManager!,
+            _saveManager!);
+        ApplyFinalization(finalization);
+        _pendingRunEnd = finalization;
     }
 
-    private void InvalidateRun(GameScreen gameScreen)
+    private void ShowPendingRunEnd()
+    {
+        if (_pendingRunEnd is null)
+        {
+            ShowMainMenu("The run ended without a progression summary.");
+            return;
+        }
+
+        RunFinalization finalization = _pendingRunEnd;
+        _pendingRunEnd = null;
+        ShowRunEnd(finalization);
+    }
+
+    private void ShowRunEnd(RunFinalization finalization)
+    {
+        RunEndScreen screen = RunEndScene!.Instantiate<RunEndScreen>();
+        screen.Finalization = finalization;
+        screen.NewRunRequested += StartNewRun;
+        screen.MainMenuRequested += () => ShowMainMenu();
+        ReplaceScreen(screen);
+    }
+
+    private void ApplyFinalization(RunFinalization finalization)
+    {
+        if (finalization.AwardPersisted)
+        {
+            _profile = finalization.UpdatedProfile;
+            _profileLoadError = string.Empty;
+        }
+        else
+        {
+            _profileLoadError = finalization.Warning;
+        }
+    }
+
+    private void InvalidateStalledRun(GameScreen gameScreen)
     {
         if (!_saveManager!.InvalidateTerminalSave(out string error))
         {
             GameLog.Error("SAVE", $"Terminal run could not invalidate Continue. {error}");
-            gameScreen.SetRunEndWarning(
+            gameScreen.SetStallWarning(
                 "Warning: the old autosave could not be invalidated. Begin a new run before quitting.");
         }
     }

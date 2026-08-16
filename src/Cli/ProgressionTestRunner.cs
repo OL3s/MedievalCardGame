@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Godot;
+using MedievalCardGame.Application;
 using MedievalCardGame.Content;
 using MedievalCardGame.Data;
 using MedievalCardGame.Data.Conditions;
@@ -15,7 +16,10 @@ namespace MedievalCardGame.Cli;
 
 public static class ProgressionTestRunner
 {
-    public static int Run(PackedScene? mainMenuScene, PackedScene? gameScreenScene)
+    public static int Run(
+        PackedScene? mainMenuScene,
+        PackedScene? gameScreenScene,
+        PackedScene? runEndScene)
     {
         GameLog.Configure(enabled: false, verbose: false);
         (string Name, Action Test)[] tests =
@@ -23,6 +27,7 @@ public static class ProgressionTestRunner
             ("level curve", TestLevelCurve),
             ("progression CLI contract", TestCommandLineContract),
             ("dynasty lifecycle and scoring", TestDynastyLifecycle),
+            ("abandonment scoring and finalization", TestAbandonmentFinalization),
             ("heir-safe game over", TestHeirSafeGameOver),
             ("terminal content validation", TestTerminalContentValidation),
             ("unbounded faction values and overflow bands", TestUnboundedFactionValuesAndOverflowBands),
@@ -31,7 +36,8 @@ public static class ProgressionTestRunner
             ("content manifest round trip", TestContentManifestRoundTrip),
             ("active save round trip", TestSaveRoundTrip),
             ("profile award idempotency", TestProfileAwardIdempotency),
-            ("progression UI binding", () => TestProgressionUi(mainMenuScene, gameScreenScene)),
+            ("progression UI binding", () =>
+                TestProgressionUi(mainMenuScene, gameScreenScene, runEndScene)),
         ];
 
         int failures = 0;
@@ -132,6 +138,101 @@ public static class ProgressionTestRunner
 
         Assert(threw, "Game over must reject an active heir.");
         Assert(!session.IsGameOver, "Rejected game over mutated terminal state.");
+    }
+
+    private static void TestAbandonmentFinalization()
+    {
+        ContentCatalog catalog = LoadProductionCatalog();
+        GameSession emptySession = new(catalog.CreateInitialState(), randomSeed: 42);
+        DynastyRunSummary emptySummary = emptySession.GetAbandonedRunSummary();
+        AssertSequence(emptySummary.RulerLifespans, 0);
+        AssertEqual(0L, emptySummary.AwardedXp, "empty abandonment XP");
+        bool rejectedZeroGameOver = false;
+        try
+        {
+            _ = new DynastyRunSummary(Guid.NewGuid().ToString("D"), new[] { 0 });
+        }
+        catch (ArgumentException)
+        {
+            rejectedZeroGameOver = true;
+        }
+
+        Assert(rejectedZeroGameOver, "A game-over summary accepted a zero-length reign.");
+
+        KingdomState state = catalog.CreateInitialState();
+        GameSession session = new(state, randomSeed: 42);
+        AdvanceToCurrentTurn(state, 12);
+        AddHeir(catalog, state);
+        session.ApplySuccession(Array.Empty<string>(), null, null);
+        state.AdvanceTurn();
+        AdvanceToCurrentTurn(state, 20);
+
+        DynastyRunSummary summary = session.GetAbandonedRunSummary();
+        AssertSequence(summary.RulerLifespans, 12, 7);
+        AssertEqual(19L, summary.TotalDecrees, "abandoned total decrees");
+        AssertEqual(38L, summary.AwardedXp, "abandoned dynasty XP");
+        AssertEqual(session.ProjectedDynastyXp, summary.AwardedXp, "projected abandonment XP");
+
+        string directory = CreateTemporaryDirectory();
+        try
+        {
+            string savePath = System.IO.Path.Combine(directory, "autosave.json");
+            string profilePath = System.IO.Path.Combine(directory, "profile.json");
+            SaveManager saveManager = new(savePath);
+            ProfileManager profileManager = new(profilePath);
+            Assert(saveManager.SaveBetweenTurns(session, out string saveError), saveError);
+
+            RunFinalization finalization = RunFinalizer.Finalize(
+                session,
+                DynastyEndKind.Abandoned,
+                PlayerProfile.Empty,
+                profileManager,
+                saveManager);
+            Assert(finalization.Succeeded, finalization.Warning);
+            Assert(finalization.NewlyAwarded, "Abandonment was not newly awarded.");
+            AssertEqual(38L, finalization.UpdatedProfile.LifetimeXp, "abandoned lifetime XP");
+            AssertEqual(
+                DynastyEndKind.Abandoned,
+                finalization.UpdatedProfile.CompletedDynasties[0].EndKind,
+                "abandoned profile end kind");
+            Assert(!System.IO.File.Exists(savePath), "Abandonment retained the autosave.");
+
+            ProfileManager reloadedProfileManager = new(profilePath);
+            Assert(
+                reloadedProfileManager.TryLoad(out PlayerProfile reloadedProfile, out string loadError),
+                loadError);
+            AssertEqual(
+                DynastyEndKind.Abandoned,
+                reloadedProfile.CompletedDynasties[0].EndKind,
+                "reloaded abandonment end kind");
+
+            RunFinalization duplicate = RunFinalizer.Finalize(
+                session,
+                DynastyEndKind.Abandoned,
+                finalization.UpdatedProfile,
+                profileManager,
+                saveManager);
+            Assert(duplicate.Succeeded, duplicate.Warning);
+            Assert(!duplicate.NewlyAwarded, "Duplicate abandonment awarded XP twice.");
+            AssertEqual(38L, duplicate.UpdatedProfile.LifetimeXp, "duplicate abandonment XP");
+
+            string retainedSavePath = System.IO.Path.Combine(directory, "retained-autosave.json");
+            SaveManager retainedSaveManager = new(retainedSavePath);
+            Assert(retainedSaveManager.SaveBetweenTurns(session, out saveError), saveError);
+            ProfileManager failingProfileManager = new(directory);
+            RunFinalization failed = RunFinalizer.Finalize(
+                session,
+                DynastyEndKind.Abandoned,
+                finalization.UpdatedProfile,
+                failingProfileManager,
+                retainedSaveManager);
+            Assert(!failed.AwardPersisted, "A failing profile write reported a persisted award.");
+            Assert(System.IO.File.Exists(retainedSavePath), "Failed progression deleted the autosave.");
+        }
+        finally
+        {
+            TryDeleteDirectory(directory);
+        }
     }
 
     private static void TestSaveRoundTrip()
@@ -905,6 +1006,24 @@ public static class ProgressionTestRunner
             AssertEqual(369L, reloaded.LifetimeXp, "reloaded lifetime XP");
             AssertSequence(reloaded.CompletedDynasties[0].RulerLifespans, 59, 24, 40);
 
+            PlayerProfileDto versionOne = JsonSerializer.Deserialize<PlayerProfileDto>(
+                System.IO.File.ReadAllText(profilePath))!;
+            versionOne.CompletedDynasties[0].EndKind = null;
+            System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
+            Assert(
+                !reloadedManager.TryLoad(out _, out _),
+                "A version-2 profile accepted a missing ending kind.");
+
+            versionOne.Version = 1;
+            System.IO.File.WriteAllText(profilePath, JsonSerializer.Serialize(versionOne));
+            Assert(
+                reloadedManager.TryLoad(out PlayerProfile migrated, out string migrationError),
+                migrationError);
+            AssertEqual(
+                DynastyEndKind.GameOver,
+                migrated.CompletedDynasties[0].EndKind,
+                "version-1 ending migration");
+
             ProfileManager failingManager = new(directory);
             Assert(
                 !failingManager.Award(summary, out _, out _, out _),
@@ -916,10 +1035,14 @@ public static class ProgressionTestRunner
         }
     }
 
-    private static void TestProgressionUi(PackedScene? mainMenuScene, PackedScene? gameScreenScene)
+    private static void TestProgressionUi(
+        PackedScene? mainMenuScene,
+        PackedScene? gameScreenScene,
+        PackedScene? runEndScene)
     {
         Assert(mainMenuScene is not null, "The main-menu scene is not configured.");
         Assert(gameScreenScene is not null, "The game-screen scene is not configured.");
+        Assert(runEndScene is not null, "The run-end scene is not configured.");
         SceneTree tree = (SceneTree)Engine.GetMainLoop();
         CompletedDynasty completed = new(
             Guid.NewGuid().ToString("D"),
@@ -930,6 +1053,9 @@ public static class ProgressionTestRunner
         MainMenu menu = mainMenuScene!.Instantiate<MainMenu>();
         menu.Profile = profile;
         tree.Root.AddChild(menu);
+        Assert(menu.GetNode<Button>("%NewRunButton").Visible, "New Run was hidden without a save.");
+        Assert(!menu.GetNode<Button>("%ContinueButton").Visible, "Continue was visible without a save.");
+        Assert(!menu.GetNode<Button>("%AbandonRunButton").Visible, "Abandon was visible without a save.");
         AssertEqual("LV 3", menu.GetNode<Label>("%ProfileLevelLabel").Text, "menu level label");
         AssertEqual(134.0, menu.GetNode<ProgressBar>("%ProfileProgressBar").Value, "menu XP bar");
         Assert(!menu.GetNode<Button>("%HistoryButton").Disabled, "Dynasty History remained disabled.");
@@ -940,6 +1066,19 @@ public static class ProgressionTestRunner
             "Dynasty History omitted the completed award.");
         tree.Root.RemoveChild(menu);
         menu.Free();
+
+        MainMenu activeRunMenu = mainMenuScene.Instantiate<MainMenu>();
+        activeRunMenu.ContinueAvailable = true;
+        tree.Root.AddChild(activeRunMenu);
+        Assert(activeRunMenu.GetNode<Button>("%ContinueButton").Visible, "Continue was hidden.");
+        Assert(activeRunMenu.GetNode<Button>("%AbandonRunButton").Visible, "Abandon was hidden.");
+        Assert(!activeRunMenu.GetNode<Button>("%NewRunButton").Visible, "New Run remained visible.");
+        activeRunMenu.GetNode<Button>("%AbandonRunButton").EmitSignal(BaseButton.SignalName.Pressed);
+        Assert(
+            activeRunMenu.GetNode<Control>("%AbandonRunConfirmation").Visible,
+            "Abandon confirmation did not open.");
+        tree.Root.RemoveChild(activeRunMenu);
+        activeRunMenu.Free();
 
         GameScreen gameScreen = gameScreenScene!.Instantiate<GameScreen>();
         gameScreen.Profile = profile;
@@ -956,6 +1095,45 @@ public static class ProgressionTestRunner
             "Android Back should use screen navigation instead of quitting automatically.");
         tree.Root.RemoveChild(gameScreen);
         gameScreen.Free();
+
+        DynastyRunSummary summary = new(Guid.NewGuid().ToString("D"), new[] { 59, 24, 40 });
+        RunFinalization finalization = new(
+            DynastyEndKind.GameOver,
+            "The dynasty ended in the progression test.",
+            summary,
+            PlayerProfile.Empty,
+            profile,
+            NewlyAwarded: true,
+            AwardPersisted: true,
+            SaveInvalidated: true,
+            Warning: string.Empty);
+        RunEndScreen runEndScreen = runEndScene!.Instantiate<RunEndScreen>();
+        runEndScreen.Finalization = finalization;
+        tree.Root.AddChild(runEndScreen);
+        AssertEqual("DYNASTY ENDED", runEndScreen.GetNode<Label>("%RunEndHeading").Text, "run-end heading");
+        AssertEqual("+369 XP", runEndScreen.GetNode<Label>("%AwardLabel").Text, "run-end award");
+        runEndScreen._Process(2.0);
+        AssertEqual("LV 3", runEndScreen.GetNode<Label>("%LevelLabel").Text, "run-end level");
+        AssertEqual(134.0, runEndScreen.GetNode<ProgressBar>("%LevelProgressBar").Value, "run-end XP bar");
+        tree.Root.RemoveChild(runEndScreen);
+        runEndScreen.Free();
+
+        RunFinalization failedFinalization = finalization with
+        {
+            UpdatedProfile = PlayerProfile.Empty,
+            NewlyAwarded = false,
+            AwardPersisted = false,
+            SaveInvalidated = false,
+            Warning = "The award could not be saved.",
+        };
+        RunEndScreen failedRunEndScreen = runEndScene.Instantiate<RunEndScreen>();
+        failedRunEndScreen.Finalization = failedFinalization;
+        tree.Root.AddChild(failedRunEndScreen);
+        Assert(
+            failedRunEndScreen.GetNode<Button>("%NewRunButton").Disabled,
+            "New Run could overwrite a retained award-retry autosave.");
+        tree.Root.RemoveChild(failedRunEndScreen);
+        failedRunEndScreen.Free();
     }
 
     private static void AssertLevel(long xp, int level, long current, long required)

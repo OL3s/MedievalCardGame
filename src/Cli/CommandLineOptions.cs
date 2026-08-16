@@ -29,7 +29,7 @@ public sealed record CommandLineOptions(
         + "  --seed <number>            Reproduce event and choice selection for an autoplay run.\n"
         + "  --capture-asset-gallery    Render the complete production asset gallery as PNG pages.\n"
         + "  --reset-settings           Restore every player setting to its default value.\n"
-        + "  --abandon-run              Delete the current autosave.\n"
+        + "  --abandon-run              Finalize the current autosave and award its projected XP.\n"
         + "  --run-tests                Run deterministic assertion-based gameplay tests.\n"
         + "  --help, -h                 Print this help text.\n"
         + "\n"

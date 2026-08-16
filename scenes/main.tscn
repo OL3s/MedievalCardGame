@@ -1,14 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/Application/Main.cs" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/game_screen.tscn" id="2_game"]
 [ext_resource type="PackedScene" path="res://scenes/main_menu.tscn" id="3_menu"]
 [ext_resource type="PackedScene" path="res://scenes/dev/dev_menu.tscn" id="4_dev_menu"]
 [ext_resource type="PackedScene" path="res://scenes/dev/asset_gallery.tscn" id="5_asset_gallery"]
+[ext_resource type="PackedScene" path="res://scenes/run_end.tscn" id="6_run_end"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
 MainMenuScene = ExtResource("3_menu")
 GameScreenScene = ExtResource("2_game")
+RunEndScene = ExtResource("6_run_end")
 DevMenuScene = ExtResource("4_dev_menu")
 AssetGalleryScene = ExtResource("5_asset_gallery")

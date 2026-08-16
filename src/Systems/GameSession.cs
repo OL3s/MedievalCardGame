@@ -312,6 +312,20 @@ public sealed class GameSession
         return new DynastyRunSummary(RunId, _completedReignLifespans);
     }
 
+    public DynastyRunSummary GetAbandonedRunSummary()
+    {
+        if (IsGameOver)
+        {
+            throw new InvalidOperationException("A completed dynasty cannot be abandoned.");
+        }
+
+        List<int> lifespans = new(_completedReignLifespans)
+        {
+            CurrentReignResolvedDecrees,
+        };
+        return new DynastyRunSummary(RunId, lifespans, DynastyEndKind.Abandoned);
+    }
+
     private bool Present(EventAbstract eventResource)
     {
         foreach (EffectAbstract effect in eventResource.OnDrawEffects)

@@ -49,7 +49,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Show turn/reign context, projected dynasty XP inside the level bar, and projected level progress during play.
 - [x] Show an ordered ruler breakdown, final multiplier, awarded XP, and lifetime level progress at dynasty end.
 - [x] Add a main-menu lifetime level bar and browsable completed-dynasty history.
-- [x] Keep settings reset, run abandonment, content stalls, and autoplay from granting or deleting profile progression.
+- [x] Keep settings reset, content stalls, and autoplay from granting or deleting profile progression; confirmed abandonment awards the current projected dynasty XP.
 - [x] Add deterministic tests for reign boundaries, scoring, levels, save/profile validation, duplicate-award prevention, and heir-safe death.
 - [ ] Validate the complete new run -> heir -> succession -> no-heir death -> XP award -> history flow through the interactive UI.
 
@@ -99,7 +99,7 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add a streamlined main menu with primary Continue, New Run, Options, and Exit Game actions.
 - [x] Add in-game return-to-menu navigation through platform cancel controls; retain the header menu button implementation hidden for possible reuse.
 - [x] Persist fullscreen, indicator-name visibility, reduced-motion, outcome-advance, and default-on tutorial options.
-- [x] Add settings reset and confirmed run abandonment to Options, with matching CLI actions.
+- [x] Add settings reset and confirmed scored run abandonment to the active-run menu, with matching CLI actions.
 - [ ] Implement tutorial presentation using the existing default-on preference.
 - [ ] Add card art, transitions, screen shake, sound, and haptics.
 - [x] Add a narrow 9:16 portrait reference with responsive card/decree geometry and continuously expanding faction spacing.
@@ -116,7 +116,8 @@ Status: `[x]` implemented and validated, `[ ]` not yet complete.
 - [x] Add persisted desktop and phone preview-resolution options that fit the usable desktop while preserving aspect ratio.
 - [x] Consolidate active decks and compact Food/Gold indicators into one balanced state row with heading-free rounded-square deck tiles.
 - [ ] Add text-scale, contrast, and additional color-independent state options.
-- [ ] Add pause, settings, credits, and run-summary screens.
+- [x] Add a dedicated scored run-summary screen for no-heir game over and confirmed abandonment.
+- [ ] Add pause, in-run settings, and credits screens.
 
 ## Phase 5: Content and Balance
 

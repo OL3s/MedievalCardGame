@@ -11,6 +11,7 @@ public partial class GameScreen : Control
 {
     public event Action<GameSession>? BetweenTurnsReached;
     public event Action? RunEnded;
+    public event Action? RunEndPresentationRequested;
     public event Action? RunStalled;
     public event Action? NewRunRequested;
     public event Action? MenuRequested;
@@ -31,7 +32,6 @@ public partial class GameScreen : Control
     private const int ModerateChangeThreshold = 10;
     private const int MajorChangeThreshold = 20;
     private const float ResultDisplayDuration = 1.65f;
-    private const float XpAwardAnimationDuration = 1.8f;
 
     private readonly Dictionary<FactionId, FactionIndicator> _factionViews = new();
     private readonly Dictionary<KingdomResourceId, ResourceIndicator> _resourceViews = new();
@@ -61,13 +61,7 @@ public partial class GameScreen : Control
     private bool _resolvingChoice;
     private bool _awaitingResultAdvance;
     private float _resultElapsed;
-    private string _runEndWarning = string.Empty;
-    private DynastyRunSummary? _completedRun;
-    private bool _completedRunNewlyAwarded;
-    private bool _completedRunAwardPersisted;
-    private long _awardStartLifetimeXp;
-    private bool _animatingXpAward;
-    private float _xpAwardElapsed;
+    private string _stallWarning = string.Empty;
 
     public override void _Ready()
     {
@@ -123,22 +117,6 @@ public partial class GameScreen : Control
 
     public override void _Process(double delta)
     {
-        if (_animatingXpAward)
-        {
-            _xpAwardElapsed = Mathf.Min(
-                _xpAwardElapsed + (float)delta,
-                XpAwardAnimationDuration);
-            float progress = _xpAwardElapsed / XpAwardAnimationDuration;
-            long animatedXp = (long)Math.Round(
-                Mathf.Lerp(_awardStartLifetimeXp, Profile.LifetimeXp, progress));
-            UpdateLevelProgress(animatedXp, projected: false);
-            if (_xpAwardElapsed >= XpAwardAnimationDuration)
-            {
-                _animatingXpAward = false;
-                SetProcess(_awaitingResultAdvance && !GameSettings.TapToAdvanceResults);
-            }
-        }
-
         if (!_awaitingResultAdvance || GameSettings.TapToAdvanceResults)
         {
             return;
@@ -174,6 +152,11 @@ public partial class GameScreen : Control
 
     private void RequestMenu()
     {
+        if (_awaitingResultAdvance && _session.IsGameOver)
+        {
+            return;
+        }
+
         MenuRequested?.Invoke();
     }
 
@@ -260,7 +243,7 @@ public partial class GameScreen : Control
         SetProcess(false);
         if (_session.IsGameOver)
         {
-            ShowGameOver();
+            RunEndPresentationRequested?.Invoke();
             return;
         }
 
@@ -284,33 +267,6 @@ public partial class GameScreen : Control
         RefreshStateDisplay();
     }
 
-    private void ShowGameOver()
-    {
-        _awaitingResultAdvance = false;
-        SetProcess(false);
-        _resolvingChoice = false;
-        _eventCard.ShowMessage("Dynasty Ended", _session.GameOverReason);
-        _resultLabel.Text = AppendRunEndWarning(FormatRunSummary());
-        _resultPanel.Visible = true;
-        _restartButton.Visible = true;
-        if (_completedRun is not null)
-        {
-            if (GameSettings.ReduceMotion || Profile.LifetimeXp == _awardStartLifetimeXp)
-            {
-                UpdateLevelProgress(Profile.LifetimeXp, projected: false);
-            }
-            else
-            {
-                _animatingXpAward = true;
-                _xpAwardElapsed = 0.0f;
-                UpdateLevelProgress(_awardStartLifetimeXp, projected: false);
-                SetProcess(true);
-            }
-        }
-        Callable.From(_restartButton.GrabFocus).CallDeferred();
-        ClearChoiceHints();
-    }
-
     private void ShowStalledState()
     {
         _awaitingResultAdvance = false;
@@ -320,37 +276,18 @@ public partial class GameScreen : Control
         _eventCard.ShowMessage(
             "The Court Falls Silent",
             "No valid event remains in the active decks. This is a content validation failure.");
-        _resultLabel.Text = AppendRunEndWarning(
-            "No event can be drawn from the current state.");
+        _resultLabel.Text = string.IsNullOrWhiteSpace(_stallWarning)
+            ? "No event can be drawn from the current state."
+            : $"No event can be drawn from the current state.\n{_stallWarning}";
         _resultPanel.Visible = true;
         _restartButton.Visible = true;
         Callable.From(_restartButton.GrabFocus).CallDeferred();
         ClearChoiceHints();
     }
 
-    public void SetRunEndWarning(string warning)
+    public void SetStallWarning(string warning)
     {
-        _runEndWarning = warning;
-    }
-
-    public void SetCompletedRun(
-        DynastyRunSummary summary,
-        PlayerProfile updatedProfile,
-        bool newlyAwarded,
-        bool awardPersisted = true)
-    {
-        _completedRun = summary;
-        _completedRunNewlyAwarded = newlyAwarded;
-        _completedRunAwardPersisted = awardPersisted;
-        _awardStartLifetimeXp = Profile.LifetimeXp;
-        Profile = updatedProfile;
-    }
-
-    private string AppendRunEndWarning(string text)
-    {
-        return string.IsNullOrWhiteSpace(_runEndWarning)
-            ? text
-            : $"{text}\n{_runEndWarning}";
+        _stallWarning = warning;
     }
 
     private void BuildFactionBar()
@@ -386,9 +323,7 @@ public partial class GameScreen : Control
     {
         _runLabel.Text = $"TURN {_session.State.CurrentTurn}  ·  REIGN {_session.Generation}";
         _xpLabel.Text = $"{_session.ProjectedDynastyXp:N0} XP";
-        long displayedLifetimeXp = _session.IsGameOver && _completedRun is not null
-            ? _awardStartLifetimeXp
-            : SaturatingAdd(Profile.LifetimeXp, _session.ProjectedDynastyXp);
+        long displayedLifetimeXp = SaturatingAdd(Profile.LifetimeXp, _session.ProjectedDynastyXp);
         UpdateLevelProgress(displayedLifetimeXp, projected: !_session.IsGameOver);
 
         foreach ((FactionId factionId, FactionIndicator indicator) in _factionViews)
@@ -415,28 +350,6 @@ public partial class GameScreen : Control
         _levelProgressBar.TooltipText = projected
             ? $"Projected lifetime XP: {lifetimeXp:N0} ({progress.CurrentLevelXp:N0}/{progress.RequiredLevelXp:N0})"
             : $"Lifetime XP: {lifetimeXp:N0} ({progress.CurrentLevelXp:N0}/{progress.RequiredLevelXp:N0})";
-    }
-
-    private string FormatRunSummary()
-    {
-        if (_completedRun is null)
-        {
-            return $"The line endured for {_session.ResolvedDecreeCount} decrees.\nProgress was not awarded.";
-        }
-
-        string reigns = string.Join(
-            "\n",
-            _completedRun.RulerLifespans.Select((lifespan, index) =>
-                $"Ruler {index + 1}: {lifespan} decrees"));
-        string awardLabel = !_completedRunAwardPersisted
-            ? "XP not saved"
-            : _completedRunNewlyAwarded ? "XP earned" : "XP already recorded";
-        LevelProgress level = Profile.LevelProgress;
-        return $"{reigns}\n\n"
-            + $"Total: {_completedRun.TotalDecrees} decrees\n"
-            + $"Multiplier: ×{_completedRun.RulerCount}\n"
-            + $"{awardLabel}: {_completedRun.AwardedXp:N0}\n"
-            + $"Lifetime XP: {Profile.LifetimeXp:N0} · Level {level.Level}";
     }
 
     private static long SaturatingAdd(long left, long right)

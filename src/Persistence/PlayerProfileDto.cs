@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using MedievalCardGame.Domain;
 
 namespace MedievalCardGame.Persistence;
 
@@ -27,4 +28,6 @@ public sealed class CompletedDynastyDto
 
     [JsonRequired]
     public long AwardedXp { get; set; }
+
+    public DynastyEndKind? EndKind { get; set; }
 }

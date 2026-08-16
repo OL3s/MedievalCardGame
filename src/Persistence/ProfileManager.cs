@@ -7,7 +7,7 @@ namespace MedievalCardGame.Persistence;
 
 public sealed class ProfileManager
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -68,7 +68,8 @@ public sealed class ProfileManager
         CompletedDynasty completed = new(
             summary.RunId,
             DateTimeOffset.UtcNow,
-            summary.RulerLifespans);
+            summary.RulerLifespans,
+            endKind: summary.EndKind);
         List<CompletedDynasty> dynasties = profile.CompletedDynasties.ToList();
         dynasties.Add(completed);
         PlayerProfile updated;
@@ -133,7 +134,9 @@ public sealed class ProfileManager
     {
         profile = PlayerProfile.Empty;
         error = string.Empty;
-        if (dto is null || dto.Version != CurrentVersion || dto.CompletedDynasties is null)
+        if (dto is null
+            || dto.Version is < 1 or > CurrentVersion
+            || dto.CompletedDynasties is null)
         {
             error = "The player profile uses an unsupported version.";
             return false;
@@ -143,18 +146,35 @@ public sealed class ProfileManager
         List<CompletedDynasty> dynasties = new();
         foreach (CompletedDynastyDto entry in dto.CompletedDynasties)
         {
-            if (entry is null
-                || !Guid.TryParse(entry.RunId, out _)
-                || !runIds.Add(entry.RunId)
-                || entry.CompletedAtUtc == default
-                || entry.ScoringVersion != CompletedDynasty.CurrentScoringVersion
-                || entry.RulerLifespans is null
-                || entry.RulerLifespans.Count == 0
-                || entry.RulerLifespans.Any(lifespan => lifespan <= 0))
+            if (entry is null)
             {
                 error = "The player profile contains an invalid completed dynasty.";
                 return false;
             }
+
+            DynastyEndKind? persistedEndKind = dto.Version == 1
+                ? DynastyEndKind.GameOver
+                : entry.EndKind;
+            if (!Guid.TryParse(entry.RunId, out _)
+                || !runIds.Add(entry.RunId)
+                || entry.CompletedAtUtc == default
+                || entry.ScoringVersion != CompletedDynasty.CurrentScoringVersion
+                || entry.RulerLifespans is null
+                || persistedEndKind is null
+                || !Enum.IsDefined(persistedEndKind.Value)
+                || entry.RulerLifespans.Count == 0
+                || entry.RulerLifespans
+                    .Take(entry.RulerLifespans.Count - 1)
+                    .Any(lifespan => lifespan <= 0)
+                || (persistedEndKind == DynastyEndKind.GameOver
+                    ? entry.RulerLifespans[^1] <= 0
+                    : entry.RulerLifespans[^1] < 0))
+            {
+                error = "The player profile contains an invalid completed dynasty.";
+                return false;
+            }
+
+            DynastyEndKind endKind = persistedEndKind.Value;
 
             CompletedDynasty dynasty;
             try
@@ -163,7 +183,8 @@ public sealed class ProfileManager
                     entry.RunId,
                     entry.CompletedAtUtc,
                     entry.RulerLifespans,
-                    entry.ScoringVersion);
+                    entry.ScoringVersion,
+                    endKind);
             }
             catch (Exception exception) when (
                 exception is ArgumentException or OverflowException)
@@ -202,6 +223,7 @@ public sealed class ProfileManager
             RulerLifespans = dynasty.RulerLifespans.ToList(),
             ScoringVersion = dynasty.ScoringVersion,
             AwardedXp = dynasty.AwardedXp,
+            EndKind = dynasty.EndKind,
         };
     }
 

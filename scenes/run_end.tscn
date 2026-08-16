@@ -1,0 +1,285 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/UI/RunEndScreen.cs" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/icons/factions/ruler.svg" id="2_ruler"]
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.09, 0.066, 0.052, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47, 0.33, 0.17, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.58)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="Style_primary"]
+bg_color = Color(0.53, 0.36, 0.16, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91, 0.73, 0.39, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_primary_hover"]
+bg_color = Color(0.66, 0.46, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.85, 0.5, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_pressed"]
+bg_color = Color(0.4, 0.27, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.83, 0.63, 0.3, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Style_secondary"]
+bg_color = Color(0.12, 0.09, 0.072, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.3, 0.19, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_secondary_hover"]
+bg_color = Color(0.19, 0.135, 0.09, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.49, 0.25, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_progress_background"]
+bg_color = Color(0.035, 0.027, 0.024, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.3, 0.19, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_progress_fill"]
+bg_color = Color(0.86, 0.63, 0.27, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[node name="RunEndScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.026, 0.021, 0.019, 1)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 34
+
+[node name="MainColumn" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TopSpacer" type="Control" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RulerMark" type="TextureRect" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+texture = ExtResource("2_ruler")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RunEndHeading" type="Label" parent="SafeArea/MainColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.81, 0.55, 1)
+theme_override_font_sizes/font_size = 42
+text = "DYNASTY ENDED"
+horizontal_alignment = 1
+
+[node name="RunEndReason" type="Label" parent="SafeArea/MainColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.64, 0.54, 1)
+theme_override_font_sizes/font_size = 17
+text = "The royal line has ended, but its legacy remains."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Center" type="CenterContainer" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 520)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SummaryPanel" type="PanelContainer" parent="SafeArea/MainColumn/Center"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_panel")
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/MainColumn/Center/SummaryPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 28
+
+[node name="Column" type="VBoxContainer" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ChronicleLabel" type="Label" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.49, 0.39, 1)
+theme_override_font_sizes/font_size = 13
+text = "THE DYNASTY CHRONICLE"
+horizontal_alignment = 1
+
+[node name="RunSummaryLabel" type="RichTextLabel" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 164)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.83, 0.76, 0.64, 1)
+theme_override_font_sizes/normal_font_size = 17
+text = "RULER 1   0 DECREES\n\nTOTAL   0 DECREES\nDYNASTY MULTIPLIER   ×1"
+scroll_active = true
+
+[node name="AwardLabel" type="Label" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.79, 0.4, 1)
+theme_override_font_sizes/font_size = 30
+text = "+0 XP"
+horizontal_alignment = 1
+
+[node name="LifetimeXpLabel" type="Label" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.66, 0.55, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 LIFETIME XP"
+horizontal_alignment = 1
+
+[node name="LevelRow" type="HBoxContainer" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LevelProgressBar" type="ProgressBar" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column/LevelRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 24)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("Style_progress_background")
+theme_override_styles/fill = SubResource("Style_progress_fill")
+show_percentage = false
+
+[node name="LevelLabel" type="Label" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.81, 0.55, 1)
+theme_override_font_sizes/font_size = 20
+text = "LV 1"
+vertical_alignment = 1
+
+[node name="RunEndWarning" type="Label" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.55, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="NewRunButton" type="Button" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.9, 0.68, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("Style_primary")
+theme_override_styles/hover = SubResource("Style_primary_hover")
+theme_override_styles/pressed = SubResource("Style_pressed")
+text = "BEGIN A NEW DYNASTY"
+
+[node name="MainMenuButton" type="Button" parent="SafeArea/MainColumn/Center/SummaryPanel/Margin/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.74, 0.59, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("Style_secondary")
+theme_override_styles/hover = SubResource("Style_secondary_hover")
+theme_override_styles/pressed = SubResource("Style_pressed")
+text = "MAIN MENU"
+
+[node name="BottomSpacer" type="Control" parent="SafeArea/MainColumn"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="NavigationHint" type="RichTextLabel" parent="SafeArea/MainColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.56, 0.49, 0.39, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
+fit_content = true
+scroll_active = false

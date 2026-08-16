@@ -32,7 +32,7 @@ The repository contains an early playable vertical slice:
 - Seven SVG deck icons shown as rounded square tiles without text labels, with compact Food and Gold indicators sharing their row and footprint.
 - A seed scenario covering war, marriage, an heir, starvation, succession, and dynasty loss.
 - Derived faction Influence using normal-range Power and Loyalty sentiment centered on `50`.
-- A main menu with conditional Continue, New Run, Options, and Exit Game actions, including persisted preferences, settings reset, and confirmed run abandonment.
+- A main menu that shows Continue and confirmed Abandon Run for an active save, or New Run when no active save exists, alongside Options and Exit Game.
 - A debug-only developer hub with a complete semantic gallery for every discovered image asset.
 - Versioned between-turn autosaves with stable content IDs and exact RNG continuation.
 - Structured terminal logs for selection, choices, effects, and state changes.
@@ -41,7 +41,7 @@ The repository contains an early playable vertical slice:
 - Per-ruler reign lifespans measured in resolved decrees, with faction Power and Loyalty preserved through succession.
 - Dynasty XP calculated as total resolved decrees multiplied by the number of rulers reached.
 - A persistent player profile with idempotent completed-dynasty awards and full dynasty history.
-- A derived lifetime level using 35-percent compounding XP costs, with live projected progress and an animated terminal award.
+- A derived lifetime level using 35-percent compounding XP costs, with live projected progress and a dedicated run-end screen that animates awards across level thresholds.
 - Deterministic progression assertions for succession, scoring, levels, saves, profiles, and heir-safe game over.
 
 The current event and deck graph contains 11 editor-authored decks and 136 standalone `.tres` events registered through one stable manifest. This includes the 125-event foundation, four revolt onsets, retained starvation and household situations, and two follow-ups. Final art, audio, complete accessibility settings, playtesting, and production balancing are not implemented yet. See [`ROADMAP.md`](ROADMAP.md).
@@ -97,7 +97,7 @@ Run deterministic assertion-based progression tests:
 godot --headless --path . -- --run-tests
 ```
 
-Reset player settings or abandon the current autosave without opening the GUI:
+Reset player settings or finalize and abandon the current autosave without opening the GUI:
 
 ```bash
 godot --headless --path . -- --reset-settings
@@ -136,7 +136,7 @@ With a gamepad, tilt the left stick to drag the card and inspect the aligned dec
 
 Control hints show only the last meaningful input type and switch immediately after a click/drag, touch gesture, key press, or deliberate gamepad stick/button input. Mobile starts with Touch hints; desktop starts with Gamepad hints when a controller is already connected, otherwise Keyboard. Connecting a controller selects Gamepad, while disconnecting the active controller falls back only when no replacement remains. Hints pair short text with generic physical-position SVG glyphs instead of assuming one controller brand. Main-menu buttons, Options, and confirmations receive visible focus and support arrow-key or D-pad navigation plus the normal accept button. Escape, controller cancel, and Android Back return from gameplay; in the lobby they close the abandon confirmation, History, or Options first, then exit from the top level.
 
-The gameplay header shows the current turn and reign above projected dynasty XP embedded in the projected lifetime level bar. The main menu shows permanent lifetime XP and level progress; Dynasty History lists completed runs. Only a no-heir dynasty ending makes projected XP permanent.
+The gameplay header shows the current turn and reign above projected dynasty XP embedded in the projected lifetime level bar. The main menu shows permanent lifetime XP and level progress; Dynasty History lists finished runs. A no-heir ending or confirmed abandonment makes the current projected XP permanent, then opens the dedicated run-end screen and animates the lifetime bar through any crossed levels.
 
 ## Project Map
 

@@ -46,6 +46,7 @@ public partial class MainMenu : Control
     private Label _profileXpLabel = null!;
     private RichTextLabel _historyText = null!;
     private RichTextLabel _navigationHint = null!;
+    private BaseButton[] _mainControls = Array.Empty<BaseButton>();
     private BaseButton[] _optionsControls = Array.Empty<BaseButton>();
 
     public override void _Ready()
@@ -78,6 +79,16 @@ public partial class MainMenu : Control
         _profileXpLabel = GetNode<Label>("%ProfileXpLabel");
         _historyText = GetNode<RichTextLabel>("%HistoryText");
         _navigationHint = GetNode<RichTextLabel>("%NavigationHint");
+        _mainControls =
+        [
+            _continueButton,
+            _abandonRunButton,
+            _newRunButton,
+            _historyButton,
+            _optionsButton,
+            _devToolsButton,
+            _exitButton,
+        ];
         _optionsControls =
         [
             _tutorialToggle,
@@ -87,14 +98,14 @@ public partial class MainMenu : Control
             _reduceMotionToggle,
             _tapToAdvanceToggle,
             _resetSettingsButton,
-            _abandonRunButton,
             _backButton,
         ];
 
         _continueButton.Visible = ContinueAvailable;
         _abandonRunButton.Visible = ContinueAvailable;
+        _newRunButton.Visible = !ContinueAvailable;
         _continueButton.CustomMinimumSize = new Vector2(0.0f, 78.0f);
-        _newRunButton.CustomMinimumSize = new Vector2(0.0f, ContinueAvailable ? 54.0f : 78.0f);
+        _newRunButton.CustomMinimumSize = new Vector2(0.0f, 78.0f);
         _statusLabel.Text = StatusText;
         _statusLabel.GetParent<Control>().Visible = !string.IsNullOrWhiteSpace(StatusText);
         _devToolsButton.Visible = OS.IsDebugBuild();
@@ -212,7 +223,7 @@ public partial class MainMenu : Control
     private void ConfirmAbandonRun()
     {
         _abandonRunConfirmation.Visible = false;
-        SetOptionsFocusEnabled(true);
+        SetMainFocusEnabled(true);
         AbandonRunRequested?.Invoke();
     }
 
@@ -246,7 +257,7 @@ public partial class MainMenu : Control
 
     private void ShowAbandonRunConfirmation()
     {
-        SetOptionsFocusEnabled(false);
+        SetMainFocusEnabled(false);
         _abandonRunConfirmation.Visible = true;
         GrabFocusDeferred(_keepRunButton);
     }
@@ -254,14 +265,14 @@ public partial class MainMenu : Control
     private void HideAbandonRunConfirmation()
     {
         _abandonRunConfirmation.Visible = false;
-        SetOptionsFocusEnabled(true);
+        SetMainFocusEnabled(true);
         GrabFocusDeferred(_abandonRunButton);
     }
 
-    private void SetOptionsFocusEnabled(bool enabled)
+    private void SetMainFocusEnabled(bool enabled)
     {
         FocusModeEnum focusMode = enabled ? FocusModeEnum.All : FocusModeEnum.None;
-        foreach (BaseButton control in _optionsControls)
+        foreach (BaseButton control in _mainControls)
         {
             control.FocusMode = focusMode;
         }
@@ -285,12 +296,7 @@ public partial class MainMenu : Control
 
         BaseButton[] focusableControls =
         [
-            _continueButton,
-            _newRunButton,
-            _optionsButton,
-            _historyButton,
-            _devToolsButton,
-            _exitButton,
+            .. _mainControls,
             .. _optionsControls,
             _keepRunButton,
             _confirmAbandonButton,
@@ -353,7 +359,10 @@ public partial class MainMenu : Control
             {
                 int dynastyNumber = Profile.CompletedDynasties.Count - reverseIndex;
                 string lifespans = string.Join(" → ", dynasty.RulerLifespans);
-                return $"DYNASTY {dynastyNumber} · {dynasty.CompletedAtUtc:yyyy-MM-dd}\n"
+                string ending = dynasty.EndKind == DynastyEndKind.Abandoned
+                    ? "ABANDONED"
+                    : "DYNASTY ENDED";
+                return $"DYNASTY {dynastyNumber} · {ending} · {dynasty.CompletedAtUtc:yyyy-MM-dd}\n"
                     + $"{lifespans}\n"
                     + $"{dynasty.TotalDecrees} decrees ×{dynasty.RulerCount} = {dynasty.AwardedXp:N0} XP";
             }));
